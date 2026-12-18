@@ -496,12 +496,206 @@ function unique(spec, classe) {
     }
     case "coeur":
       return enveloppe("0 0 100 100", icone("coeur"), classe);
+    // ---- instruments de géométrie, d'analyse et de physique (2e partie) : des mesures, jamais des mots à deviner
+    case "poly": return polygone(+arg, classe);
+    case "tri": return triangleRect(arg.split(":"), classe);
+    case "angles": return triangleAngles(arg.split(":"), classe);
+    case "cercle": return cercle(arg.split(":"), classe);
+    case "rect": return rectangle(arg.split(":"), classe);
+    case "graphe": return graphe(arg.split(":"), classe);
+    case "vecteurs": return vecteurs(arg, classe);
+    case "matrice": return matrice(arg.split(":"), classe);
+    case "circuit": return circuit(arg.split(":"), classe);
+    case "onde": return onde(arg.split(":"), classe);
+    case "complexe": return complexe(arg, classe);
+    case "miroir": return miroir(+arg, classe);
     case "fleche": {
       const f = { haut: [50, 84, 50, 16], bas: [50, 16, 50, 84], droite: [16, 50, 84, 50], gauche: [84, 50, 16, 50] }[arg];
       return enveloppe("0 0 100 100", fleche(...f), classe + " petite");
     }
   }
   return enveloppe("0 0 100 100", texte(50, 50, "？", 30), classe);
+}
+
+// ------------------------------------------------------------------ géométrie
+const lab = (x, y, t, taille = 13) => texte(x, y, t, taille, 'font-weight="700"');
+const POINT = (x, y, c = "var(--accent)") => `<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`;
+
+function polygone(n, classe) {
+  let pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    pts.push([60 + Math.cos(a) * 44, 58 + Math.sin(a) * 44]);
+  }
+  let s = n >= 3 ? `<polygon points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="var(--accent-doux)" ${T}/>` : "";
+  if (n === 2) s += `<path d="M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}" ${T}/>`;
+  if (n === 1) pts = [[60, 58]];
+  s += pts.map(([x, y]) => POINT(x, y)).join("");
+  return enveloppe("0 0 120 116", s, classe);
+}
+
+// triangle rectangle : côtés de l'angle droit a (horizontal), b (vertical), hypoténuse c ; « ? » pour l'inconnue
+function triangleRect([a, b, c], classe) {
+  const s = `<path d="M20 110L150 110L20 30Z" fill="var(--accent-doux)" ${T}/><path d="M20 98L32 98L32 110" fill="none" ${Tf}/>` +
+    lab(85, 124, a) + lab(8, 70, b) + lab(96, 62, c);
+  return enveloppe("0 0 170 132", s, classe + " large");
+}
+
+// triangle quelconque avec ses trois angles (en degrés)
+function triangleAngles([a, b, c], classe) {
+  const s = `<path d="M18 112L162 112L64 22Z" fill="var(--accent-doux)" ${T}/>` +
+    `<path d="M40 112A22 22 0 0 0 31 94" fill="none" ${Tf}/><path d="M140 112A22 22 0 0 1 145 99" fill="none" ${Tf}/><path d="M56 38A18 18 0 0 0 74 40" fill="none" ${Tf}/>` +
+    lab(46, 101, a, 11) + lab(128, 103, b, 11) + lab(65, 52, c, 11);
+  return enveloppe("0 0 180 124", s, classe + " large");
+}
+
+// cercle : r = rayon affiché ; « d » pour montrer le diamètre
+function cercle([r, mode = "r"], classe) {
+  let s = `<circle cx="70" cy="62" r="48" fill="var(--accent-doux)" ${T}/>` + POINT(70, 62, "var(--encre)");
+  s += mode === "d"
+    ? `<path d="M22 62L118 62" ${T} stroke-dasharray="5 4"/>` + lab(46, 50, r)
+    : `<path d="M70 62L118 62" ${T} stroke-dasharray="5 4"/>` + lab(94, 52, r);
+  return enveloppe("0 0 140 124", s, classe);
+}
+
+function rectangle([l, h, mode = ""], classe) {
+  const k = (t) => "一二三四五六七八九十".indexOf(t) + 1;
+  const w = mode === "q" && k(l) && k(h) ? Math.min(160, (90 * k(l)) / k(h)) : l === h ? 90 : 130;
+  let s = `<rect x="20" y="20" width="${w}" height="90" fill="var(--accent-doux)" ${T}/>`;
+  s += lab(20 + w / 2, 124, l) + lab(8, 65, h);
+  if (mode === "diag") s += `<path d="M20 110L${20 + w} 20" ${Tf} stroke-dasharray="4 3"/>`;
+  if (mode === "moitie") s += `<path d="M20 110L${20 + w} 110L${20 + w} 20Z" fill="var(--accent)" opacity=".35"/>`;
+  if (mode === "q") {
+    // quadrillage d'unités : on compte les petits carrés
+    const n = (t) => "一二三四五六七八九十".indexOf(t) + 1;
+    const nl = n(l), nh = n(h);
+    for (let i = 1; i < nl; i++) s += `<path d="M${20 + (i * w) / nl} 20L${20 + (i * w) / nl} 110" ${Tf} opacity=".55"/>`;
+    for (let j = 1; j < nh; j++) s += `<path d="M20 ${20 + (j * 90) / nh}L${20 + w} ${20 + (j * 90) / nh}" ${Tf} opacity=".55"/>`;
+  }
+  return enveloppe(`0 0 ${w + 40} 132`, s, classe + (w > 100 ? " large" : ""));
+}
+
+// repère de -1 à 6 (x) et de -1 à 8 (y) : fonction, point, tangente, aire sous la courbe
+const FONCTIONS = {
+  // (pas de « + » dans les noms : il sépare les images d'une même ligne)
+  x: (x) => x, "2x": (x) => 2 * x, "2x1": (x) => 2 * x + 1, xp2: (x) => x + 2, "5mx": (x) => 5 - x, c3: () => 3,
+  x2: (x) => x * x, x2s2: (x) => x * x / 2, cloche: (x) => -x * x + 4 * x + 1, inv6: (x) => 6 / x,
+};
+function graphe([nom, ...options], classe) {
+  const X = (x) => 24 + x * 26, Y = (y) => 196 - y * 22;
+  let s = "";
+  for (let i = 0; i <= 6; i++) s += `<path d="M${X(i)} ${Y(-.6)}L${X(i)} ${Y(8.4)}" stroke="var(--ligne)" stroke-width="1"/>`;
+  for (let j = 0; j <= 8; j++) s += `<path d="M${X(-.6)} ${Y(j)}L${X(6.4)} ${Y(j)}" stroke="var(--ligne)" stroke-width="1"/>`;
+  s += `<path d="M${X(-.6)} ${Y(0)}L${X(6.5)} ${Y(0)}M${X(0)} ${Y(-.6)}L${X(0)} ${Y(8.5)}" stroke="var(--encre)" stroke-width="1.8"/>`;
+  s += texte(X(6.6), Y(0) + 10, "x", 12) + texte(X(0) - 10, Y(8.4), "y", 12) + texte(X(0) - 8, Y(0) + 9, "0", 10);
+  for (let i = 1; i <= 6; i++) s += texte(X(i), Y(0) + 10, i, 9);
+  for (let j = 1; j <= 8; j++) s += texte(X(0) - 8, Y(j), j, 9);
+  const f = FONCTIONS[nom];
+  for (const o of options) {
+    const [cle, v] = o.split("=");
+    if (cle === "aire" && f) {
+      const [a, b] = v.split(",").map(Number);
+      let d = `M${X(a)} ${Y(0)}`;
+      for (let x = a; x <= b + 1e-9; x += .05) d += `L${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`;
+      s += `<path d="${d}L${X(b)} ${Y(0)}Z" fill="var(--accent)" opacity=".3"/>`;
+    }
+  }
+  if (f) {
+    let d = "";
+    for (let x = -.5; x <= 6.4; x += .05) {
+      const y = f(x);
+      if (!isFinite(y) || y > 8.6 || y < -.6) { d += " "; continue; }
+      d += `${d.endsWith(" ") || !d ? "M" : "L"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+    }
+    s += `<path d="${d.trim()}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  for (const o of options) {
+    const [cle, v] = o.split("=");
+    if (cle === "pt") { const [a, b] = v.split(",").map(Number); s += POINT(X(a), Y(b), "var(--encre)"); }
+    if (cle === "tan" && f) {
+      const a = +v, h = 1e-4, p = (f(a + h) - f(a - h)) / (2 * h);
+      s += `<clipPath id="cadre-graphe"><rect x="${X(-.6)}" y="${Y(8.4)}" width="${X(6.4) - X(-.6)}" height="${Y(-.6) - Y(8.4)}"/></clipPath>` +
+        `<path clip-path="url(#cadre-graphe)" d="M${X(a - 1.6)} ${Y(f(a) - 1.6 * p)}L${X(a + 1.6)} ${Y(f(a) + 1.6 * p)}" stroke="var(--encre)" stroke-width="2" stroke-dasharray="5 3"/>` + POINT(X(a), Y(f(a)), "var(--encre)");
+    }
+  }
+  return enveloppe("0 0 220 214", s, classe + " large graphe");
+}
+
+// vecteurs depuis l'origine sur un quadrillage : « 3,4;1,2 »
+function vecteurs(arg, classe) {
+  const X = (x) => 20 + x * 24, Y = (y) => 150 - y * 24;
+  let s = "";
+  for (let i = 0; i <= 6; i++) s += `<path d="M${X(i)} ${Y(0)}L${X(i)} ${Y(5.5)}M${X(0)} ${Y(i)}L${X(6.3)} ${Y(i)}" stroke="var(--ligne)" stroke-width="1"/>`;
+  s += `<path d="M${X(0)} ${Y(0)}L${X(6.4)} ${Y(0)}M${X(0)} ${Y(0)}L${X(0)} ${Y(5.6)}" stroke="var(--encre)" stroke-width="1.8"/>`;
+  const teintes = ["var(--accent)", "var(--c-bleu)", "var(--c-vert)"];
+  arg.split(";").forEach((v, k) => {
+    const [a, b, a0 = 0, b0 = 0] = v.split(",").map(Number);
+    s += `<g style="color:${teintes[k % 3]}">${fleche(X(a0), Y(b0), X(a0 + a), Y(b0 + b)).replaceAll("var(--encre)", "currentColor")}</g>`;
+  });
+  return enveloppe("0 0 180 166", s, classe);
+}
+
+// matrice 2 × 2, suivie d'un vecteur colonne si donné : « 2,1,0,3:1,2 »
+function matrice([m, v], classe) {
+  const [a, b, c, d] = m.split(",");
+  const crochets = (x, w) => `<path d="M${x + 6} 14L${x} 14L${x} 86L${x + 6} 86M${x + w - 6} 14L${x + w} 14L${x + w} 86L${x + w - 6} 86" fill="none" ${T}/>`;
+  let s = crochets(8, 92) + lab(34, 34, a, 18) + lab(74, 34, b, 18) + lab(34, 66, c, 18) + lab(74, 66, d, 18);
+  let w = 110;
+  if (v) {
+    const [x, y] = v.split(",");
+    s += crochets(112, 46) + lab(135, 34, x, 18) + lab(135, 66, y, 18);
+    w = 166;
+  }
+  return enveloppe(`0 0 ${w} 100`, s, classe + (v ? " large" : ""));
+}
+
+// circuit : pile (U) et résistances en série ou en parallèle : « serie:6:2,4 »
+function circuit([mode, u, rs], classe) {
+  const R = rs.split(",");
+  const res = (x, y, t, vertical = false) => vertical
+    ? `<rect x="${x - 8}" y="${y - 20}" width="16" height="40" fill="var(--papier)" ${T}/>` + lab(x + 22, y, t, 12)
+    : `<rect x="${x - 20}" y="${y - 8}" width="40" height="16" fill="var(--papier)" ${T}/>` + lab(x, y - 18, t, 12);
+  let s = `<path d="M30 40L30 66M30 84L30 110L210 110L210 40L30 40" fill="none" ${T}/>` +
+    `<path d="M18 66L42 66M24 84L36 84" ${T} stroke-width="3.4"/>` + lab(56, 75, u, 12);
+  if (mode === "serie") s += res(100, 40, R[0]) + res(160, 40, R[1]);
+  else s += `<path d="M90 40L90 20L170 20L170 40M90 40L90 60L170 60L170 40" fill="none" ${T}/>` + res(130, 20, R[0]) + res(130, 60, R[1]);
+  return enveloppe("0 0 240 124", s, classe + " large");
+}
+
+// onde : « 4 » = longueur d'onde marquée ; « 2:1 » = deux ondes (la seconde de fréquence double)
+function onde([l, double], classe) {
+  const trace = (k, dy, c) => {
+    let d = "";
+    for (let x = 0; x <= 200; x += 2) d += `${x ? "L" : "M"}${10 + x} ${(50 + dy - 26 * Math.sin((x / 100) * Math.PI * 2 * k)).toFixed(1)}`;
+    return `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  };
+  let s = `<path d="M10 50L212 50" stroke="var(--ligne)" stroke-width="1.4"/>` + trace(1, 0, "var(--accent)");
+  if (double) s += trace(2, 0, "var(--c-bleu)");
+  else s += `<path d="M35 92L135 92" ${Tf}/><path d="M35 86L35 98M135 86L135 98" ${Tf}/>` + lab(85, 106, l, 12);
+  return enveloppe("0 0 222 116", s, classe + " large");
+}
+
+// plan complexe : point a + bi, axes 実 (réel) et 虚 (imaginaire)
+function complexe(arg, classe) {
+  const [a, b] = arg.split(",").map(Number);
+  const X = (x) => 90 + x * 18, Y = (y) => 90 - y * 18;
+  let s = "";
+  for (let i = -4; i <= 4; i++) s += `<path d="M${X(i)} ${Y(-4.4)}L${X(i)} ${Y(4.4)}M${X(-4.4)} ${Y(i)}L${X(4.4)} ${Y(i)}" stroke="var(--ligne)" stroke-width="1"/>`;
+  s += `<path d="M${X(-4.6)} ${Y(0)}L${X(4.6)} ${Y(0)}M${X(0)} ${Y(-4.6)}L${X(0)} ${Y(4.6)}" stroke="var(--encre)" stroke-width="1.8"/>`;
+  s += texte(X(4.7), Y(0) - 9, "実", 11) + texte(X(0) + 11, Y(4.6), "虚", 11);
+  if (!isNaN(a)) s += `<path d="M${X(0)} ${Y(0)}L${X(a)} ${Y(b)}" ${Tf} stroke-dasharray="4 3"/>` + POINT(X(a), Y(b));
+  return enveloppe("0 0 180 180", s, classe);
+}
+
+// miroir : rayon de lumière et angle d'incidence
+function miroir(angle, classe) {
+  const r = (angle * Math.PI) / 180, L = 70;
+  const xi = 110 - Math.sin(r) * L, yi = 100 - Math.cos(r) * L, xr = 110 + Math.sin(r) * L;
+  const s = `<path d="M20 100L200 100" stroke="var(--encre)" stroke-width="4"/><path d="M20 104L200 104" stroke="var(--ligne)" stroke-width="6"/>` +
+    `<path d="M110 100L110 24" ${Tf} stroke-dasharray="4 3"/>` +
+    `<path d="M${xi.toFixed(1)} ${yi.toFixed(1)}L110 100L${xr.toFixed(1)} ${yi.toFixed(1)}" fill="none" stroke="var(--c-jaune, #d6a33c)" stroke-width="3.5" stroke-linecap="round"/>` +
+    lab(96, 50, `${angle}°`, 11) + lab(124, 50, "？", 11);
+  return enveloppe("0 0 220 116", s, classe + " large");
 }
 
 export { forme, horlogeSVG, icone, ICONES };

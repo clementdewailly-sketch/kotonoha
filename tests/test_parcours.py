@@ -68,7 +68,7 @@ async def main():
                 print(f"ÉCHEC : lettre {mid} non terminée")
                 await page.screenshot(path="/tmp/echec.png", full_page=True)
                 sys.exit(1)
-            if cap and mid in ("k1_10", "k3_7", "k6_2", "k9_5"):
+            if cap and mid in ("k2_g", "k5_g", "k6_g", "p11_4", "p13_3", "p16_4", "p17_5", "p18_2", "p19_4"):
                 await page.screenshot(path=str(cap / f"{mid}-fin.png"), full_page=False)
             if mid == args.jusqua:
                 break

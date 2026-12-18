@@ -19,6 +19,8 @@ body {
   /* lignes de chapitre (style moderne : couleurs de lignes de métro) */
   --ligne-c1: #f39700; --ligne-c2: #e60012; --ligne-c3: #00a7db; --ligne-c4: #009944; --ligne-c5: #c1a470;
   --ligne-c6: #9b7cb6; --ligne-c7: #00ada9; --ligne-c8: #bb641d; --ligne-c9: #9caeb7;
+  --ligne-c11: #e85298; --ligne-c12: #6cbb5a; --ligne-c13: #b6007a; --ligne-c14: #0079c2; --ligne-c15: #00a3d9;
+  --ligne-c16: #8f76d6; --ligne-c17: #00ac9b; --ligne-c18: #d7a700; --ligne-c19: #f62e36;
   --rayon: 6px;
   --police-ui: "K Gothique", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
   --police-fr: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -900,3 +902,9 @@ body:is([data-style="ancien"],[data-style="sakura"]) .ecran-titre { position: re
 body:is([data-style="ancien"],[data-style="sakura"]) .ecran-titre :is(.titre-composition, .titre-bas) { position: relative; z-index: 1; }
 body[data-palette="yozakura"] .paysage-titre-cadre { opacity: .35; }
 body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="ancien"] .ecran-titre .titre-bas { position: relative; z-index: 1; }
+/* figures après une lettre de géométrie : elles illustrent ce qui vient d'être déduit avec les mots */
+.post-scriptum .figure-apres { display: inline-flex; flex-direction: column; align-items: center; gap: .3rem; margin: .4rem .8rem .4rem 0; vertical-align: top; }
+.post-scriptum .figure-apres .ligne-image { width: 9rem; }
+.post-scriptum .figure-apres figcaption { font-size: .95rem; }
+/* écriture verticale : les lettres latines des formules (x, y, i, e) restent debout */
+.tategaki .mot:is([data-id="x"], [data-id="y"], [data-id="i"], [data-id="e"], [data-id="π"]) { text-orientation: upright; }

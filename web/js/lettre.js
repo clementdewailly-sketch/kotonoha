@@ -10,7 +10,7 @@ import { jouerPhrase, jouerKana, jouerSegments, son, arreterVoix } from "./audio
 import { verifierSucces } from "./succes.js";
 import { aller } from "./main.js";
 
-const CHIFFRES = ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+const CHIFFRES = ["〇", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"];
 
 export function vertical() {
   const t = E.reglages.tategaki;
@@ -123,7 +123,9 @@ export function ecranLettre(app, id) {
     if (msg.apres.length) {
       voirMots(msg.apres.flatMap(motsDe));
       const ps = el("div.post-scriptum");
-      msg.apres.forEach((p) => ps.append(el("p", {}, phraseEl(p))));
+      msg.apres.forEach((p) => ps.append(p.img
+        ? el("figure.figure-apres", {}, el("div.ligne-image", { html: image(p.img) }), el("figcaption", {}, phraseEl(p)))
+        : el("p", {}, phraseEl(p))));
       ps.append(el("div.signature.petite", {}, motEl("ハナ")));
       suite.append(ps);
       if (!dejaFini) setTimeout(() => jouerPhrase(msg.apres[0]), 900);
@@ -133,7 +135,7 @@ export function ecranLettre(app, id) {
     if (msg.fin && !dejaFini) {
       sauver();
       verifierSucces();
-      setTimeout(() => ouvrirFin(), msg.apres.length ? 2600 : 600);
+      setTimeout(() => ouvrirFin(msg), msg.apres.length ? 2600 : 600);
     }
     if (prochain && messageOuvert(prochain.msg.id) && !(prochain.chap.secret && !chap.secret)) {
       boutons.append(el("button.bouton.principal", { onclick: () => aller("lettre", prochain.msg.id) }, libelle("つぎへ", "lettre suivante"), " →"));
@@ -176,7 +178,8 @@ export function ecranLettre(app, id) {
 }
 
 // ------------------------------------------------------------------ fin du jeu : la floraison
-function ouvrirFin() {
+function ouvrirFin(msg) {
+  const premiere = ordre.find((o) => o.msg.fin)?.msg.id === msg.id;
   arreterVoix();
   son("fin");
   const fin = el("div.ecran-fin", { role: "dialog" });
@@ -187,8 +190,11 @@ function ouvrirFin() {
     el("div.fin-texte", { lang: "ja" },
       el("p.fin-grand", {}, phraseEl({ k: ["言の葉"] }, { ecoute: false })),
       el("p", {}, phraseEl({ k: ["$name", "さん", "~、", "ありがとう", "~。"], a: null }, { ecoute: false })),
-      el("p.credits", {}, "Merci d'avoir joué. Hana t'attend au printemps."),
-      el("p.credits", {}, "Un dernier secret s'est ouvert sur la carte : いろは."),
+      ...(premiere
+        ? [el("p.credits", {}, "Fin de la première partie. Hana t'attend au printemps."),
+          el("p.credits", {}, "Ses lettres continuent : triangles, équations, forces, ondes… jusqu'aux nombres complexes. Et un secret s'est ouvert sur la carte : いろは.")]
+        : [el("p.credits", {}, "Des traits 一 二 三 à la formule d'Euler : tu as tout déduit toi-même."),
+          el("p.credits", {}, "Merci d'avoir joué. Hana t'attend au printemps.")]),
       el("button.bouton.principal", { onclick: () => { fin.remove(); aller("carte"); } }, libelle("おわり", "fin"))));
   document.body.append(fin);
   verifierSucces();

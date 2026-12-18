@@ -190,7 +190,9 @@ def construire_chapitres():
             c["messages"].append({
                 "id": m["id"], "titre": phrase(m["titre"], ou), "lignes": lignes,
                 "enigmes": [enigme(e, ou) for e in m["enigmes"]],
-                "apres": [phrase(a, ou) for a in m.get("apres", [])],
+                # après la lettre : phrases, ou (figure, phrase) — les figures ne viennent qu'une fois tout déduit
+                "apres": [{**phrase(a[1], ou), "img": a[0]} if isinstance(a, tuple) else phrase(a, ou)
+                          for a in m.get("apres", [])],
                 **({"debloque": m["debloque"]} if "debloque" in m else {}),
                 **({"fin": True} if m.get("fin") else {}),
             })

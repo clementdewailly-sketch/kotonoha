@@ -1,5 +1,30 @@
 # Nouveautés
 
+## Nouveautés de la version 1.4.0
+
+- **Une deuxième partie, jusqu'au niveau prépa** : après la dernière lettre de la première partie, Hana
+  continue d'écrire. Neuf chapitres, 43 lettres :
+  - 三角形 と 円 : somme des angles, rayon et diamètre, aire du triangle, théorème de Pythagore ;
+  - 方程式 : l'inconnue x, équations, racines carrées, fractions ;
+  - 関数 : coordonnées, fonctions, pente, maximum et minimum ;
+  - 力 : vitesse, accélération, force, pesanteur, énergie ;
+  - 波 : fréquence, longueur d'onde, vitesse du son (à quelle distance tombe la foudre ?), réflexion ;
+  - 微分 : limites, dérivées, tangentes, intégrales, et la vitesse comme dérivée de la position ;
+  - ベクトル : vecteurs, somme, produit scalaire, matrices, déterminant, valeurs propres ;
+  - 電気 : loi d'Ohm, montages en série et en parallèle, puissance ;
+  - 複素数 : i, plan complexe, module, rotation, et pour finir la formule d'Euler.
+  Chaque notion réutilise les précédentes : Pythagore revient dans les vecteurs et le module des complexes,
+  l'aire revient dans l'intégrale et le déterminant, le cercle dans la rotation par i.
+- **La géométrie de base dans la première partie** : angles et angle droit (avec l'horloge), points, lignes
+  et polygones, carré et rectangle (en pliant un origami), aire, ligne droite et triangle 3-4-5 sur la carte,
+  les kanji des formes (三角形 = 三 + 角 + 形). Le chapitre 1 ne change pas.
+- **On déduit avec les mots, pas avec les images** : chaque mot de géométrie est défini par une phrase
+  faite de mots déjà connus. Les figures n'arrivent qu'après, une fois la lettre résolue, pour illustrer ;
+  dans les énigmes, seules restent les figures qui servent d'instrument (une horloge, un graphe à lire,
+  un circuit à calculer), jamais pour deviner un mot. Le dictionnaire donne aussi ces définitions.
+- Neuf nouvelles estampes (Hokusai, Hiroshige, Utamaro), trois nouveaux succès.
+- Les sauvegardes sont conservées : les nouvelles lettres s'ajoutent, rien n'est effacé.
+
 ## Nouveautés de la version 1.3.0
 
 - **De vraies estampes** : chaque chapitre s'ouvre sur une gravure de l'époque d'Edo, choisie pour son thème

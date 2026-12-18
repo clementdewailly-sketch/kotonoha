@@ -518,7 +518,7 @@ M("なきごえ", "なきごえ", "cri; cris d'animaux; cri d'animal; chant; cal
 M("なく", "なく", "crier; pousser son cri; chanter; aboyer; miauler; cry", "verbe")
 M("なぞ", "なぞ", "énigme; mystère; devinette; riddle; mystery", "nom")
 M("かいもの", "かいもの", "courses; achats; shopping; faire les courses", "nom")
-M("円", "えん", "yen; yens; ¥", "nom")
+M("円", "えん", "yen; yens; ¥; cercle; circle; rond; disque", "nom", groupe="かたち")
 M("うた", "うた", "chanson; chant; poème; song; poem", "nom")
 M("わたしたち", "わたしたち", "nous; we; us", "pron")
 M("星", "ほし", "étoile; planète; astre; star; planet", "nom", groupe="しぜん")
@@ -687,3 +687,205 @@ NATIFS = {1: "ひとつ", 2: "ふたつ", 3: "みっつ", 4: "よっつ", 5: "�
 for n, r in NATIFS.items():
     M(f"{CHIFFRES[n]}つ", r, f"{n}; {francais(n)}; {francais(n)} objets; {francais(n)} choses; "
       f"{francais(n)} (objets); {n} objets; {n} choses; {n} fois", "nombre", groupe="かず")
+
+
+# ---------------------------------------------------------------- géométrie de base (chapitres 2 à 7)
+G = dict(groupe="かたち")
+M("時計", "とけい", "horloge; montre; pendule; clock; watch", "nom", groupe="じかん", img="horloge:3:00")
+M("針", "はり", "aiguille; aiguilles; needle; hand", "nom")
+M("長い", "ながい", "long; longue; longs; long (adj)", "adj", contraire="短い")
+M("短い", "みじかい", "court; courte; short", "adj", contraire="長い")
+M("直角", "ちょっかく", "angle droit; droit; 90 degrés; right angle", "nom", **G)
+M("点", "てん", "point; points; dot; point (géométrie)", "nom", img="poly:1", **G)
+M("線", "せん", "ligne; trait; segment; droite; line", "nom", img="poly:2", **G)
+M("辺", "へん", "côté; côtés; arête; side; edge", "nom", **G)
+M("三角形", "さんかくけい", "triangle; triangles", "nom", img="poly:3", **G)
+M("四角形", "しかくけい", "quadrilatère; quadrilateral; carré; rectangle; quadrangle", "nom", img="poly:4", **G)
+M("五角形", "ごかくけい", "pentagone; pentagon", "nom", img="poly:5", **G)
+M("六角形", "ろっかくけい", "hexagone; hexagon", "nom", img="poly:6", **G)
+M("八角形", "はっかくけい", "octogone; octagon", "nom", img="poly:8", **G)
+M("十角形", "じっかくけい", "décagone; decagon", "nom", **G)
+M("百角形", "ひゃっかくけい", "hectogone; polygone à cent côtés; 100-gon", "nom", **G)
+M("何角形", "なんかくけい", "quel polygone; combien de côtés; combien d'angles; what polygon", "ques", **G)
+M("形", "かたち", "forme; figure; shape", "nom", id="形:かたち", **G)
+M("紙", "かみ", "papier; feuille; paper", "nom")
+M("おります", "おります", "plier; plie; fold; folds", "verbe", base="おる")
+M("おる", "おる", "plier; fold", "verbe", base="おる")
+M("正方形", "せいほうけい", "carré; square", "nom", img="rect:十:十", **G)
+M("長方形", "ちょうほうけい", "rectangle", "nom", img="rect:二十:十", **G)
+M("半分", "はんぶん", "moitié; demi; half", "nom")
+M("たて", "たて", "hauteur; longueur; vertical; height; côté vertical", "nom", **G)
+M("よこ", "よこ", "largeur; horizontal; width; côté horizontal; à côté", "nom", **G)
+M("面積", "めんせき", "aire; surface; superficie; area", "nom", **G)
+M("まっすぐ", "まっすぐ", "tout droit; en ligne droite; droit; straight", "adv")
+M("行く", "いく", "aller; go", "verbe", base="行く")
+M("はじめ", "はじめ", "début; départ; commencement; beginning; start", "nom")
+M("場所", "ばしょ", "endroit; lieu; place; position", "nom")
+
+# ---------------------------------------------------------------- 2e partie : jusqu'au niveau prépa
+# géométrie
+M("和", "わ", "somme; total; sum", "nom", groupe="かず")
+M("半径", "はんけい", "rayon; radius", "nom", **G)
+M("直径", "ちょっけい", "diamètre; diameter", "nom", **G)
+M("円周", "えんしゅう", "circonférence; périmètre du cercle; circumference", "nom", **G)
+M("円周率", "えんしゅうりつ", "pi; π; nombre pi; 3,14", "nom", **G)
+M("約", "やく", "environ; à peu près; approximativement; about; approximately; ≈", "adv")
+M("二乗", "にじょう", "carré; au carré; puissance deux; squared; ²", "nom", groupe="かず")
+M("三乗", "さんじょう", "cube; au cube; puissance trois; cubed; ³", "nom", groupe="かず")
+M("直角三角形", "ちょっかくさんかくけい", "triangle rectangle; right triangle", "nom", **G)
+M("斜辺", "しゃへん", "hypoténuse; hypotenuse", "nom", **G)
+M("定理", "ていり", "théorème; theorem", "nom")
+M("ピタゴラス", "ピタゴラス", "Pythagore; Pythagoras", "propre")
+M("長さ", "ながさ", "longueur; length; taille", "nom")
+# algèbre
+X = dict(groupe="しき")
+M("x", "エックス", "x; inconnue; variable; l'inconnue", "nom", **X)
+M("y", "ワイ", "y; variable; deuxième variable", "nom", **X)
+M("式", "しき", "formule; expression; équation; formula", "nom", **X)
+M("方程式", "ほうていしき", "équation; equation", "nom", **X)
+M("解", "かい", "solution; solutions; réponse; racine; solution of an equation", "nom", **X)
+M("平方根", "へいほうこん", "racine carrée; racine; square root; √", "nom", **X)
+M("二分の一", "にぶんのいち", "un demi; 1/2; demi; moitié; one half", "nombre", groupe="かず")
+M("三分の一", "さんぶんのいち", "un tiers; 1/3; one third", "nombre", groupe="かず")
+M("四分の一", "よんぶんのいち", "un quart; 1/4; one quarter", "nombre", groupe="かず")
+M("八分の一", "はちぶんのいち", "un huitième; 1/8; one eighth", "nombre", groupe="かず")
+M("二つ目", "ふたつめ", "le deuxième; la deuxième; second; deuxième", "nombre")
+# fonctions
+F = dict(groupe="かんすう")
+M("関数", "かんすう", "fonction; function", "nom", **F)
+M("グラフ", "グラフ", "graphe; graphique; courbe; graph", "nom", **F)
+M("座標", "ざひょう", "coordonnées; coordonnée; coordinates", "nom", **F)
+M("原点", "げんてん", "origine; origin; point origine", "nom", **F)
+M("傾き", "かたむき", "pente; coefficient directeur; inclinaison; slope", "nom", **F)
+M("増えます", "ふえます", "augmenter; augmente; croître; increase", "verbe", base="増える", contraire="減ります")
+M("減ります", "へります", "diminuer; diminue; décroître; decrease", "verbe", base="減る", contraire="増えます")
+M("最大", "さいだい", "maximum; le plus grand; max", "nom", contraire="最小", **F)
+M("最小", "さいしょう", "minimum; le plus petit; min", "nom", contraire="最大", **F)
+M("ずつ", "ずつ", "chacun; à chaque fois; par; de … en …; each; at a time", "part")
+# mécanique
+P = dict(groupe="ぶつり")
+M("速さ", "はやさ", "vitesse; speed; velocity", "nom", **P)
+M("距離", "きょり", "distance", "nom", **P)
+M("秒速", "びょうそく", "par seconde; vitesse par seconde; m/s; per second", "nom", **P)
+M("走ります", "はしります", "courir; court; rouler; run; runs", "verbe", base="走る")
+M("加速度", "かそくど", "accélération; acceleration", "nom", **P)
+M("質量", "しつりょう", "masse; mass", "nom", **P)
+M("力", "ちから", "force; puissance; force (physique)", "nom", **P)
+M("ニュートン", "ニュートン", "newton; newtons; N; Newton", "nom", **P)
+M("重力", "じゅうりょく", "gravité; pesanteur; gravitation; gravity", "nom", **P)
+M("おちます", "おちます", "tomber; tombe; chute; fall; falls", "verbe", base="落ちる")
+M("エネルギー", "エネルギー", "énergie; energy", "nom", **P)
+M("ジュール", "ジュール", "joule; joules; J", "nom", **P)
+M("運動", "うんどう", "mouvement; motion; cinétique; exercice", "nom", **P)
+M("高さ", "たかさ", "hauteur; altitude; height", "nom", **P)
+M("毎秒", "まいびょう", "chaque seconde; par seconde; every second", "adv", **P)
+# ondes et lumière
+O = dict(groupe="なみ")
+M("波", "なみ", "onde; vague; wave", "nom", **O)
+M("波長", "はちょう", "longueur d'onde; wavelength; λ", "nom", **O)
+M("振動数", "しんどうすう", "fréquence; frequency", "nom", **O)
+M("周期", "しゅうき", "période; period", "nom", **O)
+M("ヘルツ", "ヘルツ", "hertz; Hz", "nom", **O)
+M("雷", "かみなり", "tonnerre; foudre; orage; thunder; lightning", "nom", groupe="しぜん")
+M("稲妻", "いなずま", "éclair; éclairs; lightning; flash", "nom", groupe="しぜん")
+M("聞こえます", "きこえます", "entendre; on entend; s'entendre; be heard; hear", "verbe", base="聞こえる")
+M("見えます", "みえます", "voir; on voit; être visible; be seen; see", "verbe", base="見える")
+M("反射", "はんしゃ", "réflexion; reflet; reflection", "nom", **O)
+M("鏡", "かがみ", "miroir; mirror", "nom", **O)
+M("角度", "かくど", "angle; mesure d'angle; angle in degrees", "nom", **G)
+# analyse
+A = dict(groupe="びぶん")
+M("近づきます", "ちかづきます", "s'approcher; tendre vers; approach; tend to", "verbe", base="近づく")
+M("極限", "きょくげん", "limite; limit", "nom", **A)
+M("微分", "びぶん", "dérivée; dériver; dérivation; derivative; differentiate", "nom", **A)
+M("積分", "せきぶん", "intégrale; intégrer; intégration; integral", "nom", **A)
+M("接線", "せっせん", "tangente; tangent; tangent line", "nom", **A)
+M("位置", "いち", "position; place; location", "nom", **P)
+M("時刻", "じこく", "instant; moment; heure; time t; instant t", "nom", **P)
+# algèbre linéaire
+V = dict(groupe="ベクトル")
+M("ベクトル", "ベクトル", "vecteur; vecteurs; vector", "nom", **V)
+M("成分", "せいぶん", "composante; composantes; coordonnées; component", "nom", **V)
+M("内積", "ないせき", "produit scalaire; dot product; inner product", "nom", **V)
+M("垂直", "すいちょく", "perpendiculaire; orthogonal; vertical; perpendicular", "adj", **V)
+M("行列", "ぎょうれつ", "matrice; matrix", "nom", **V)
+M("行列式", "ぎょうれつしき", "déterminant; determinant", "nom", **V)
+M("固有値", "こゆうち", "valeur propre; valeurs propres; eigenvalue", "nom", **V)
+M("平行四辺形", "へいこうしへんけい", "parallélogramme; parallelogram", "nom", **G)
+# électricité
+D = dict(groupe="でんき")
+M("電気", "でんき", "électricité; electricity; courant électrique; lumière électrique", "nom", **D)
+M("電流", "でんりゅう", "courant; intensité; courant électrique; current", "nom", **D)
+M("電圧", "でんあつ", "tension; voltage; voltage électrique", "nom", **D)
+M("抵抗", "ていこう", "résistance; resistance; resistor", "nom", **D)
+M("アンペア", "アンペア", "ampère; ampères; A; ampere", "nom", **D)
+M("ボルト", "ボルト", "volt; volts; V", "nom", **D)
+M("オーム", "オーム", "ohm; ohms; Ω", "nom", **D)
+M("直列", "ちょくれつ", "en série; série; series", "nom", **D)
+M("並列", "へいれつ", "en parallèle; parallèle; parallel", "nom", **D)
+M("電力", "でんりょく", "puissance; puissance électrique; power; wattage", "nom", **D)
+M("ワット", "ワット", "watt; watts; W", "nom", **D)
+M("法則", "ほうそく", "loi; règle; law", "nom")
+# nombres complexes
+Z = dict(groupe="しき")
+M("i", "アイ", "i; unité imaginaire; imaginary unit", "nom", **Z)
+M("虚数", "きょすう", "nombre imaginaire; imaginaire; imaginary number", "nom", **Z)
+M("実数", "じっすう", "nombre réel; réel; real number", "nom", **Z)
+M("複素数", "ふくそすう", "nombre complexe; complexe; complex number", "nom", **Z)
+M("絶対値", "ぜったいち", "module; valeur absolue; absolute value; modulus", "nom", **Z)
+M("回転", "かいてん", "rotation; tour; rotation (géométrie)", "nom", **G)
+M("美しい", "うつくしい", "beau; belle; magnifique; beautiful", "adj")
+M("オイラー", "オイラー", "Euler", "propre")
+M("e", "イー", "e; nombre d'Euler; constante e", "nom", **Z)
+M("π", "パイ", "pi; π", "nom", **G)
+M("乗", "じょう", "puissance; exposant; power", "nom", groupe="かず")
+M("すすみます", "すすみます", "avancer; avance; aller; progresser; advance; move forward", "verbe", base="すすむ")
+M("四乗", "よんじょう", "puissance quatre; à la puissance 4; fourth power", "nom", groupe="かず")
+M("十六分の一", "じゅうろくぶんのいち", "un seizième; 1/16; one sixteenth", "nombre", groupe="かず")
+M("はやい", "はやい", "rapide; vite; fast; quick", "adj")
+M("します", "します", "faire; fait; do; does; effectuer", "verbe", base="する")
+M("かけます", "かけます", "multiplier; multiplie; multiply; multiplies", "verbe", base="かける")
+M("かきます", "かきます", "écrire; dessiner; tracer; write; draw", "verbe", base="かく")
+
+# définitions japonais-japonais (dictionnaire du jeu) des mots de géométrie et de sciences :
+# on les comprend avec les mots déjà débloqués ; la figure du mot n'apparaît qu'une fois la note validée
+for _cle, _defn in {
+    "点": "とても 小さい です 。 線 の はじめ に あります 。",
+    "線": "辺 は 線 です 。 まっすぐ です 。",
+    "辺": "三角形 の 辺 は 三本 です 。",
+    "直角": "九十度 です 。 三時 の 時計 の 針 です 。",
+    "三角形": "角 が 三つ の かたち です 。",
+    "四角形": "角 が 四つ の かたち です 。",
+    "五角形": "角 が 五つ の かたち です 。",
+    "六角形": "角 が 六つ の かたち です 。 雪 の かたち です 。",
+    "八角形": "角 が 八つ の かたち です 。",
+    "正方形": "四本 の 辺 が 同じ 四角形 です 。 角 は ぜんぶ 直角 です 。",
+    "長方形": "角 が ぜんぶ 直角 の 四角形 です 。",
+    "面積": "たて かける よこ です 。",
+    "半径": "円 の まん中 から 円 まで の 長さ です 。",
+    "直径": "半径 かける 二 です 。",
+    "円周": "円 の まわり の 長さ です 。",
+    "円周率": "円周 わる 直径 です 。 約 三 です 。",
+    "二乗": "三 の 二乗 は 三 かける 三 です 。",
+    "平方根": "九 の 平方根 は 三 です 。",
+    "斜辺": "直角三角形 の 一番 長い 辺 です 。",
+    "方程式": "x たす 三 は 五 。 これ は 方程式 です 。",
+    "座標": "点 の x と y です 。",
+    "原点": "x ゼロ 、 y ゼロ の 点 です 。",
+    "傾き": "x が 一 増えます 。 y が 二 増えます 。 傾き は 二 です 。",
+    "速さ": "距離 わる 時間 です 。",
+    "加速度": "速さ が 毎秒 二 ずつ 増えます 。 加速度 は 二 です 。",
+    "力": "質量 かける 加速度 です 。",
+    "波長": "一つ の 波 の 長さ です 。",
+    "振動数": "一秒 に 何回 です か 。 これ が 振動数 です 。",
+    "微分": "x の 二乗 を 微分 する と 二 かける x です 。",
+    "積分": "グラフ の 下 の 面積 です 。",
+    "接線": "傾き は 微分 です 。",
+    "内積": "一 と 二 、 三 と 四 。 一 かける 三 たす 二 かける 四 です 。",
+    "行列式": "平行四辺形 の 面積 です 。",
+    "電圧": "抵抗 かける 電流 です 。",
+    "電力": "電圧 かける 電流 です 。",
+    "虚数": "i は 虚数 です 。 i の 二乗 は マイナス 一 です 。",
+    "絶対値": "原点 から の 長さ です 。",
+}.items():
+    MOTS[_cle]["defn"] = _defn

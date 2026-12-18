@@ -127,6 +127,88 @@ for ligne in """
 漢 chinois; han; chinese
 字 caractère; lettre; character; letter
 正 juste; correct; exact; right
+並 aligner; ranger; parallèle; line up
+乗 monter; puissance; multiplier; ride; power
+位 rang; position; place; rank
+値 valeur; prix; value
+傾 pencher; incliner; pente; lean
+内 intérieur; dedans; inside
+列 rangée; file; colonne; row
+刻 graver; instant; moment; carve
+則 règle; loi; rule
+力 force; puissance; power; strength
+加 ajouter; add
+原 origine; plaine; origin
+周 tour; circonférence; around
+固 dur; solide; propre; hard
+圧 pression; pressure
+垂 pendre; vertical; hang
+増 augmenter; increase
+妻 épouse; éclair (稲妻); wife
+定 fixer; décider; fix
+実 réel; fruit; vrai; real
+射 tirer; rayonner; shoot
+平 plat; plan; égal; flat
+座 siège; s'asseoir; seat
+径 diamètre; chemin; diameter
+微 minuscule; infime; tiny
+成 devenir; composer; become
+所 lieu; endroit; place
+抗 résister; resist
+抵 résister; resist
+振 secouer; vibrer; shake
+接 toucher; joindre; touch
+数 nombre; compter; number
+斜 oblique; incliné; diagonal
+最 le plus; extrême; most
+有 avoir; exister; have
+期 période; époque; period
+根 racine; root
+極 extrême; pôle; limite; pole
+標 repère; marque; mark
+毎 chaque; every
+法 loi; méthode; law
+波 vague; onde; wave
+流 couler; courant; flow
+減 diminuer; decrease
+点 point; dot
+率 taux; proportion; rate
+理 raison; logique; principe; reason
+直 droit; direct; straight
+程 degré; mesure; extent
+稲 riz (plante); rice plant
+積 accumuler; produit; pile
+約 environ; promesse; about
+素 élément; simple; element
+絶 absolu; couper; absolute
+線 ligne; line
+置 placer; poser; place
+美 beau; beauté; beauty
+聞 entendre; écouter; hear
+虚 vide; imaginaire; empty
+複 multiple; composé; double
+解 résoudre; solution; solve
+計 mesurer; compter; measure
+質 qualité; matière; quality
+走 courir; run
+距 distance; distance
+転 tourner; rouler; turn
+辺 côté; bord; side
+近 proche; près; near
+速 rapide; vitesse; fast
+運 transporter; mouvement; carry
+量 quantité; mesure; quantity
+針 aiguille; needle
+鏡 miroir; mirror
+長 long; chef; long
+関 relation; barrière; relation
+限 limite; limit
+離 séparer; s'éloigner; separate
+雷 tonnerre; thunder
+電 électricité; electricity
+形 forme; shape
+場 lieu; endroit; place
+短 court; short
 今 maintenant; présent; now
 全 tout; entier; whole; all
 出 sortir; out; exit
