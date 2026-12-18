@@ -1,5 +1,21 @@
 # Nouveautés
 
+## Nouveautés de la version 1.2.0
+
+- **Trois parties (セーブ)** : depuis l'écran titre ou les réglages, commence une nouvelle partie dans un
+  emplacement libre sans perdre l'autre, passe de l'une à l'autre, recommence ou efface une partie.
+  Les réglages sont communs à toutes les parties.
+- **Tes notes guident les menus** : sous chaque libellé japonais de l'interface s'affiche ta propre note
+  (même fausse : elle est en italique et soulignée tant qu'elle n'est pas validée, suivie de ✓ quand
+  elle l'est), sinon le français. Réglage 説明 : メモ (tes notes, sinon le français), メモ だけ (tes notes
+  seulement, pour l'immersion totale), フランス語 ou なし.
+- **Vignettes d'estampe** : chaque chapitre a sa gravure, dessinée à la manière des ukiyo-e (trait d'encre,
+  aplats, ciel en dégradé *ichimonji bokashi*) : le soroban, le cadran solaire, le Fuji, la grue et la tortue,
+  la boutique au rideau noren, le torii, la pierre à encre, la lettre nouée, le vieil étang, la lune.
+  Elles ornent la carte et ouvrent la première lettre de chaque chapitre, et le Fuji se lève derrière le
+  titre du style ancien. Chaque style et chaque palette les repeint (pigments d'Edo, roses du sakura,
+  aplats du moderne).
+
 ## Nouveautés de la version 1.1.0
 
 Les lettres ont été entièrement réécrites : on ne devine plus un mot en regardant une image, on le **déduit**.

@@ -1,6 +1,6 @@
 // Affichage des phrases japonaises : chaque mot est cliquable, avec furigana et notes du joueur.
 import { D } from "./donnees.js";
-import { E, infoMot } from "./etat.js";
+import { E, infoMot, montrerNotesMenus } from "./etat.js";
 import { el, surAppuiLong } from "./ui.js";
 import { jouerPhrase, jouerNom, jouerMot, jouerKana } from "./audio.js";
 
@@ -108,15 +108,26 @@ export function rafraichirMot(id) {
     s.querySelector(".note")?.remove();
     if (info.note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(info.note)));
   });
+  document.querySelectorAll(`.libelle[data-id="${CSS.escape(id)}"]`).forEach((s) => sousTitre(s, id));
 }
 
 // Libellé d'interface en japonais (annotable par appui long / clic droit) + aide française éventuelle
+// Sous le libellé : la note du joueur (même fausse : c'est son propre dictionnaire), sinon le français.
 export function libelle(id, fr) {
   const m = D.mots[id];
   const s = el("span.libelle", { dataset: { id } }, el("span.jp", {}, m ? rubyMot(id) : id));
-  if (fr && E.reglages.aideFr) s.append(el("small.fr", {}, fr));
+  s._fr = fr;
+  sousTitre(s, id);
   surAppuiLong(s, () => ouvrirFiche(id));
   return s;
+}
+
+function sousTitre(s, id) {
+  s.querySelector(":scope > .fr")?.remove();
+  const info = E.mots[id];
+  if (info?.note && montrerNotesMenus()) {
+    s.append(el(`small.fr.note-menu${info.ok ? ".valide" : ""}`, { title: info.ok ? "正" : "" }, noteCourte(info.note)));
+  } else if (s._fr && E.reglages.aideFr) s.append(el("small.fr", {}, s._fr));
 }
 
 export { jouerMot };

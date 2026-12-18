@@ -1,6 +1,7 @@
 """Sauvegarde de la partie dans un fichier (dossier de l'utilisateur), avec copies de secours.
 
-Windows : %APPDATA%\\Kotonoha\\sauvegarde.json ; les copies du jour sont gardées 10 jours dans « copies ».
+Windows : %APPDATA%\\Kotonoha\\sauvegarde.json (partie en cours) et emplacements.json (les autres parties) ;
+les copies du jour sont gardées 10 jours dans « copies ».
 Une sauvegarde n'est jamais remplacée par un texte illisible, et l'écriture passe par un fichier temporaire
 (une coupure de courant ne peut pas laisser un fichier à moitié écrit).
 """
@@ -31,7 +32,30 @@ class Sauvegarde:
         self.dossier = Path(dossier) if dossier else dossier_donnees()
         self.dossier.mkdir(parents=True, exist_ok=True)
         self.fichier = self.dossier / "sauvegarde.json"
+        self.fichier_emplacements = self.dossier / "emplacements.json"
         self.copies = self.dossier / "copies"
+
+    # ---- emplacements : les parties mises de côté ({"1": partie, "2": …})
+    def charger_emplacements(self) -> str | None:
+        for f in [self.fichier_emplacements, *self._copies_recentes("emplacements")]:
+            try:
+                texte = f.read_text(encoding="utf-8")
+                if isinstance(json.loads(texte), dict):
+                    return texte
+            except (OSError, ValueError):
+                continue
+        return None
+
+    def sauver_emplacements(self, texte: str) -> bool:
+        if not isinstance(texte, str) or len(texte) > TAILLE_MAX * 3:
+            return False
+        try:
+            if not isinstance(json.loads(texte), dict):
+                return False
+        except ValueError:
+            return False
+        self._ecrire(self.fichier_emplacements, texte, "emplacements")
+        return True
 
     def charger(self) -> str | None:
         for f in [self.fichier, *self._copies_recentes()]:
@@ -52,23 +76,26 @@ class Sauvegarde:
             return False
         if not isinstance(donnees, dict) or "v" not in donnees:
             return False
-        temp = self.fichier.with_suffix(".tmp")
-        temp.write_text(texte, encoding="utf-8")
-        os.replace(temp, self.fichier)
-        self._copie_du_jour(texte)
+        self._ecrire(self.fichier, texte, "sauvegarde")
         return True
 
-    def _copie_du_jour(self, texte: str):
+    def _ecrire(self, fichier: Path, texte: str, prefixe: str):
+        temp = fichier.with_suffix(".tmp")
+        temp.write_text(texte, encoding="utf-8")
+        os.replace(temp, fichier)
+        self._copie_du_jour(texte, prefixe)
+
+    def _copie_du_jour(self, texte: str, prefixe: str = "sauvegarde"):
         self.copies.mkdir(exist_ok=True)
         jour = dt.date.today().isoformat()
-        (self.copies / f"sauvegarde-{jour}.json").write_text(texte, encoding="utf-8")
-        for vieille in self._copies_recentes()[COPIES_GARDEES:]:
+        (self.copies / f"{prefixe}-{jour}.json").write_text(texte, encoding="utf-8")
+        for vieille in self._copies_recentes(prefixe)[COPIES_GARDEES:]:
             try:
                 vieille.unlink()
             except OSError:
                 pass
 
-    def _copies_recentes(self) -> list[Path]:
+    def _copies_recentes(self, prefixe: str = "sauvegarde") -> list[Path]:
         if not self.copies.is_dir():
             return []
-        return sorted(self.copies.glob("sauvegarde-*.json"), reverse=True)
+        return sorted(self.copies.glob(f"{prefixe}-*.json"), reverse=True)

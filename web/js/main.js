@@ -12,12 +12,14 @@ import { ecranCarnet } from "./carnet.js";
 import { ecranRevision, nbAReviser } from "./revision.js";
 import { ecranJeux } from "./jeux.js";
 import { ecranReglages } from "./reglages.js";
+import { ecranSauvegardes } from "./sauvegardes.js";
 import { arreterVoix, musiqueDemarrer, musiqueVolume, prechargerSons } from "./audio.js";
 import { verifierSucces } from "./succes.js";
 
 const ECRANS = {
   titre: ecranTitre, carte: ecranCarte, lettre: ecranLettre, carnet: ecranCarnet, kana: ecranKana,
   revision: ecranRevision, jeux: ecranJeux, records: ecranRecords, reglages: ecranReglages, intro: ecranIntro,
+  sauvegardes: ecranSauvegardes,
 };
 
 const NAV = [
@@ -51,7 +53,7 @@ function dessinerNav() {
   const dus = nbAReviser();
   nav.append(el("button.nav-maison", { onclick: () => aller("titre"), "aria-label": "言の葉" }, el("span", { lang: "ja" }, "言")));
   for (const [nom, icone, jp, fr] of NAV) {
-    const actif = ecranActuel === nom || (nom === "carte" && ecranActuel === "lettre");
+    const actif = ecranActuel === nom || (nom === "carte" && ecranActuel === "lettre") || (nom === "reglages" && ecranActuel === "sauvegardes");
     nav.append(el(`button.nav-bouton${actif ? ".actif" : ""}`, { onclick: () => aller(nom), "aria-current": actif ? "page" : null },
       el("span.nav-icone", { lang: "ja", "aria-hidden": "true" }, icone),
       libelle(jp, fr),

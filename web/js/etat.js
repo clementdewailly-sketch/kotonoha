@@ -7,12 +7,16 @@ export const VERSION_SAUVEGARDE = 2;
 export const REGLAGES_DEFAUT = {
   style: "ancien", palette: "washi", police: "auto", tategaki: "auto", furigana: "memo", notesSous: true,
   taille: 1, particules: "auto", musique: 0.55, morceau: "auto", sons: 0.7, voix: 1, vitesse: 1, voixSysteme: false,
-  aideFr: true, majAuto: true,
+  aideFr: true, sousTitres: "memo", majAuto: true,
 };
+
+// sous-titres des libellés : « memo » tes notes (sinon le français), « memoseul » tes notes seulement,
+// « fr » le français, « aucun » rien
+export const montrerNotesMenus = () => ["memo", "memoseul"].includes(E.reglages.sousTitres);
 
 function nouvelEtat() {
   return {
-    v: VERSION_SAUVEGARDE, cree: Date.now(), introVue: false,
+    v: VERSION_SAUVEGARDE, cree: Date.now(), introVue: false, emplacement: 1,
     reglages: { ...REGLAGES_DEFAUT },
     nom: "", vars: {}, messages: {}, mots: {}, kana: {}, kanji: {}, debloque: {}, succes: {},
     jeux: {}, stats: { temps: 0, bonnes: 0, fautes: 0, indices: 0, revisions: 0, jours: [], verifs: 0, verifsDuPremierCoup: 0 },
@@ -39,21 +43,76 @@ function migrer(s) {
     r.lettresReecrites = true;
   }
   if ((s.v || 1) < 2 && s.reglages && s.reglages.musique === 0.35) r.reglages.musique = REGLAGES_DEFAUT.musique;
+  if (!s.reglages || !s.reglages.sousTitres) r.reglages.sousTitres = r.reglages.aideFr === false ? "memoseul" : "memo";
   r.v = VERSION_SAUVEGARDE;
   return r;
 }
 
 export function remplacerEtat(s) {
+  const emplacement = E.emplacement;
   E = migrer(s);
+  E.emplacement = emplacement; // une partie importée prend la place de la partie en cours
   sauverMaintenant();
 }
 
 export function reinitialiser() {
-  const reglages = E.reglages;
+  const { reglages, emplacement } = E;
   E = nouvelEtat();
-  E.reglages = reglages;
-  E.introVue = true;
+  Object.assign(E, { reglages, emplacement, introVue: true });
   sauverMaintenant();
+}
+
+// ------------------------------------------------------------------ emplacements de sauvegarde (セーブ)
+// La partie en cours reste dans la sauvegarde habituelle ; les autres sont rangées à part.
+// Les réglages sont communs à toutes les parties.
+export const NB_EMPLACEMENTS = 3;
+
+export function resumePartie(s) {
+  if (!s) return null;
+  const finies = Object.entries(s.messages || {}).filter(([id, m]) => m.fini && parId[id] && !parId[id].chap.secret).length;
+  return {
+    nom: s.nom || "", lettres: finies, total: ordre.filter((o) => !o.chap.secret).length,
+    notes: Object.values(s.mots || {}).filter((m) => m.note).length, temps: s.stats?.temps || 0, date: s.derniere || s.cree,
+  };
+}
+
+export async function listerEmplacements() {
+  const autres = await P.chargerEmplacements();
+  const liste = [];
+  for (let n = 1; n <= NB_EMPLACEMENTS; n++) {
+    const actuel = n === E.emplacement;
+    liste.push({ n, actuel, resume: actuel ? resumePartie(E) : resumePartie(autres[n]) });
+  }
+  return liste;
+}
+
+async function ranger(n, prendre) {
+  const autres = await P.chargerEmplacements();
+  E.derniere = Date.now();
+  autres[E.emplacement] = E;
+  const suivante = prendre ? autres[n] : null;
+  delete autres[n];
+  if (!(await P.sauverEmplacements(autres))) return false;
+  const reglages = E.reglages;
+  E = suivante ? migrer(suivante) : Object.assign(nouvelEtat(), { introVue: true });
+  E.reglages = reglages;
+  E.emplacement = n;
+  await sauverMaintenant();
+  return true;
+}
+
+export const changerEmplacement = (n) => (n === E.emplacement ? true : ranger(n, true));
+
+export async function nouvellePartie(n) {
+  if (n === E.emplacement) { reinitialiser(); return true; }
+  return ranger(n, false);
+}
+
+export async function effacerEmplacement(n) {
+  if (n === E.emplacement) return false;
+  const autres = await P.chargerEmplacements();
+  delete autres[n];
+  return P.sauverEmplacements(autres);
 }
 
 let minuteur = null;
@@ -63,6 +122,7 @@ export function sauver() {
 }
 export function sauverMaintenant() {
   clearTimeout(minuteur);
+  E.derniere = Date.now();
   return P.sauver(E);
 }
 window.addEventListener("pagehide", () => P.sauver(E));

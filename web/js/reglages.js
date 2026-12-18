@@ -50,7 +50,8 @@ export function ecranReglages(app) {
   ecran.append(el("h2", {}, jp("学び", "apprentissage")));
   ecran.append(rangee("ふりがな", "lecture des kanji", boutons([["toujours", "いつも", "toujours"], ["memo", "正 まで", "jusqu'à validation"], ["jamais", "なし", "jamais"]], r.furigana, (v) => { r.furigana = v; redessiner(); })));
   ecran.append(rangee("メモ", "mes notes sous les mots", boutons(OUI_NON, r.notesSous, (v) => { r.notesSous = v; redessiner(); })));
-  ecran.append(rangee("説明", "sous-titres français", boutons([[true, "あり", "oui"], [false, "なし", "non"]], r.aideFr, (v) => { r.aideFr = v; redessiner(); })));
+  ecran.append(rangee("説明", "sous les libellés", boutons([["memo", "メモ", "tes notes, sinon le français"], ["memoseul", "メモ だけ", "tes notes seulement"], ["fr", "フランス語", "le français"], ["aucun", "なし", "rien"]],
+    r.sousTitres, (v) => { r.sousTitres = v; r.aideFr = v === "memo" || v === "fr"; redessiner(); })));
   ecran.append(rangee("なまえ", "ton nom", el("div.ligne-boutons", {}, el("span.nom-actuel", { lang: "ja" }, E.nom || "—"),
     el("button.bouton", { onclick: () => {
       const fermer = ouvrirFenetre(el("div", {}, rendreEnigme({ t: "nom", q: { k: ["あなた", "の", "なまえ", "は", "何", "です", "か", "~。"] } }, { surReussite: () => { fermer(); redessiner(); } })));
@@ -67,6 +68,7 @@ export function ecranReglages(app) {
   ecran.append(el("h2", {}, jp("データ", "sauvegarde")));
   const date = new Date().toISOString().slice(0, 10);
   ecran.append(el("div.ligne-boutons", {},
+    el("button.bouton.principal", { onclick: () => aller("sauvegardes") }, jp("セーブ", "parties")),
     el("button.bouton", { onclick: async () => { await sauverMaintenant(); if (await P.exporter(E, `kotonoha-${date}.json`)) toast(jp("書き出す", "exporté")); } }, jp("書き出す", "exporter")),
     el("button.bouton", { onclick: async () => {
       const s = await P.importer();
@@ -76,7 +78,7 @@ export function ecranReglages(app) {
       toast(jp("読み込む", "importé"));
       aller("titre");
     } }, jp("読み込む", "importer")),
-    el("button.bouton.danger", { onclick: () => confirmerReset() }, jp("はじめから", "recommencer"))));
+    el("button.bouton.danger", { onclick: () => confirmerReset() }, jp("はじめから", "recommencer cette partie"))));
 
   if (P.estPC) {
     ecran.append(el("h2", {}, jp("アプリ", "application")));
@@ -100,7 +102,7 @@ export function ecranReglages(app) {
 function confirmerReset() {
   const fermer = ouvrirFenetre(el("div.confirmation", {},
     el("h2", {}, jp("はじめから", "tout recommencer ?")),
-    E.reglages.aideFr ? el("p.aide-fr", {}, "Tes lettres, tes notes et tes progrès seront effacés (pas tes réglages). Exporte ta partie avant si tu veux la garder.") : null,
+    E.reglages.aideFr ? el("p.aide-fr", {}, "Les lettres, les notes et les progrès de cette partie seront effacés (pas les réglages ni les autres parties). Pour garder celle-ci, commence plutôt une nouvelle partie dans un autre emplacement (セーブ).") : null,
     el("div.actions", {},
       el("button.bouton", { onclick: () => fermer() }, jp("やめる", "annuler")),
       el("button.bouton.danger", { onclick: () => { reinitialiser(); fermer(); aller("titre"); } }, jp("消す", "effacer")))));

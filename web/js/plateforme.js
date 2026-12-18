@@ -50,6 +50,29 @@ export async function sauver(etat) {
   }
 }
 
+// les autres parties (emplacements de sauvegarde), rangées à part de la partie en cours
+const CLE_EMPLACEMENTS = "kotonoha.emplacements";
+export async function chargerEmplacements() {
+  try {
+    const t = api ? await api.charger_emplacements() : localStorage.getItem(CLE_EMPLACEMENTS);
+    return t ? JSON.parse(t) : {};
+  } catch (e) {
+    console.warn("emplacements illisibles", e);
+    return {};
+  }
+}
+export async function sauverEmplacements(emplacements) {
+  const texte = JSON.stringify(emplacements);
+  try {
+    if (api) return await api.sauver_emplacements(texte);
+    localStorage.setItem(CLE_EMPLACEMENTS, texte);
+    return true;
+  } catch (e) {
+    console.warn("emplacements impossibles à sauver", e);
+    return false;
+  }
+}
+
 export async function exporter(etat, nomFichier, texte = JSON.stringify(etat, null, 1), type = "application/json") {
   if (api) return api.exporter(texte, nomFichier);
   const url = URL.createObjectURL(new Blob([texte], { type }));

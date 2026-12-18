@@ -41,6 +41,13 @@ class Api:
         with self._verrou:
             return self._sauvegarde.sauver(texte)
 
+    def charger_emplacements(self):
+        return self._sauvegarde.charger_emplacements()
+
+    def sauver_emplacements(self, texte):
+        with self._verrou:
+            return self._sauvegarde.sauver_emplacements(texte)
+
     def exporter(self, texte, nom):
         chemin = self._fenetre.create_file_dialog(_dialogue("SAVE"), save_filename=Path(str(nom)).name)
         if not chemin:

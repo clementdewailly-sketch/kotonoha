@@ -4,6 +4,7 @@ import { E, sauver, etatMessage, messageOuvert, messageFini, voirMots, chapitreF
 import { el, vider, attendre, reduitMouvement } from "./ui.js";
 import { phraseEl, libelle, motEl } from "./texte.js";
 import { image } from "./images.js";
+import { vignette } from "./illustrations.js";
 import { rendreEnigme } from "./enigmes.js";
 import { jouerPhrase, jouerKana, jouerSegments, son, arreterVoix } from "./audio.js";
 import { verifierSucces } from "./succes.js";
@@ -153,7 +154,11 @@ export function ecranLettre(app, id) {
   const conseil = entree.index === 0 && E.reglages.aideFr
     ? el("p.aide-fr.conseil", {}, "Touche un mot pour l'entendre et écrire ce que tu crois qu'il veut dire. Puis réponds aux questions de Hana, juste en dessous.")
     : null;
-  ecran.append(tete, el("div.lettre-cadre", {}, feuille), el("div.lettre-outils", {}, conseil, lireTout), questions);
+  // la première lettre d'un chapitre s'ouvre sur sa vignette
+  const ouverture = mi === 0 ? el("div.lettre-vignette", { html: vignette(chap.id) }) : null;
+  ecran.append(tete);
+  if (ouverture) ecran.append(ouverture);
+  ecran.append(el("div.lettre-cadre", {}, feuille), el("div.lettre-outils", {}, conseil, lireTout), questions);
   app.append(ecran);
   if (vertical()) {
     // le texte vertical se lit de droite à gauche : on commence par la droite

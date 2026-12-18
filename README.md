@@ -20,9 +20,10 @@ la structure des kanji… jusqu'aux haïkus de Bashō, Buson et Issa. Chaque que
 | ふくしゅう | révision espacée (boîtes de Leitner) des mots annotés |
 | あそび | 6 mini-jeux générés à l'infini (calcul, unités de temps, jours, directions, heure, kana), avec record |
 | 辞書 | dictionnaire japonais-japonais offert par Hana au chapitre 3, comme l'« alien-alien dictionary » |
-| Interface | entièrement en japonais (sous-titres français désactivables) ; clic droit ou appui long sur n'importe quel mot de l'interface pour l'annoter aussi |
-| Direction artistique | 古 **ancien** : washi, encre sumi, sceaux, lettres verticales ; 桜 **sakura** : cerisiers en fleurs, pétales, écriture manuscrite, un arbre qui fleurit avec la progression ; 今 **moderne** : métro de Tokyo, tableau des départs à LED, messages en bulles. Trois palettes chacun, six polices japonaises, décor animé selon la saison |
+| Interface | entièrement en japonais ; sous chaque libellé, ta propre note sur le mot (même fausse), sinon le français ; clic droit ou appui long sur n'importe quel mot de l'interface pour l'annoter aussi |
+| Direction artistique | 古 **ancien** : washi, encre sumi, sceaux, lettres verticales ; 桜 **sakura** : cerisiers en fleurs, pétales, écriture manuscrite, un arbre qui fleurit avec la progression ; 今 **moderne** : métro de Tokyo, tableau des départs à LED, messages en bulles. Trois palettes chacun, six polices japonaises, décor animé selon la saison ; une vignette d'estampe par chapitre (trait d'encre, aplats, ciel en *bokashi*), repeinte par chaque style |
 | Musique | trois morceaux générés par le jeu (koto en miyako-bushi, « さくらさくら » au koto, piano lo-fi), choisis selon le style ou à la main |
+| Parties | trois emplacements (セーブ) : nouvelle partie, changer de partie, recommencer, effacer |
 | Progrès | 26 accomplissements (実績), statistiques, série de jours |
 
 ## Jouer

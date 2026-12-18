@@ -6,6 +6,7 @@ import { phraseEl, libelle, rubyMot } from "./texte.js";
 import { ficheKana } from "./fiche.js";
 import { SUCCES, serie } from "./succes.js";
 import { appliquerTheme, fleur } from "./decor.js";
+import { vignette, paysageTitre } from "./illustrations.js";
 import { aller } from "./main.js";
 import { jouerSegments, son, musiqueDemarrer } from "./audio.js";
 import * as P from "./plateforme.js";
@@ -26,6 +27,7 @@ export function ecranTitre(app) {
     commence ? libelle("つづける", "continuer") : libelle("はじめる", "commencer"));
   const finies = ordre.filter((o) => messageFini(o.msg.id)).length;
   const arbre = E.reglages.style === "sakura" ? arbreSakura(finies / ordre.length) : null;
+  const paysage = E.reglages.style === "ancien" ? el("div.paysage-titre-cadre", { html: paysageTitre() }) : null;
   app.append(el("section.ecran.ecran-titre", {},
     arbre,
     el("div.titre-composition", {},
@@ -35,7 +37,8 @@ export function ecranTitre(app) {
     el("div.titre-bas", {}, tableau, principal,
       el("div.titre-liens", {},
         el("button.bouton.discret", { onclick: () => aller("carte") }, libelle("てがみ", "lettres")),
-        el("button.bouton.discret", { onclick: () => aller("reglages") }, libelle("せってい", "réglages"))))));
+        el("button.bouton.discret", { onclick: () => aller("sauvegardes") }, libelle("セーブ", "parties")),
+        el("button.bouton.discret", { onclick: () => aller("reglages") }, libelle("せってい", "réglages")))), paysage));
 }
 
 // le cerisier de l'écran titre fleurit avec les lettres terminées (un bouton devient fleur à chaque lettre)
@@ -84,6 +87,7 @@ export function ecranCarte(app) {
     const ouvert = messageOuvert(chap.messages[0].id);
     if (chap.secret && !ouvert) return;
     const ligne = el(`div.ligne-chapitre${ouvert ? "" : ".fermee"}${chapitreFini(chap) ? ".finie" : ""}`, { style: { "--ligne-chapitre": `var(--ligne-${chap.id})` } });
+    ligne.append(el("div.vignette-cadre", { html: vignette(chap.id) }));
     ligne.append(el("div.chapitre-nom", {},
       el("span.chapitre-code", {}, chap.secret ? "秘" : CHIFFRES[ci + 1]),
       ouvert ? phraseEl(chap.titre, { ecoute: false, notes: true }) : el("span.inconnu", {}, "・・・")));
@@ -163,8 +167,8 @@ export function ecranIntro(app) {
     onclick: () => { r.style = style; r.palette = palette; appliquerTheme(); musiqueDemarrer(true); son("clic"); vider(app); ecranIntro(app); },
   }, el("span.carte-style-kanji", { lang: "ja" }, kanji), el("strong", {}, nom), el("small", {}, texte));
   const immersion = el("label.interrupteur", {},
-    el("input", { type: "checkbox", checked: !r.aideFr, onchange: (e) => { r.aideFr = !e.target.checked; } }),
-    el("span", {}, "Immersion totale : aucun sous-titre français dans l'interface"));
+    el("input", { type: "checkbox", checked: !r.aideFr, onchange: (e) => { r.aideFr = !e.target.checked; r.sousTitres = r.aideFr ? "memo" : "memoseul"; } }),
+    el("span", {}, "Immersion totale : aucun sous-titre français dans l'interface (seulement tes propres notes)"));
   app.append(el("section.ecran.ecran-intro", {},
     el("h1.grand-titre.petit", { lang: "ja" }, "言の葉"),
     el("div.intro-texte", {},

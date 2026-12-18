@@ -17,6 +17,17 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="b"/>
       <feDisplacementMap in="SourceGraphic" in2="b" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
+    <!-- ichimonji bokashi : le ciel des estampes, dense en haut, qui s'efface vers le bas -->
+    <linearGradient id="ill-bokashi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--ill-ciel)"/><stop offset=".22" style="stop-color:var(--ill-ciel);stop-opacity:.85"/>
+      <stop offset="1" style="stop-color:var(--ill-ciel);stop-opacity:0"/>
+    </linearGradient>
+    <linearGradient id="ill-bokashi-nuit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--ill-nuit)"/><stop offset="1" style="stop-color:var(--ill-nuit);stop-opacity:.55"/>
+    </linearGradient>
+    <linearGradient id="ill-mer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--ill-mer);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--ill-mer)"/>
+    </linearGradient>
     <filter id="grain">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
       <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.28  0 0 0 0 0.2  0 0 0 0.10 0"/>

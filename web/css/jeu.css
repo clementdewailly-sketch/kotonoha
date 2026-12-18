@@ -83,6 +83,31 @@ body[data-style="moderne"][data-palette="matcha"] {
   --nav: #f4f6ef; --nav-texte: #1f3326; --sur-fond: #1f3326; --led: #ffb347;
 }
 
+/* ------------------------------------------------------------------ couleurs des vignettes (estampes)
+   ancien : pigments d'Edo (藍 indigo, 紅 rouge, 黄蘗 jaune, 墨 encre, 胡粉 blanc d'huître) ;
+   sakura : les mêmes dessins en roses et lilas ; moderne : aplats francs, trait plus fin. */
+body {
+  --ill-fond: #f3ead3; --ill-ciel: #2f5f8e; --ill-nuit: #1d2840; --ill-trait: #2b2520; --ill-ep: 2;
+  --ill-rouge: #c4412f; --ill-blanc: #fbf7ee; --ill-bleu: #1f4f7c; --ill-mer: #2c5d88; --ill-montagne: #4a6c8f;
+  --ill-vert: #5f7f45; --ill-vert-clair: #a7bb7a; --ill-brun: #7c5230; --ill-bois: #b98a58; --ill-sombre: #3b3530;
+  --ill-gris: #9a9488; --ill-or: #d6a33c; --ill-rose: #eeb9c3; --ill-sable: #e2cfa2;
+}
+body[data-palette="ai"] { --ill-fond: #ede4d0; --ill-ciel: #1d3e66; }
+body[data-style="sakura"] {
+  --ill-fond: #fdf3f3; --ill-ciel: #d987a3; --ill-nuit: #2a2140; --ill-trait: #4a3440; --ill-rouge: #c2456a;
+  --ill-bleu: #6a6aa6; --ill-mer: #8a8cc0; --ill-montagne: #8d84b8; --ill-vert: #7e9a5c; --ill-vert-clair: #c4d39b;
+  --ill-rose: #f6c3cf; --ill-sable: #f1dccf; --ill-sombre: #5a4450;
+}
+body[data-style="sakura"][data-palette="hanaikada"] { --ill-ciel: #5f9fb0; --ill-mer: #4f8ea0; }
+body[data-style="moderne"] {
+  --ill-fond: #f6f7f4; --ill-ciel: #2f8be0; --ill-nuit: #1b2546; --ill-trait: #18212d; --ill-ep: 1.4;
+  --ill-rouge: #e5383b; --ill-bleu: #15407d; --ill-mer: #1e88c8; --ill-montagne: #3f6aa5; --ill-vert: #2fa36b;
+  --ill-vert-clair: #9fdab7; --ill-brun: #8a5530; --ill-bois: #d39b62; --ill-sombre: #2d3142; --ill-or: #f2b632;
+  --ill-rose: #f7a8bb; --ill-sable: #ecdfc4;
+}
+body[data-palette="yoru"] { --ill-fond: #263040; --ill-ciel: #3b5a8a; --ill-trait: #0b0d12; }
+body[data-palette="matcha"] { --ill-ciel: #5f9a6a; --ill-mer: #3f8a7a; }
+
 /* ------------------------------------------------------------------ base */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -129,6 +154,10 @@ h3 { font-size: .95rem; margin: 1.2rem 0 .5rem; color: var(--encre-douce); font-
 /* libellés d'interface : japonais + sous-titre français optionnel */
 .libelle { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
 .libelle .fr { font-family: var(--police-fr); font-size: .68em; opacity: .75; font-weight: 400; letter-spacing: 0; }
+/* la note du joueur sous un libellé : écrite à la main, soulignée en pointillés tant qu'elle n'est pas validée */
+.libelle .note-menu { font-style: italic; opacity: .9; color: var(--accent); border-bottom: 1px dotted currentColor; }
+.libelle .note-menu.valide { font-style: normal; border-bottom: 0; }
+.libelle .note-menu.valide::after { content: " ✓"; font-style: normal; }
 .libelle ruby rt { font-size: .5em; }
 
 /* surfaces en papier : texte à l'encre (le fond de page peut être sombre, palettes 藍 et 夜) */
@@ -188,7 +217,7 @@ body[data-palette="yoru"] .nav-bouton.actif .nav-icone { color: #071018; }
   .nav-maison { display: grid; place-items: center; background: var(--accent); color: var(--papier); border: 0; width: 3rem; height: 3rem; margin: 0 auto 1rem; border-radius: var(--rayon); font-family: var(--police-titre); font-size: 1.6rem; }
   .nav-bouton { font-size: .78rem; padding: .45rem .2rem; }
   .nav-bouton .libelle .fr { display: block; }
-  body:not(.avec-aide-fr) .nav-bouton .libelle .fr { display: none; }
+  body:not(.avec-aide-fr) .nav-bouton .libelle .fr:not(.note-menu) { display: none; }
 }
 body:is([data-style="ancien"],[data-style="sakura"]) #nav { box-shadow: 2px 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
 
@@ -877,3 +906,48 @@ body[data-style="sakura"] .tampon-reussite span { border-radius: 50%; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 .enigme .aide-fr, .fenetre .aide-fr, .carte-revision .aide-fr, .lettre .aide-fr { color: var(--encre-douce); }
+
+/* ------------------------------------------------------------------ セーブ : emplacements de partie */
+.ecran-sauvegardes { max-width: 52rem; }
+.emplacements { display: grid; gap: 1rem; margin-top: 1rem; }
+.emplacement {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 1rem 1.4rem; align-items: center;
+  background: var(--papier); color: var(--encre); border: 1.5px solid var(--ligne); border-radius: var(--rayon); padding: 1rem 1.2rem;
+}
+.emplacement.actuel { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.emplacement.vide { background: color-mix(in srgb, var(--papier) 70%, transparent); border-style: dashed; }
+.emplacement-numero { font-family: var(--police-titre); font-size: 2.6rem; line-height: 1; width: 3.6rem; height: 3.6rem; display: grid; place-items: center; border-radius: var(--rayon); background: var(--papier-2); }
+.emplacement.actuel .emplacement-numero { background: var(--accent); color: var(--papier); }
+.emplacement-infos { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.emplacement-nom { font-size: 1.3rem; display: flex; align-items: center; gap: .5rem; }
+.badge-actuel { font-size: .8rem; background: var(--accent); color: var(--papier); border-radius: 999px; padding: 0 .5rem; }
+.emplacement-ligne { display: flex; gap: .6rem; align-items: baseline; font-size: .95rem; }
+.emplacement-ligne .libelle { flex-direction: row; gap: .35rem; align-items: baseline; }
+.emplacement-ligne > span:last-child { font-weight: 700; }
+.emplacement-date { color: var(--encre-douce); font-family: var(--police-fr); }
+.emplacement-actions { display: flex; flex-direction: column; gap: .4rem; align-items: stretch; }
+@media (max-width: 640px) {
+  .emplacement { grid-template-columns: auto 1fr; }
+  .emplacement-actions { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+}
+.nav-bouton .note-menu, .bouton.principal .note-menu, .bouton.danger .note-menu, .nav-maison .note-menu { color: inherit; }
+
+/* ------------------------------------------------------------------ vignettes de chapitre */
+.vignette { display: block; width: 100%; height: 100%; }
+.ligne-chapitre .vignette-cadre {
+  height: 5.2rem; margin: -1rem -1rem .7rem; overflow: hidden; border-radius: var(--rayon) var(--rayon) 0 0;
+  border-bottom: 1px solid var(--ligne);
+}
+.ligne-chapitre.fermee .vignette-cadre { filter: grayscale(1) blur(1.5px); opacity: .5; }
+body[data-style="moderne"] .ligne-chapitre .vignette-cadre { margin-left: -1rem; }
+.lettre-vignette { width: min(100%, 24rem); aspect-ratio: 320 / 140; margin: 0 auto 1.2rem; border-radius: var(--rayon); overflow: hidden;
+  border: 6px solid var(--papier); outline: 1px solid var(--ligne); box-shadow: 0 14px 30px -22px rgba(0,0,0,.7); }
+@media (max-width: 640px) { .ligne-chapitre .vignette-cadre { height: 4.2rem; } }
+.paysage-titre-cadre { position: absolute; left: 0; right: 0; top: 2vh; height: 52vh; z-index: 0; pointer-events: none; opacity: .42;
+  -webkit-mask: linear-gradient(#000 55%, transparent), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-composite: source-in; mask: linear-gradient(#000 55%, transparent), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect; }
+.paysage-titre-cadre svg { width: 100%; height: 100%; display: block; }
+body[data-style="ancien"] .ecran-titre { position: relative; }
+body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="ancien"] .ecran-titre .titre-bas { z-index: 1; }
+body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="ancien"] .ecran-titre .titre-bas { position: relative; z-index: 1; }

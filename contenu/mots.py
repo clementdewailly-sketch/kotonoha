@@ -403,6 +403,9 @@ for s, r, sens in [
     ("古", "こ", "ancien; vieux; old"),
     ("版", "はん", "version; édition"),
     ("雨", "あめ", "pluie; rain"),
+    ("セーブ", "セーブ", "sauvegarde; sauvegardes; sauvegarder; save; partie; parties"),
+    ("えらぶ", "えらぶ", "choisir; sélectionner; prendre; choose; select; charger"),
+    ("フランス語", "フランスご", "français; langue française; french"),
     ("正", "せい", "juste; correct; exact; validé; right; correct"),
     ("ゴシック", "ゴシック", "gothique; police bâton; sans-serif; gothic"),
 ]:
