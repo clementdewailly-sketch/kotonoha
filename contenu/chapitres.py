@@ -1,51 +1,48 @@
-"""Chapitres, lettres et énigmes.
+"""Chapitres, lettres et énigmes (version 1.1 : tout se déduit par la logique).
 
-Principe : aucune traduction. Chaque mot nouveau apparaît dans un contexte (image, nombre, contraste,
-répétition) qui permet de le deviner. Les énigmes sont les questions de Hana : y répondre, c'est lui écrire.
+Principe : aucune traduction et aucune devinette par image. Chaque mot nouveau est forcé par une relation :
+- les mathématiques (une égalité, une suite, une comparaison) ;
+- les unités et la physique (60 secondes, l'eau à 0 et 100 degrés, la Terre autour du Soleil, l'arc-en-ciel) ;
+- le comptage (pattes, doigts) ;
+- les lettres de Hana, où les mots déjà déduits éclairent les nouveaux.
+Les seuls dessins sont des instruments (horloge, balance, clavier de nombres) : ils montrent une mesure, pas un mot.
 
-Écriture : les mots d'une phrase sont séparés par des espaces (« これ は りんご です 。 »).
-Variables : {name} (nom du joueur), {couleur}, {saison}, {lever} (réponses libres données plus tôt).
-Une ligne est soit une phrase, soit (image, phrase), soit (image, None).
+Écriture : les mots d'une phrase sont séparés par des espaces (« 一 たす 一 は 二 »). Les nombres avec compteur
+s'écrivent collés (« 六十秒 », « 何分 ») : leur lecture (ろくじゅうびょう, なんぷん…) est calculée automatiquement.
+Un mot qui a deux sens s'écrit avec son identifiant : « 日:ひ » (le soleil), « 日:にち » (le jour).
+Variables : {name} (nom du joueur), {lever}, {saison} (réponses libres données plus tôt).
+Une ligne est soit une phrase, soit (image, phrase).
 """
 
 # ------------------------------------------------------------------ outils d'écriture des énigmes
 
 
-def choix(q, opts, a, img=None, indice=None):
-    return {"t": "choix", "q": q, "opts": opts, "a": a, "img": img, "indice": indice}
+def choix(q, opts, a, img=None, aide=None, indice=None):
+    """Choisir la bonne réponse. aide : phrase japonaise donnée en indice ; indice : schéma donné en indice."""
+    return {"t": "choix", "q": q, "opts": opts, "a": a, "img": img, "aide": aide, "indice": indice}
 
 
-def oui_non(q, oui, img=None, indice=None):
-    return choix(q, ["はい", "いいえ"], 0 if oui else 1, img, indice)
+def oui_non(q, oui, img=None, aide=None):
+    return choix(q, ["はい", "いいえ"], 0 if oui else 1, img, aide)
 
 
-def toucher(q, scene, a, indice=None):
-    """scene : formes « forme/couleur/taille » ; a : index de la bonne forme."""
-    return {"t": "toucher", "q": q, "scene": scene, "a": a, "indice": indice}
+def nombre(q, valeur, img=None, aide=None):
+    """Composer la réponse avec le clavier de nombres en kanji (一 … 九, 十, 百, 千, ゼロ)."""
+    return {"t": "nombre", "q": q, "a": valeur, "img": img, "aide": aide}
 
 
-def ordre(q, rep, img=None, extra=(), autres=(), indice=None):
+def ordre(q, rep, img=None, extra=(), autres=(), aide=None):
     """Remettre des tuiles dans l'ordre. rep : la phrase attendue ; extra : tuiles pièges ;
-    autres : autres phrases acceptées (sous-ensembles des tuiles)."""
-    return {"t": "ordre", "q": q, "rep": [rep, *autres], "img": img, "extra": list(extra), "indice": indice}
-
-
-def placer(q, objet, ref, a):
-    """Poser `objet` (icône) par rapport à `ref` (icône) : a ∈ on, under, in, left, right."""
-    return {"t": "placer", "q": q, "objet": objet, "ref": ref, "a": a}
+    autres : autres réponses acceptées."""
+    return {"t": "ordre", "q": q, "rep": [rep, *autres], "img": img, "extra": list(extra), "aide": aide}
 
 
 def grille(q, depart, arrivee, taille=5):
     return {"t": "grille", "q": q, "depart": depart, "a": arrivee, "taille": taille}
 
 
-def horloge(q, h, m=0):
-    return {"t": "horloge", "q": q, "a": [h, m]}
-
-
-def apparier(paires, q=None):
-    """paires : (phrase, image)."""
-    return {"t": "apparier", "q": q, "paires": paires}
+def horloge(q, h, m=0, aide=None):
+    return {"t": "horloge", "q": q, "a": [h, m], "aide": aide}
 
 
 def nom(q):
@@ -58,7 +55,7 @@ def libre(q, opts, var):
 
 
 def jeu(genre, tours=5, q=None):
-    """Mini-jeu généré (formes, calcul, horloge, places, kana)."""
+    """Mini-jeu généré (calcul, unités, jours, horloge, clavier, kana)."""
     return {"t": "jeu", "genre": genre, "tours": tours, "q": q}
 
 
@@ -67,450 +64,455 @@ def kana(lignes):
 
 
 # ------------------------------------------------------------------ chapitre 1 : les nombres
+# Point d'appui : 一 二 三 sont des traits. Tout le reste se déduit des suites et des égalités.
 C1 = {"id": "c1", "titre": "かず", "messages": [
-    {"id": "m1_1", "titre": "一 二 三",
-     "lignes": [("dots:1", "一"), ("dots:2", "二"), ("dots:3", "三")],
+    {"id": "k1_1", "titre": "一 二 三",
+     "lignes": ["一", "二", "三", "一 二 三"],
      "enigmes": [
-         choix(None, ["一", "二", "三"], 1, img="dots:2"),
-         choix(None, ["二", "一", "三"], 2, img="dots:3"),
-         choix("一", [{"img": "dots:2"}, {"img": "dots:1"}, {"img": "dots:3"}], 1),
+         choix("一 二 ＿", ["一", "三", "二"], 1),
+         choix("三 二 ＿", ["三", "二", "一"], 2),
+         ordre(None, "一 二 三", autres=["三 二 一"]),
      ]},
-    {"id": "m1_2", "titre": "四 五 六",
-     "lignes": [("dots:4", "四"), ("dots:5", "五"), ("dots:6", "六"), "一 二 三 四 五 六"],
+    {"id": "k1_2", "titre": "十",
+     "lignes": ["一 二 三 四 五", "六 七 八 九 十", "十 九 八 七 六 五 四 三 二 一 ゼロ"],
      "enigmes": [
-         choix(None, ["四", "六", "五"], 2, img="dots:5"),
-         choix("四", [{"img": "dots:6"}, {"img": "dots:4"}, {"img": "dots:5"}], 1),
-         choix("三 四 ＿ 六", ["五", "二", "一"], 0),
+         choix("三 四 ＿ 六", ["七", "五", "二"], 1),
+         choix("九 八 ＿ 六", ["七", "十", "五"], 0),
+         choix("二 四 六 ＿ 十", ["七", "九", "八"], 2, aide="二 四 六"),
+         choix("一 三 五 ＿ 九", ["六", "七", "八"], 1),
+         choix("三 二 一 ＿", ["四", "十", "ゼロ"], 2),
      ]},
-    {"id": "m1_3", "titre": "七 八 九 十",
-     "lignes": [("dots:7", "七"), ("dots:8", "八"), ("dots:9", "九"), ("dots:10", "十"),
-                "一 二 三 四 五 六 七 八 九 十"],
+    {"id": "k1_3", "titre": "たす",
+     "lignes": ["一 たす 一 は 二", "一 たす 二 は 三", "二 たす 二 は 四", "三 たす 四 は 七", "五 たす 五 は 十"],
      "enigmes": [
-         choix(None, ["七", "八", "九"], 1, img="dots:8"),
-         choix("十", [{"img": "dots:9"}, {"img": "dots:7"}, {"img": "dots:10"}], 2),
-         ordre("ならべて ください 。", "六 七 八 九 十"),
+         choix("四 たす 四 は ？", ["六", "八", "九"], 1),
+         choix("六 たす ＿ は 九", ["二", "三", "四"], 1),
+         choix("＿ たす 三 は 十", ["七", "六", "三"], 0),
+         ordre(None, "二 たす 三 は 五", extra=["四"]),
      ]},
-    {"id": "m1_4", "titre": "たす",
-     "lignes": [("somme:1,1", "一 たす 一 は 二"), ("somme:2,1", "二 たす 一 は 三"),
-                ("somme:2,2", "二 たす 二 は 四"), ("somme:3,4", "三 たす 四 は 七")],
+    {"id": "k1_4", "titre": "ひく",
+     "lignes": ["三 ひく 一 は 二", "九 ひく 一 は 八", "十 ひく 五 は 五", "七 ひく 七 は ゼロ"],
      "enigmes": [
-         choix("二 たす 三 は ？", ["四", "五", "六"], 1, indice="somme:2,3"),
-         choix("一 たす 八 は ？", ["七", "九", "十"], 1, indice="somme:1,8"),
-         ordre("ならべて ください 。", "三 たす 三 は 六", img="somme:3,3"),
+         choix("八 ひく 三 は ？", ["五", "四", "十一"], 0),
+         choix("十 ひく ＿ は 四", ["四", "六", "五"], 1),
+         choix("ゼロ たす 九 は ？", ["ゼロ", "九", "一"], 1),
+         choix("二 たす 五 ひく 三 は ？", ["四", "十", "七"], 0, aide="二 たす 五 は 七"),
      ]},
-    {"id": "m1_5", "titre": "ひく",
-     "lignes": [("diff:3,1", "三 ひく 一 は 二"), ("diff:5,2", "五 ひく 二 は 三"),
-                ("diff:10,5", "十 ひく 五 は 五"), ("diff:4,4", "四 ひく 四 は ゼロ")],
+    {"id": "k1_5", "titre": "二十",
+     "lignes": ["十 たす 一 は 十一", "十 たす 二 は 十二", "十 たす 十 は 二十", "二十 たす 十 は 三十",
+                "三十 たす 五 は 三十五"],
      "enigmes": [
-         choix("八 ひく 三 は ？", ["四", "五", "六"], 1, indice="diff:8,3"),
-         choix("九 ひく 九 は ？", ["一", "ゼロ", "九"], 1, indice="diff:9,9"),
-         choix("六 たす 三 は ？", ["三", "九", "八"], 1),
-         choix("七 ひく 二 は ？", ["五", "九", "四"], 0),
+         nombre("十 たす 六 は ？", 16),
+         nombre("二十 たす 二十 は ？", 40),
+         nombre("五十 ひく 一 は ？", 49, aide="五十 ひく 十 は 四十"),
+         nombre("十九 たす 一 は ？", 20),
      ]},
-    {"id": "m1_6", "titre": "はい ・ いいえ",
-     "lignes": ["一 たす 一 は 二 です 。", "一 たす 一 は 二 です か 。", ("marque:maru", "はい 、 二 です 。"),
-                "一 たす 一 は 三 です か 。", ("marque:batsu", "いいえ 、 二 です 。")],
+    {"id": "k1_6", "titre": "かける わる",
+     "lignes": ["二 かける 三 は 六", "三 かける 三 は 九", "十 かける 十 は 百", "百 かける 十 は 千",
+                "六 わる 二 は 三", "百 わる 十 は 十"],
      "enigmes": [
-         oui_non("二 たす 二 は 四 です か 。", True),
-         oui_non("五 ひく 一 は 三 です か 。", False),
-         choix("三 たす 三 は 何 です か 。", ["五 です 。", "六 です 。", "七 です 。"], 1),
-         choix("十 ひく 一 は 八 です か 。", ["はい 、 八 です 。", "いいえ 、 九 です 。", "いいえ 、 七 です 。"], 1),
+         nombre("七 かける 八 は ？", 56),
+         choix("八 わる 四 は ？", ["二", "四", "三十二"], 0),
+         nombre("百 かける 三 は ？", 300, aide="百 たす 百 たす 百"),
+         nombre("九十九 たす 一 は ？", 100),
      ]},
-    {"id": "m1_7", "titre": "二十",
-     "lignes": ["十 たす 一 は 十一 です 。", "十 たす 二 は 十二 です 。", ("somme:10,10", "十 たす 十 は 二十 です 。"),
-                "二十 たす 三 は 二十三 です 。", "二十 たす 十 は 三十 です 。"],
+    {"id": "k1_7", "titre": "はい ・ いいえ",
+     "lignes": ["二 たす 二 は 四 です 。", "二 たす 二 は 四 です か 。", "はい 、 四 です 。",
+                "二 たす 二 は 五 です か 。", "いいえ 、 四 です 。", "三 かける 三 は 六 です か 。",
+                "いいえ 、 九 です 。"],
      "enigmes": [
-         choix("十 たす 五 は 何 です か 。", ["五十", "十五", "十六"], 1),
-         choix("二十 たす 七 は 何 です か 。", ["七十二", "二十七", "二十"], 1),
-         choix("三十 ひく 一 は 何 です か 。", ["二十九", "三十一", "十九"], 0),
-         oui_non("四十 たす 四 は 四十四 です か 。", True),
+         oui_non("十 ひく 一 は 九 です か 。", True),
+         oui_non("五 わる 五 は ゼロ です か 。", False),
+         choix("八 ひく 八 は 一 です か 。", ["はい 、 一 です 。", "いいえ 、 ゼロ です 。"], 1),
+         oui_non("百 わる 二 は 五十 です か 。", True),
      ]},
-    {"id": "m1_8", "titre": "かける",
-     "lignes": [("fois:2,2", "二 かける 二 は 四 です 。"), ("fois:2,3", "二 かける 三 は 六 です 。"),
-                ("fois:3,3", "三 かける 三 は 九 です 。"), ("fois:10,10", "十 かける 十 は 百 です 。")],
+    {"id": "k1_8", "titre": "何",
+     "lignes": ["三 たす 四 は 何 です か 。", "七 です 。", "十 ひく 二 は 何 です か 。", "八 です 。"],
      "enigmes": [
-         choix("四 かける 五 は 何 です か 。", ["九", "二十", "四十五"], 1, indice="fois:4,5"),
-         oui_non("六 かける 七 は 四十二 です か 。", True),
-         choix("百 ひく 一 は 何 です か 。", ["九十九", "百一", "十"], 0),
-         ordre("ならべて ください 。", "三 かける 四 は 十二 です", img="fois:3,4"),
+         nombre("九 かける 九 は 何 です か 。", 81),
+         choix("千 わる 十 は 何 です か 。", ["十 です 。", "百 です 。", "千 です 。"], 1),
+         nombre("三百 たす 六十五 は 何 です か 。", 365),
      ]},
-    {"id": "m1_9", "titre": "ハナ",
-     "lignes": [("portrait:hana", "わたし は ハナ です 。"), "はじめまして 。",
-                ("portrait:toi", "あなた は ？")],
-     "enigmes": [nom("あなた の なまえ は ？")],
-     "apres": ["{name} さん 、 はじめまして 。", "よろしくおねがいします 。"]},
+    {"id": "k1_9", "titre": "大きい 小さい",
+     "lignes": ["五 は 三 より 大きい です 。", "二 は 八 より 小さい です 。", "百 は 十 より 大きい です 。",
+                "四 たす 四 は 八 と 同じ です 。", "一 、 五 、 九 。 九 が 一番 大きい です 。"],
+     "enigmes": [
+         choix("七 は 九 より ＿ です 。", ["大きい", "小さい", "同じ"], 1),
+         choix("二 かける 五 は 十 と ＿ です 。", ["大きい", "小さい", "同じ"], 2),
+         oui_non("千 は 百 より 小さい です か 。", False),
+         oui_non("ゼロ は 一 より 小さい です か 。", True),
+         choix("何 が 一番 大きい です か 。", ["九十九", "百一", "十"], 1, aide="百一 は 九十九 より 大きい です 。"),
+     ]},
+    {"id": "k1_10", "titre": "ハナ",
+     "lignes": ["はじめまして 。", "わたし は ハナ です 。", "わたし は 何 です か 。 ハナ です 。",
+                "あなた は 何 です か 。", "あなた の なまえ は 何 です か 。"],
+     "enigmes": [nom("あなた の なまえ は 何 です か 。")],
+     "apres": ["{name} さん 、 はじめまして 。", "わたし の なまえ は ハナ です 。", "よろしくおねがいします 。"]},
 ]}
 
-# ------------------------------------------------------------------ chapitre 2 : les choses
-C2 = {"id": "c2", "titre": "もの", "messages": [
-    {"id": "m2_1", "titre": "これ",
-     "lignes": [("icone:apple", "これ は りんご です 。"), ("icone:cat", "これ は ねこ です 。"),
-                ("icone:dog", "これ は いぬ です 。"), ("icone:tree", "これ は 木 です 。")],
+# ------------------------------------------------------------------ chapitre 2 : le temps
+# Point d'appui : 60 secondes, 60 minutes, 24 heures, 7 jours, 12 mois, 365 jours.
+C2 = {"id": "c2", "titre": "じかん", "messages": [
+    {"id": "k2_1", "titre": "秒 分 時間",
+     "lignes": ["一分 は 六十秒 です 。", "一時間 は 六十分 です 。", "一日 は 二十四時間 です 。"],
      "enigmes": [
-         choix("これ は 何 です か 。", ["りんご です 。", "ねこ です 。", "いぬ です 。"], 1, img="icone:cat"),
-         choix("これ は りんご です か 。", ["はい 、 りんご です 。", "いいえ 、 いぬ です 。", "いいえ 、 木 です 。"], 1,
-               img="icone:dog"),
-         choix("いぬ は どれ です か 。", [{"img": "icone:cat"}, {"img": "icone:tree"}, {"img": "icone:dog"}], 2),
-         choix("木 は どれ です か 。", [{"img": "icone:tree"}, {"img": "icone:apple"}, {"img": "icone:cat"}], 0),
+         choix("六十秒 は 何 です か 。", ["一分", "一時間", "一日"], 0),
+         nombre("二分 は 何秒 です か 。", 120),
+         nombre("三時間 は 何分 です か 。", 180, aide="一時間 は 六十分 です 。"),
+         nombre("二日 は 何時間 です か 。", 48),
      ]},
-    {"id": "m2_2", "titre": "山 と 川",
-     "lignes": [("icone:mountain", "これ は 山 です 。"), ("icone:river", "これ は 川 です 。"),
-                ("icone:sun", "これ は 日 です 。"), ("icone:moon", "これ は 月 です 。"),
-                ("icone:fire", "これ は 火 です 。"), ("icone:water", "これ は 水 です 。"),
-                ("icone:person", "これ は 人 です 。")],
+    {"id": "k2_2", "titre": "週間 年",
+     "lignes": ["一週間 は 七日 です 。", "一年 は 十二か月 です 。", "一年 は 三百六十五日 です 。"],
      "enigmes": [
-         apparier([("山", "icone:mountain"), ("川", "icone:river"), ("火", "icone:fire"), ("水", "icone:water"),
-                   ("月", "icone:moon")]),
-         oui_non("これ は 水 です か 。", False, img="icone:fire"),
-         choix("人 は どれ です か 。", [{"img": "icone:person"}, {"img": "icone:tree"}, {"img": "icone:mountain"}], 0),
+         choix("七日 は 何 です か 。", ["一か月", "一週間", "一年"], 1),
+         nombre("二週間 は 何日 です か 。", 14),
+         nombre("三年 は 何か月 です か 。", 36),
+         oui_non("一年 は 五十二週間 ぐらい です か 。", True, aide="三百六十五 わる 七 は 五十二 ぐらい です 。"),
      ]},
-    {"id": "m2_3", "titre": "と",
-     "lignes": [("icone:dog+cat", "いぬ と ねこ です 。"), ("icone:mountain+river", "山 と 川 です 。"),
-                ("icone:sun+moon", "日 と 月 です 。"), ("icone:flower+tree", "花 と 木 です 。")],
+    {"id": "k2_3", "titre": "曜日",
+     "lignes": ["一週間 は 七日 です 。", "月曜日 、 火曜日 、 水曜日 、 木曜日 、 金曜日 、 土曜日 、 日曜日 。",
+                "月曜日 の つぎ は 火曜日 です 。", "日曜日 の つぎ は 月曜日 です 。", "火曜日 の まえ は 月曜日 です 。",
+                "月曜日 の 二日 あと は 水曜日 です 。"],
      "enigmes": [
-         choix("木 と 人 は どれ です か 。",
-               [{"img": "icone:tree+person"}, {"img": "icone:tree+dog"}, {"img": "icone:mountain+person"}], 0),
-         choix("花 は どれ です か 。", [{"img": "icone:tree"}, {"img": "icone:flower"}, {"img": "icone:fire"}], 1),
-         ordre("ならべて ください 。", "りんご と ねこ です", img="icone:apple+cat"),
+         choix("木曜日 の つぎ は 何曜日 です か 。", ["水曜日", "金曜日", "土曜日"], 1),
+         choix("月曜日 の まえ は 何曜日 です か 。", ["日曜日", "火曜日", "土曜日"], 0),
+         choix("水曜日 の 三日 あと は 何曜日 です か 。", ["金曜日", "土曜日", "日曜日"], 1),
+         choix("金曜日 の 七日 あと は 何曜日 です か 。", ["木曜日", "金曜日", "土曜日"], 1, aide="一週間 は 七日 です 。"),
      ]},
-    {"id": "m2_4", "titre": "一つ 二つ",
-     "lignes": [("icone:apple*1", "りんご が 一つ あります 。"), ("icone:apple*2", "りんご が 二つ あります 。"),
-                ("icone:apple*3", "りんご が 三つ あります 。"), ("icone:flower*4", "花 が 四つ あります 。"),
-                ("icone:tree*5", "木 が 五つ あります 。")],
+    {"id": "k2_4", "titre": "きょう",
+     "lignes": ["きょう は 水曜日 です 。", "あした は 木曜日 です 。", "あさって は 金曜日 です 。",
+                "きのう は 火曜日 でした 。"],
      "enigmes": [
-         choix("りんご は いくつ あります か 。", ["一つ", "二つ", "三つ"], 1, img="icone:apple*2"),
-         choix("花 は いくつ あります か 。", ["四つ", "三つ", "五つ"], 2, img="icone:flower*5"),
-         ordre("ならべて ください 。", "りんご が 三つ あります", img="icone:apple*3"),
+         choix("きょう は 土曜日 です 。 あした は 何曜日 です か 。", ["金曜日", "日曜日", "月曜日"], 1),
+         choix("きょう は 月曜日 です 。 きのう は 何曜日 でした か 。", ["日曜日", "火曜日", "土曜日"], 0),
+         choix("あした は 金曜日 です 。 きょう は 何曜日 です か 。", ["木曜日", "土曜日", "水曜日"], 0),
+         choix("きのう は 日曜日 でした 。 あさって は 何曜日 です か 。", ["火曜日", "水曜日", "月曜日"], 1,
+               aide="きのう 、 きょう 、 あした 、 あさって"),
      ]},
-    {"id": "m2_5", "titre": "います",
-     "lignes": [("icone:cat", "ねこ が います 。"), ("icone:dog*2", "いぬ が います 。"),
-                ("icone:person", "人 が います 。"), ("icone:apple", "りんご が あります 。"),
-                ("icone:tree", "木 が あります 。"), ("icone:mountain", "山 が あります 。")],
+    {"id": "k2_5", "titre": "一月 十二月",
+     "lignes": ["一年 は 十二か月 です 。",
+                "一月 、 二月 、 三月 、 四月 、 五月 、 六月 、 七月 、 八月 、 九月 、 十月 、 十一月 、 十二月 。",
+                "十二月 の つぎ は 一月 です 。"],
      "enigmes": [
-         choix("ねこ が ＿ 。", ["あります", "います"], 1, img="icone:cat"),
-         choix("花 が ＿ 。", ["あります", "います"], 0, img="icone:flower"),
-         choix("人 が ＿ 。", ["います", "あります"], 0, img="icone:person"),
-         choix("川 が ＿ 。", ["います", "あります"], 1, img="icone:river"),
+         choix("八月 の つぎ は 何月 です か 。", ["七月", "九月", "十月"], 1),
+         choix("三月 の 三か月 まえ は 何月 です か 。", ["十二月", "六月", "一月"], 0),
+         choix("十一月 の 二か月 あと は 何月 です か 。", ["一月", "十三月", "十二月"], 0, aide="十二月 の つぎ は 一月 です 。"),
      ]},
-    {"id": "m2_6", "titre": "タマ",
-     "lignes": ["{name} さん 、 こんにちは 。", ("icone:cat", "これ は わたし の ねこ です 。"),
-                ("etiquette:cat:タマ", "なまえ は タマ です 。"), ("icone:dog", "いぬ も います 。"),
-                ("etiquette:dog:ポチ", "いぬ の なまえ は ポチ です 。")],
+    {"id": "k2_6", "titre": "何時",
+     "lignes": [("horloge:3:00", "三時 です 。"), ("horloge:9:00", "九時 です 。"), ("horloge:3:30", "三時 半 です 。"),
+                "半 は 三十分 です 。", "三時 から 五時 まで 二時間 です 。"],
      "enigmes": [
-         choix("タマ は いぬ です か 。", ["はい 、 いぬ です 。", "いいえ 、 ねこ です 。"], 1),
-         choix("ポチ は どれ です か 。", [{"img": "icone:cat"}, {"img": "icone:dog"}, {"img": "icone:tree"}], 1),
-         choix("ハナ の ねこ の なまえ は 何 です か 。", ["ポチ です 。", "タマ です 。", "ハナ です 。"], 1),
+         choix("いま 何時 です か 。", ["七時", "八時", "九時"], 2, img="horloge:9:00"),
+         horloge("四時 半 に して ください 。", 4, 30),
+         nombre("九時 から 十二時 まで 何時間 です か 。", 3),
+         choix("二時 半 から 三時 まで 何分 です か 。", ["十五分", "三十分", "六十分"], 1, aide="半 は 三十分 です 。"),
      ]},
-]}
-
-# ------------------------------------------------------------------ chapitre 3 : couleurs et formes
-C3 = {"id": "c3", "titre": "いろ と かたち", "messages": [
-    {"id": "m3_1", "titre": "丸 四角 三角",
-     "lignes": [("forme:circle/ink/big", "これ は 丸 です 。"), ("forme:square/ink/big", "これ は 四角 です 。"),
-                ("forme:triangle/ink/big", "これ は 三角 です 。")],
+    {"id": "k2_7", "titre": "ハナ の 一日",
+     "lignes": ["{name} さん 、 こんにちは 。", "わたし は 朝 六時 に おきます 。", "夜 十時 に ねます 。",
+                "十時 から 六時 まで 八時間 ねます 。"],
      "enigmes": [
-         toucher("三角 を おして ください 。", ["circle/ink/big", "triangle/ink/big", "square/ink/big"], 1),
-         toucher("丸 を おして ください 。", ["square/ink/big", "triangle/ink/big", "circle/ink/big"], 2),
-         choix("四角 は どれ です か 。", [{"img": "forme:triangle/ink"}, {"img": "forme:square/ink"},
-                                      {"img": "forme:circle/ink"}], 1),
-     ]},
-    {"id": "m3_2", "titre": "赤 青 白 黒",
-     "lignes": [("forme:circle/red/big", "赤い 丸 です 。"), ("forme:circle/blue/big", "青い 丸 です 。"),
-                ("forme:square/white/big", "白い 四角 です 。"), ("forme:triangle/black/big", "黒い 三角 です 。"),
-                ("forme:triangle/yellow/big", "黄色い 三角 です 。")],
-     "enigmes": [
-         toucher("青い 三角 を おして ください 。",
-                 ["triangle/red/big", "circle/blue/big", "triangle/blue/big", "triangle/yellow/big"], 2),
-         toucher("白い 丸 を おして ください 。", ["square/white/big", "circle/white/big", "circle/black/big"], 1),
-         toucher("黄色い 四角 を おして ください 。",
-                 ["square/red/big", "circle/yellow/big", "triangle/yellow/big", "square/yellow/big"], 3),
-         oui_non("これ は 赤い 四角 です か 。", True, img="forme:square/red/big"),
-     ]},
-    {"id": "m3_3", "titre": "大きい 小さい",
-     "lignes": [("forme:circle/red/big", "大きい 丸 です 。"), ("forme:circle/red/small", "小さい 丸 です 。"),
-                ("taille:dog:cat", "いぬ は 大きい です 。 ねこ は 小さい です 。"),
-                ("taille:mountain:tree", "山 は 大きい です 。")],
-     "enigmes": [
-         toucher("小さい 青い 四角 を おして ください 。",
-                 ["square/blue/big", "square/blue/small", "square/red/small", "circle/blue/small"], 1),
-         toucher("大きい 黄色い 丸 を おして ください 。",
-                 ["circle/yellow/small", "circle/red/big", "circle/yellow/big", "square/yellow/big"], 2),
-         oui_non("山 は 小さい です か 。", False),
-     ]},
-    {"id": "m3_4", "titre": "いくつ",
-     "lignes": [("groupe:circle/red,circle/red,square/blue",
-                 "赤い 丸 が 二つ あります 。 青い 四角 が 一つ あります 。")],
-     "enigmes": [
-         choix("黄色い 三角 は いくつ あります か 。", ["二つ", "三つ", "四つ"], 1,
-               img="groupe:triangle/yellow,circle/black,triangle/yellow,triangle/yellow"),
-         choix("青い 丸 は いくつ あります か 。", ["三つ", "四つ", "二つ"], 0,
-               img="groupe:circle/blue,square/blue,circle/blue,circle/red,circle/blue"),
-         choix("白い 四角 は いくつ あります か 。", ["一つ", "二つ", "五つ"], 1,
-               img="groupe:square/white,circle/white,square/black,square/white,triangle/white"),
-     ]},
-    {"id": "m3_5", "titre": "あそび",
-     "lignes": [("forme:circle/red/big", "あそび です 。"), "おして ください 。"],
-     "enigmes": [jeu("formes", 5)]},
-    {"id": "m3_6", "titre": "すき",
-     "lignes": ["{name} さん 、 こんにちは 。", ("aime:red", "わたし は 赤 が すき です 。"),
-                ("aime:cat", "ねこ も すき です 。"), ("aime:flower", "花 が 大好き です 。"),
-                "あなた は 何色 が すき です か 。"],
-     "enigmes": [
-         libre("あなた は 何色 が すき です か 。",
-               [("赤 が すき です 。", "赤"), ("青 が すき です 。", "青"), ("白 が すき です 。", "白"),
-                ("黒 が すき です 。", "黒"), ("黄色 が すき です 。", "黄色")], "couleur"),
-         choix("ハナ は 何色 が すき です か 。", ["青 です 。", "赤 です 。", "黒 です 。"], 1),
-     ],
-     "apres": ["そうですか 。 {couleur} は きれい です ね 。"]},
-    {"id": "m3_7", "titre": "じしょ",
-     "lignes": [("icone:book", "これ は 本 です 。"), ("icone:dictionary", "これ は じしょ です 。"),
-                "ことば の 本 です 。", ("cadeau:dictionary", "{name} さん に あげます 。")],
-     "enigmes": [
-         choix("じしょ は 何 の 本 です か 。", ["ことば の 本 です 。", "花 の 本 です 。", "ねこ の 本 です 。"], 0),
-     ],
-     "apres": ["ありがとう 。"],
-     "debloque": "dictionnaire"},
-]}
-
-# ------------------------------------------------------------------ chapitre 4 : les lieux
-C4 = {"id": "c4", "titre": "ばしょ", "messages": [
-    {"id": "m4_1", "titre": "上 下 中",
-     "lignes": [("pos:apple:box:on", "りんご は はこ の 上 に あります 。"),
-                ("pos:apple:box:under", "りんご は はこ の 下 に あります 。"),
-                ("pos:apple:box:in", "りんご は はこ の 中 に あります 。")],
-     "enigmes": [
-         choix("ねこ は どこ に います か 。", ["はこ の 上 です 。", "はこ の 中 です 。", "はこ の 下 です 。"], 1,
-               img="pos:cat:box:in"),
-         oui_non("りんご は はこ の 上 に あります か 。", False, img="pos:apple:box:under"),
-         placer("りんご を はこ の 上 に おいて ください 。", "apple", "box", "on"),
-         placer("ねこ を はこ の 中 に おいて ください 。", "cat", "box", "in"),
-     ]},
-    {"id": "m4_2", "titre": "右 左",
-     "lignes": [("pos:apple:box:right", "りんご は はこ の 右 に あります 。"),
-                ("pos:apple:box:left", "りんご は はこ の 左 に あります 。"),
-                ("pos:dog:tree:left", "いぬ は 木 の 左 に います 。")],
-     "enigmes": [
-         placer("いぬ を はこ の 左 に おいて ください 。", "dog", "box", "left"),
-         placer("りんご を はこ の 右 に おいて ください 。", "apple", "box", "right"),
-         oui_non("ねこ は 木 の 左 に います か 。", False, img="pos:cat:tree:right"),
-     ]},
-    {"id": "m4_3", "titre": "すすむ",
-     "lignes": [("chemin:droite:2", "右 へ 二つ 。"), ("chemin:haut:1", "上 へ 一つ 。"),
-                ("chemin:gauche:3", "左 へ 三つ 。")],
-     "enigmes": [
-         grille("右 へ 三つ すすんで ください 。", [0, 2], [3, 2]),
-         grille("上 へ 二つ 、 右 へ 一つ すすんで ください 。", [0, 4], [1, 2]),
-         grille("左 へ 二つ 、 下 へ 三つ すすんで ください 。", [4, 0], [2, 3]),
-     ]},
-    {"id": "m4_4", "titre": "つくえ",
-     "lignes": [("icone:desk", "これ は つくえ です 。"), ("icone:chair", "これ は いす です 。"),
-                ("pos:cat:desk:on", "ねこ は つくえ の 上 に います 。"),
-                ("pos:dog:chair:under", "いぬ は いす の 下 に います 。")],
-     "enigmes": [
-         choix("ねこ は どこ に います か 。", ["いす の 上 です 。", "つくえ の 上 です 。", "いす の 下 です 。"], 0,
-               img="pos:cat:chair:on"),
-         placer("りんご を つくえ の 上 に おいて ください 。", "apple", "desk", "on"),
-         placer("ねこ を いす の 下 に おいて ください 。", "cat", "chair", "under"),
-     ]},
-    {"id": "m4_5", "titre": "あそび",
-     "lignes": [("pos:apple:box:on", "あそび です 。")],
-     "enigmes": [jeu("places", 4)]},
-    {"id": "m4_6", "titre": "わたし の ばしょ",
-     "lignes": ["{name} さん 、 こんにちは 。", ("paysage:hana", "わたし は 山 の 下 に います 。"),
-                "川 の 右 に います 。", ("icone:bird", "わたし の 上 に とり が います 。"),
-                "とり は 小さい です 。 かわいい です 。", "わたし は 大きい です 。"],
-     "enigmes": [
-         choix("ハナ は どこ に います か 。", ["山 の 上 です 。", "山 の 下 です 。", "川 の 中 です 。"], 1),
-         choix("とり は どこ に います か 。", ["ハナ の 上 です 。", "ハナ の 下 です 。", "はこ の 中 です 。"], 0),
-         choix("ハナ は 小さい です か 。", ["はい 、 小さい です 。", "いいえ 、 大きい です 。"], 1),
-     ]},
-]}
-
-# ------------------------------------------------------------------ chapitre 5 : la journée
-C5 = {"id": "c5", "titre": "一日", "messages": [
-    {"id": "m5_1", "titre": "何時",
-     "lignes": [("horloge:1:00", "一時 です 。"), ("horloge:3:00", "三時 です 。"), ("horloge:4:00", "四時 です 。"),
-                ("horloge:7:00", "七時 です 。"), ("horloge:9:00", "九時 です 。"), ("horloge:12:00", "十二時 です 。")],
-     "enigmes": [
-         choix("いま 何時 です か 。", ["七時", "九時", "四時"], 1, img="horloge:9:00"),
-         choix("いま 何時 です か 。", ["四時", "五時", "六時"], 0, img="horloge:4:00"),
-         horloge("とけい を 八時 に して ください 。", 8),
-     ]},
-    {"id": "m5_2", "titre": "半",
-     "lignes": [("horloge:3:30", "三時 半 です 。"), ("horloge:10:30", "十時 半 です 。")],
-     "enigmes": [
-         choix("いま 何時 です か 。", ["六時 です 。", "六時 半 です 。", "七時 半 です 。"], 1, img="horloge:6:30"),
-         horloge("とけい を 二時 半 に して ください 。", 2, 30),
-         horloge("とけい を 十一時 に して ください 。", 11),
-     ]},
-    {"id": "m5_3", "titre": "朝 昼 夜",
-     "lignes": [("ciel:matin", "朝 です 。"), ("ciel:midi", "昼 です 。"), ("ciel:nuit", "夜 です 。"),
-                ("ciel:matin+horloge:7:00", "朝 七時 です 。"), ("ciel:nuit+horloge:10:00", "夜 十時 です 。")],
-     "enigmes": [
-         oui_non("いま は 朝 です か 。", False, img="ciel:nuit"),
-         choix("いま は ？", ["朝 です 。", "昼 です 。", "夜 です 。"], 1, img="ciel:midi"),
-     ]},
-    {"id": "m5_4", "titre": "あいさつ",
-     "lignes": [("ciel:matin", "朝 の あいさつ は 「 おはようございます 」 です 。"),
-                ("ciel:midi", "昼 の あいさつ は 「 こんにちは 」 です 。"),
-                ("ciel:nuit", "夜 の あいさつ は 「 こんばんは 」 です 。"),
-                ("icone:bed", "「 おやすみなさい 」 。")],
-     "enigmes": [
-         choix("夜 の あいさつ は 何 です か 。", ["おはようございます", "こんにちは", "こんばんは"], 2, img="ciel:nuit"),
-         choix("朝 の あいさつ は 何 です か 。", ["こんばんは", "おはようございます", "こんにちは"], 1,
-               img="ciel:matin"),
-         choix("？", ["こんにちは", "おやすみなさい", "おはようございます"], 1, img="icone:bed"),
-     ]},
-    {"id": "m5_5", "titre": "たべます",
-     "lignes": [("icone:rice", "これ は ごはん です 。"), ("icone:fish", "これ は さかな です 。"),
-                ("icone:tea", "これ は おちゃ です 。"), ("action:manger-riz", "ごはん を たべます 。"),
-                ("action:boire-the", "おちゃ を のみます 。"), ("action:boire-eau", "水 を のみます 。"),
-                ("action:chat-poisson", "ねこ は さかな を たべます 。")],
-     "enigmes": [
-         choix("ねこ は さかな を ＿ 。", ["たべます", "のみます"], 0, img="action:chat-poisson"),
-         choix("おちゃ を ＿ 。", ["たべます", "のみます"], 1, img="icone:tea"),
-         ordre("ならべて ください 。", "わたし は りんご を たべます", img="action:manger-pomme"),
-         choix("水 を たべます か 。", ["はい 、 たべます 。", "いいえ 、 のみます 。"], 1),
-     ]},
-    {"id": "m5_6", "titre": "ハナ の 一日",
-     "lignes": ["{name} さん 、 おはようございます 。",
-                ("action:lever+horloge:6:00", "わたし は 朝 六時 に おきます 。"),
-                ("action:boire-eau+horloge:7:00", "七時 に 水 を のみます 。"),
-                ("action:pas-riz", "わたし は ごはん を たべません 。"),
-                ("action:dormir+horloge:9:00", "夜 九時 に ねます 。")],
-     "enigmes": [
-         choix("ハナ は 何時 に おきます か 。", ["六時 です 。", "七時 です 。", "九時 です 。"], 0),
-         choix("ハナ は ごはん を たべます か 。", ["はい 、 たべます 。", "いいえ 、 たべません 。"], 1),
+         nombre("ハナ は 何時間 ねます か 。", 8),
+         choix("ハナ は 朝 何時 に おきます か 。", ["六時", "八時", "十時"], 0),
+         choix("ハナ は 九時 に ねます か 。", ["はい 、 ねます 。", "いいえ 、 十時 です 。"], 1),
          libre("あなた は 何時 に おきます か 。",
                [("六時 に おきます 。", "六時"), ("七時 に おきます 。", "七時"), ("八時 に おきます 。", "八時"),
                 ("九時 に おきます 。", "九時"), ("十時 に おきます 。", "十時")], "lever"),
      ],
      "apres": ["そうですか 。 {lever} です ね 。"]},
-    {"id": "m5_7", "titre": "月 火 水 木 金 土 日",
-     "lignes": [("semaine", "月曜日 、 火曜日 、 水曜日 、 木曜日 、 金曜日 、 土曜日 、 日曜日 。"),
-                ("icone:coin", "これ は 金 です 。"), ("icone:soil", "これ は 土 です 。"),
-                ("semaine:lundi", "きょう は 月曜日 です 。"), ("semaine:lundi>mardi", "あした は 火曜日 です 。")],
-     "enigmes": [
-         choix("きょう は 水曜日 です 。 あした は 何曜日 です か 。", ["火曜日", "木曜日", "金曜日"], 1,
-               img="semaine:mercredi"),
-         choix("金曜日 の あした は 何曜日 です か 。", ["土曜日", "日曜日", "木曜日"], 0),
-         apparier([("月曜日", "icone:moon"), ("火曜日", "icone:fire"), ("水曜日", "icone:water"),
-                   ("木曜日", "icone:tree"), ("金曜日", "icone:coin")]),
-     ]},
-    {"id": "m5_8", "titre": "あそび",
-     "lignes": [("horloge:3:00", "あそび です 。")],
-     "enigmes": [jeu("horloge", 4)]},
+    {"id": "k2_8", "titre": "あそび",
+     "lignes": ["一分 は 六十秒 です 。"],
+     "enigmes": [jeu("unites", 5)]},
 ]}
 
-# ------------------------------------------------------------------ chapitre 6 : toi et moi
-C6 = {"id": "c6", "titre": "わたし と あなた", "messages": [
-    {"id": "m6_1", "titre": "げんき",
-     "lignes": [("visage:joie", "うれしい です 。"), ("visage:triste", "かなしい です 。"),
-                ("visage:forme", "げんき です 。"), "{name} さん 、 おげんき です か 。", "わたし は げんき です 。"],
+# ------------------------------------------------------------------ chapitre 3 : la nature et la physique
+C3 = {"id": "c3", "titre": "しぜん", "messages": [
+    {"id": "k3_1", "titre": "水",
+     "lignes": ["水 は ゼロ度 で 氷 に なります 。", "水 は 百度 で 水蒸気 に なります 。",
+                "氷 は つめたい です 。", "水蒸気 は あつい です 。"],
      "enigmes": [
-         oui_non("この 人 は うれしい です か 。", False, img="visage:triste"),
-         choix("この 人 は ？", ["うれしい です 。", "かなしい です 。"], 0, img="visage:joie"),
-         libre("{name} さん 、 おげんき です か 。",
-               [("はい 、 げんき です 。", "げんき"), ("はい 、 とても げんき です 。", "げんき"),
-                ("すこし かなしい です 。", "かなしい")], "humeur"),
-     ],
-     "apres": ["ありがとう 。"]},
-    {"id": "m6_2", "titre": "ありがとう",
-     "lignes": [("cadeau:flower", "{name} さん 、 これ は 花 です 。"), ("merci", "「 ありがとうございます ！ 」"),
-                ("excuse", "「 すみません 。 」")],
-     "enigmes": [
-         choix("？", ["すみません", "ありがとうございます", "おやすみなさい"], 1, img="merci"),
-         choix("？", ["ありがとうございます", "こんばんは", "すみません"], 2, img="excuse"),
-         choix("？", ["おはようございます", "すみません", "こんばんは"], 0, img="ciel:matin"),
+         choix("マイナス 十度 の 水 は 何 です か 。", ["氷", "水", "水蒸気"], 0, aide="ゼロ度 より 小さい です 。"),
+         choix("五十度 の 水 は 何 です か 。", ["氷", "水", "水蒸気"], 1),
+         choix("百二十度 の 水 は 何 です か 。", ["氷", "水", "水蒸気"], 2),
+         nombre("水 は 何度 で 氷 に なります か 。", 0),
      ]},
-    {"id": "m6_3", "titre": "へんじ",
-     "lignes": ["{name} さん の こと を おしえて ください 。"],
+    {"id": "k3_2", "titre": "季節",
+     "lignes": ["季節 は 四つ です 。 春 、 夏 、 秋 、 冬 。", "夏 は 三十度 です 。 あつい です 。",
+                "冬 は ゼロ度 です 。 さむい です 。", "春 は 十五度 です 。 秋 も 十五度 です 。",
+                "春 の つぎ は 夏 です 。 夏 の つぎ は 秋 です 。 秋 の つぎ は 冬 です 。",
+                "三月 、 四月 、 五月 は 春 です 。"],
      "enigmes": [
-         ordre("あなた は だれ です か 。", "わたし は {name} です"),
-         ordre("あなた は 何色 が すき です か 。", "わたし は {couleur} が すき です", extra=["を"]),
-         ordre("何時 に おきます か 。", "{lever} に おきます", extra=["を", "が"]),
-     ],
-     "apres": ["ありがとう 。 うれしい です 。"]},
-]}
-
-# ------------------------------------------------------------------ chapitre 7 : les saisons
-C7 = {"id": "c7", "titre": "季節", "messages": [
-    {"id": "m7_1", "titre": "春 夏 秋 冬",
-     "lignes": [("saison:printemps", "春 です 。 さくら が さきます 。"), ("saison:ete", "夏 です 。 あつい です 。"),
-                ("saison:automne", "秋 です 。 木 の 葉 が 赤い です 。"),
-                ("saison:hiver", "冬 です 。 さむい です 。 雪 が ふります 。")],
-     "enigmes": [
-         apparier([("春", "saison:printemps"), ("夏", "saison:ete"), ("秋", "saison:automne"), ("冬", "saison:hiver")]),
-         choix("夏 は さむい です か 。", ["はい 、 さむい です 。", "いいえ 、 あつい です 。"], 1),
-         choix("雪 は いつ ふります か 。", ["夏 です 。", "冬 です 。"], 1, img="meteo:neige"),
+         choix("八月 は 何 です か 。", ["春", "夏", "冬"], 1),
+         oui_non("一月 は あつい です か 。", False),
+         choix("冬 の つぎ は 何 です か 。", ["春", "夏", "秋"], 0),
+         choix("三十五度 です 。", ["あつい です 。", "さむい です 。"], 0),
+         choix("雪 は 何 の 季節 です か 。", ["夏", "冬"], 1, aide="雪 は 氷 です 。"),
      ]},
-    {"id": "m7_2", "titre": "天気",
-     "lignes": [("meteo:soleil", "きょう は いい 天気 です 。"), ("meteo:pluie", "きょう は 雨 です 。"),
-                ("meteo:neige", "きょう は 雪 です 。")],
+    {"id": "k3_3", "titre": "地球",
+     "lignes": ["地球 は 日:ひ の まわり を まわります 。", "一年 で 一回 まわります 。",
+                "月 は 地球 の まわり を まわります 。", "一か月 で 一回 まわります 。",
+                "地球 は 一日 で 一回 まわります 。",
+                "日:ひ は 地球 より 大きい です 。 月 は 地球 より 小さい です 。"],
      "enigmes": [
-         choix("雨 は どれ です か 。", [{"img": "meteo:soleil"}, {"img": "meteo:pluie"}, {"img": "meteo:neige"}], 1),
-         oui_non("きょう は いい 天気 です か 。", True, img="meteo:soleil"),
-         oui_non("きょう は 雪 です か 。", False, img="meteo:pluie"),
+         choix("月 は 何 の まわり を まわります か 。", ["日:ひ", "地球", "月"], 1),
+         nombre("地球 は 日:ひ の まわり を 何日 で まわります か 。", 365, aide="一年 は 三百六十五日 です 。"),
+         nombre("二年 で 地球 は 日:ひ の まわり を 何回 まわります か 。", 2),
+         choix("一番 大きい の は 何 です か 。", ["月", "地球", "日:ひ"], 2),
+         choix("一番 小さい の は 何 です か 。", ["月", "地球", "日:ひ"], 0),
      ]},
-    {"id": "m7_3", "titre": "一月 二月",
-     "lignes": [("mois:1", "一月 は 冬 です 。 さむい です 。"), ("mois:4", "四月 は 春 です 。 さくら が さきます 。"),
-                ("mois:8", "八月 は 夏 です 。 とても あつい です 。"), ("mois:11", "十一月 は 秋 です 。")],
+    {"id": "k3_4", "titre": "東 西",
+     "lignes": ["日:ひ は 朝 、 東 から のぼります 。", "日:ひ は 夕方 、 西 に しずみます 。",
+                "東 の 反対 は 西 です 。", "北 の 反対 は 南 です 。"],
      "enigmes": [
-         oui_non("十二月 は 夏 です か 。", False, img="mois:12"),
-         choix("四月 の つぎ は 何月 です か 。", ["三月", "五月", "六月"], 1),
-         choix("七月 は あつい です か 。", ["はい 、 あつい です 。", "いいえ 、 さむい です 。"], 0, img="mois:7"),
+         choix("日:ひ は 朝 どこ から のぼります か 。", ["東", "西", "北"], 0),
+         choix("夕方 、 日:ひ は どこ に しずみます か 。", ["東", "西", "南"], 1),
+         choix("西 の 反対 は 何 です か 。", ["北", "南", "東"], 2),
+         choix("日:ひ が 西 に あります 。 いま は 朝 です か 、 夕方 です か 。", ["朝 です 。", "夕方 です 。"], 1),
      ]},
-    {"id": "m7_4", "titre": "わたし の 春",
+    {"id": "k3_5", "titre": "にじ",
+     "lignes": ["にじ の 色 は 七つ です 。", "赤 、 オレンジ 、 黄色 、 みどり 、 青 、 あい 、 むらさき 。",
+                "赤 と 青 を まぜる と むらさき に なります 。", "青 と 黄色 を まぜる と みどり に なります 。",
+                "赤 と 黄色 を まぜる と オレンジ に なります 。"],
+     "enigmes": [
+         choix("青 と 黄色 を まぜる と 何色 に なります か 。", ["オレンジ", "みどり", "むらさき"], 1),
+         choix("オレンジ の つぎ は 何色 です か 。", ["赤", "黄色", "みどり"], 1),
+         ordre("にじ です 。", "赤 オレンジ 黄色 みどり 青", autres=["青 みどり 黄色 オレンジ 赤"]),
+         choix("むらさき は 何 と 何 を まぜる と なります か 。",
+               ["赤 と 青 です 。", "青 と 黄色 です 。", "赤 と 黄色 です 。"], 0),
+     ]},
+    {"id": "k3_6", "titre": "重い 軽い",
+     "lignes": ["一キロ は 千グラム です 。", "三キロ は 一キロ より 重い です 。", "一キロ は 三キロ より 軽い です 。",
+                ("balance:三キロ:一キロ:g", "三キロ 、 一キロ 。")],
+     "enigmes": [
+         nombre("二キロ は 何グラム です か 。", 2000),
+         choix("どちら が 重い です か 。", ["二キロ", "五百グラム", "同じ です"], 0, img="balance:二キロ:五百グラム"),
+         choix("どちら が 軽い です か 。", ["一キロ", "千五百グラム", "同じ です"], 0, img="balance:一キロ:千五百グラム"),
+         choix("鉄 一キロ と 綿 一キロ 。 どちら が 重い です か 。", ["鉄", "綿", "同じ です"], 2,
+               aide="一キロ は 一キロ と 同じ です 。"),
+     ]},
+    {"id": "k3_7", "titre": "ハナ の 春",
      "lignes": ["{name} さん 、 こんにちは 。", "わたし は 春 が 一番 すき です 。",
-                ("icone:sakura", "春 に 、 わたし は 白い 花 が さきます 。"), "とり が きます 。 人 も きます 。",
-                "みんな うれしい です 。", "あなた は どの 季節 が すき です か 。"],
+                "春 は あたたかい です 。 十五度 ぐらい です 。", "夏 は あつい です 。 冬 は さむい です 。",
+                "あなた は どの 季節 が すき です か 。"],
      "enigmes": [
+         choix("ハナ は どの 季節 が 一番 すき です か 。", ["春", "夏", "冬"], 0),
          libre("あなた は どの 季節 が すき です か 。",
                [("春 が すき です 。", "春"), ("夏 が すき です 。", "夏"), ("秋 が すき です 。", "秋"),
                 ("冬 が すき です 。", "冬")], "saison"),
-         choix("ハナ は どの 季節 が 一番 すき です か 。", ["春", "夏", "秋", "冬"], 0),
      ],
-     "apres": ["{saison} です か 。 いい です ね 。"]},
+     "apres": ["{saison} です か 。 いい です ね 。", "じしょ を あげます 。 ことば の 本 です 。"],
+     "debloque": "dictionnaire"},
 ]}
 
-# ------------------------------------------------------------------ chapitre 8 : les mots
-C8 = {"id": "c8", "titre": "言の葉", "messages": [
-    {"id": "m8_1", "titre": "ことば",
-     "lignes": [("icone:feuilles", "言の葉 は ことば です 。"), ("icone:japon", "日本 の ことば は 日本語 です 。"),
-                "{name} さん は 日本語 が すこし わかります 。", "わたし は うれしい です 。"],
+# ------------------------------------------------------------------ chapitre 4 : les êtres vivants (compter)
+C4 = {"id": "c4", "titre": "いきもの", "messages": [
+    {"id": "k4_1", "titre": "手 指",
+     "lignes": ["人 の 手 は 二つ です 。", "手 の 指 は 五本 です 。", "二つ の 手 で 指 は 十本 です 。",
+                "人 の 足 は 二本 です 。 足 の 指 も 五本 です 。", "人 の 目 は 二つ 、 口 は 一つ です 。"],
      "enigmes": [
+         nombre("人 の 指 は ぜんぶ で 何本 です か 。", 20, aide="手 の 指 は 十本 、 足 の 指 も 十本 です 。"),
+         nombre("三人 の 目 は ぜんぶ で いくつ です か 。", 6),
+         choix("人 の 口 は いくつ です か 。", ["一つ", "二つ", "五つ"], 0),
+     ]},
+    {"id": "k4_2", "titre": "なきごえ",
+     "lignes": ["犬 は 「 ワンワン 」 と なきます 。", "ねこ は 「 ニャー 」 と なきます 。",
+                "牛 は 「 モー 」 と なきます 。", "とり は 「 ピヨピヨ 」 と なきます 。"],
+     "enigmes": [
+         choix("「 モー 」 と なく の は 何 です か 。", ["犬", "牛", "ねこ"], 1),
+         choix("犬 は 何 と なきます か 。", ["ニャー", "モー", "ワンワン"], 2),
+         choix("「 ニャー 」 と なく の は 何 です か 。", ["とり", "ねこ", "牛"], 1),
+     ]},
+    {"id": "k4_3", "titre": "足",
+     "lignes": ["犬 の 足 は 四本 です 。", "とり の 足 は 二本 です 。", "虫 の 足 は 六本 です 。",
+                "くも の 足 は 八本 です 。", "へび の 足 は ゼロ本 です 。",
+                "犬 は 一匹 、 二匹 と かぞえます 。 とり は 一羽 、 二羽 と かぞえます 。"],
+     "enigmes": [
+         choix("足 が 八本 の いきもの は 何 です か 。", ["虫", "くも", "犬"], 1),
+         choix("足 が ゼロ本 の いきもの は 何 です か 。", ["へび", "とり", "牛"], 0),
+         nombre("犬 が 二匹 と とり が 三羽 います 。 足 は ぜんぶ で 何本 です か 。", 14,
+                aide="二 かける 四 たす 三 かける 二"),
+         nombre("虫 が 三匹 います 。 足 は ぜんぶ で 何本 です か 。", 18),
+     ]},
+    {"id": "k4_4", "titre": "つる と かめ",
+     "lignes": ["つる は とり です 。 つる の 足 は 二本 です 。", "かめ の 足 は 四本 です 。"],
+     "enigmes": [
+         nombre("つる と かめ が ぜんぶ で 五匹 います 。 足 は 十四本 です 。 かめ は 何匹 です か 。", 2,
+                aide="ぜんぶ つる なら 、 足 は 十本 です 。 かめ は つる より 足 が 二本 多い です 。"),
+         nombre("つる と かめ が ぜんぶ で 十匹 います 。 足 は 二十六本 です 。 つる は 何羽 です か 。", 7,
+                aide="ぜんぶ つる なら 、 足 は 二十本 です 。"),
+     ]},
+    {"id": "k4_5", "titre": "ハナ の なぞ",
+     "lignes": ["{name} さん 、 こんにちは 。", "わたし の 足 は ゼロ本 です 。", "でも 、 わたし は へび では ありません 。",
+                "わたし は 百さい です 。"],
+     "enigmes": [
+         oui_non("ハナ は 人 です か 。", False, aide="人 の 足 は 二本 です 。"),
+         oui_non("ハナ は へび です か 。", False),
+         nombre("ハナ は 何さい です か 。", 100),
+     ]},
+]}
+
+# ------------------------------------------------------------------ chapitre 5 : faire les courses (calcul + verbes)
+C5 = {"id": "c5", "titre": "かいもの", "messages": [
+    {"id": "k5_1", "titre": "円",
+     "lignes": ["りんご は 一つ 百円 です 。", "りんご 三つ は 三百円 です 。", "パン は 一つ 二百円 です 。",
+                "コーヒー は 一つ 三百円 です 。"],
+     "enigmes": [
+         nombre("りんご 五つ は 何円 です か 。", 500),
+         nombre("パン 二つ と コーヒー 一つ は ぜんぶ で 何円 です か 。", 700),
+         choix("どちら が 高い です か 。", ["パン", "コーヒー"], 1, aide="三百円 は 二百円 より 大きい です 。"),
+     ]},
+    {"id": "k5_2", "titre": "おつり",
+     "lignes": ["千円 で りんご 三つ を かいます 。", "おつり は 七百円 です 。"],
+     "enigmes": [
+         nombre("千円 で パン 三つ を かいます 。 おつり は 何円 です か 。", 400, aide="千 ひく 六百 は 四百 です 。"),
+         nombre("五百円 で コーヒー 一つ を かいます 。 おつり は 何円 です か 。", 200),
+         nombre("千円 で りんご 二つ と パン 一つ を かいます 。 おつり は 何円 です か 。", 600),
+     ]},
+    {"id": "k5_3", "titre": "たべます のみます",
+     "lignes": ["わたし は パン を たべます 。 りんご も たべます 。", "コーヒー を のみます 。 水 も のみます 。",
+                "ミルク も のみます 。 ケーキ も たべます 。"],
+     "enigmes": [
+         choix("おちゃ を ＿ 。", ["たべます", "のみます"], 1),
+         choix("ケーキ を ＿ 。", ["たべます", "のみます"], 0),
+         choix("氷 は 水 です 。 水蒸気 も 水 です 。 水 を ＿ 。", ["たべます", "のみます"], 1),
+         ordre(None, "わたし は パン を たべます", extra=["のみます"]),
+     ]},
+    {"id": "k5_4", "titre": "ハナ の ごはん",
+     "lignes": ["{name} さん 、 こんにちは 。", "わたし は パン を たべません 。 りんご も たべません 。",
+                "なにも たべません 。", "わたし は 水 だけ のみます 。", "日:ひ の 光 も すき です 。"],
+     "enigmes": [
+         choix("ハナ は 何 を のみます か 。", ["コーヒー", "ミルク", "水"], 2),
+         choix("ハナ は パン を たべます か 。", ["はい 、 たべます 。", "いいえ 、 たべません 。"], 1),
+     ]},
+]}
+
+# ------------------------------------------------------------------ chapitre 6 : l'espace (clavier de nombres)
+C6 = {"id": "c6", "titre": "ばしょ", "messages": [
+    {"id": "k6_1", "titre": "上 下 右 左",
+     "lignes": [("pave", "一 二 三 、 四 五 六 、 七 八 九 。"), "五 の 上 は 二 です 。", "五 の 下 は 八 です 。",
+                "五 の 右 は 六 です 。", "五 の 左 は 四 です 。", "五 は まん中 です 。"],
+     "enigmes": [
+         choix("一 の 右 は 何 です か 。", ["二", "四", "三"], 0, img="pave"),
+         choix("九 の 上 は 何 です か 。", ["八", "六", "三"], 1, img="pave"),
+         choix("七 の 上 の 上 は 何 です か 。", ["一", "四", "八"], 0, img="pave"),
+         choix("三 の 左 の 下 は 何 です か 。", ["五", "六", "二"], 0, img="pave"),
+     ]},
+    {"id": "k6_2", "titre": "すすむ",
+     "lignes": [("pave", "五 から 右 へ 一つ すすむ と 六 です 。"), "一 から 下 へ 二つ すすむ と 七 です 。"],
+     "enigmes": [
+         choix("九 から 上 へ 二つ 、 左 へ 一つ すすむ と 何 です か 。", ["二", "三", "五"], 0, img="pave"),
+         choix("七 から 右 へ 二つ 、 上 へ 一つ すすむ と 何 です か 。", ["六", "九", "三"], 0, img="pave"),
+         grille("右 へ 三つ 、 下 へ 二つ すすんで ください 。", [0, 0], [3, 2]),
+         grille("上 へ 四つ 、 左 へ 二つ すすんで ください 。", [4, 4], [2, 0]),
+     ]},
+    {"id": "k6_3", "titre": "あそび",
+     "lignes": [("pave", "五 は まん中 です 。")],
+     "enigmes": [jeu("clavier", 5)]},
+    {"id": "k6_4", "titre": "ハナ の ばしょ",
+     "lignes": ["{name} さん 、 こんにちは 。", "富士山 は 日本 で 一番 高い 山 です 。",
+                "富士山 は 三千七百七十六メートル です 。", "わたし は 山 の 下 に います 。",
+                "わたし の 上 に とり が います 。"],
+     "enigmes": [
+         choix("一番 高い 山 は 何 です か 。", ["ハナ", "富士山", "日本"], 1),
+         nombre("富士山 は 何メートル です か 。", 3776),
+         choix("とり は ハナ の 上 に います か 、 下 に います か 。", ["上 です 。", "下 です 。"], 0),
+     ]},
+]}
+
+# ------------------------------------------------------------------ chapitre 7 : l'écriture
+C7 = {"id": "c7", "titre": "漢字", "messages": [
+    {"id": "k7_1", "titre": "月 火 水 木 金 土 日",
+     "lignes": ["月曜日 の 月 は 月 です 。 日曜日 の 日:ひ は 日:ひ です 。",
+                "火 は 水 より あつい です 。 水 は 火 を けします 。",
+                "木 は 土 から 大きく なります 。", "金 は 重い です 。 金 は 黄色 です 。"],
+     "enigmes": [
+         choix("何 が 一番 あつい です か 。", ["水", "火", "氷"], 1),
+         choix("木 は 何 から 大きく なります か 。", ["土", "金", "火"], 0),
+         choix("何 が 火 を けします か 。", ["木", "水", "金"], 1),
+         choix("黄色 で 重い の は 何 です か 。", ["金", "木", "水"], 0),
+     ]},
+    {"id": "k7_2", "titre": "木 林 森",
+     "lignes": ["木 が 二本 で 林 です 。", "木 が 三本 で 森 です 。", "人 と 木 で 「 休 」 です 。",
+                "日:ひ と 月 で 「 明 」 です 。"],
+     "enigmes": [
+         choix("木 が 三本 の 漢字 は どれ です か 。", ["林", "森", "木"], 1),
+         choix("日:ひ と 月 の 漢字 は どれ です か 。", ["休", "明", "林"], 1),
+         choix("林 の 木 は 何本 です か 。", ["一本", "二本", "三本"], 1),
+         choix("人 と 木 の 漢字 は どれ です か 。", ["休", "森", "明"], 0),
+     ]},
+    {"id": "k7_3", "titre": "音",
+     "lignes": ["「 さくら 」 は 三つ の 音 です 。", "「 ハナ 」 は 二つ の 音 です 。", "「 日本語 」 は 四つ の 音 です 。"],
+     "enigmes": [
+         choix("「 きのう 」 は いくつ の 音 です か 。", ["二つ", "三つ", "四つ"], 1, indice="mores:きのう"),
+         choix("「 あさって 」 は いくつ の 音 です か 。", ["三つ", "四つ", "五つ"], 1, indice="mores:あさって"),
+         jeu("kana", 5),
+     ]},
+    {"id": "k7_4", "titre": "言の葉",
+     "lignes": ["{name} さん 、 こんにちは 。", "秋 、 木 の 葉 は 赤く なります 。", "言の葉 は ことば です 。",
+                "日本 の ことば は 日本語 です 。", "{name} さん は 日本語 が すこし わかります 。"],
+     "enigmes": [
+         choix("秋 、 葉 は 何色 に なります か 。", ["青", "赤", "白"], 1),
          choix("「 言の葉 」 は 何 です か 。", ["ことば です 。", "木 です 。", "花 です 。"], 0),
-         libre("{name} さん は 日本語 が わかります か 。",
-               [("はい 、 すこし わかります 。", "oui"), ("はい 、 わかります 。", "oui")], "comprend"),
+         libre("日本語 が わかります か 。", [("はい 、 すこし わかります 。", "oui"), ("はい 、 わかります 。", "oui")],
+               "comprend"),
      ]},
-    {"id": "m8_2", "titre": "俳句",
-     "lignes": ["これ は 俳句 です 。", ("haiku:575", "五 、 七 、 五 です 。"),
-                ("haiku:grenouille", "古池 や 蛙 飛びこむ 水 の 音"), "（ 芭蕉 ）"],
+]}
+
+# ------------------------------------------------------------------ chapitre 8 : les lettres
+C8 = {"id": "c8", "titre": "てがみ", "messages": [
+    {"id": "k8_1", "titre": "あいさつ",
+     "lignes": ["朝 、 「 おはよう 」 と いいます 。", "昼 、 「 こんにちは 」 と いいます 。",
+                "夜 、 「 こんばんは 」 と いいます 。", "ねる まえ に 「 おやすみ 」 と いいます 。"],
      "enigmes": [
-         choix("「 古池 や 」 は いくつ です か 。", ["五つ", "七つ", "三つ"], 0, indice="mores:ふるいけや"),
-         choix("蛙 は どれ です か 。", [{"img": "icone:frog"}, {"img": "icone:fish"}, {"img": "icone:bird"}], 0),
-         choix("何 の 音 です か 。", ["水 の 音 です 。", "火 の 音 です 。", "とり の 音 です 。"], 0,
-               img="haiku:grenouille"),
+         choix("夜 八時 です 。 何 と いいます か 。", ["おはよう", "こんにちは", "こんばんは"], 2),
+         choix("朝 七時 です 。 何 と いいます か 。", ["おはよう", "おやすみ", "こんばんは"], 0),
+         choix("十時 に ねます 。 ねる まえ に 何 と いいます か 。", ["こんにちは", "おやすみ", "おはよう"], 1),
      ]},
-    {"id": "m8_3", "titre": "菜の花",
-     "lignes": [("haiku:nanohana", "菜の花 や 月 は 東 に 日 は 西 に"), "（ 蕪村 ）",
-                ("ciel:matin", "朝 、 日 は 東 に あります 。")],
+    {"id": "k8_2", "titre": "へんじ",
+     "lignes": ["{name} さん 、 こんばんは 。", "{name} さん の こと を おしえて ください 。"],
      "enigmes": [
-         choix("月 は どこ です か 。", ["東 です 。", "西 です 。"], 0, img="haiku:nanohana"),
-         choix("日 は どこ です か 。", ["東 です 。", "西 です 。"], 1, img="haiku:nanohana"),
-         choix("「 月 は 東 に 」 は いくつ です か 。", ["五つ", "七つ", "九つ"], 1, indice="mores:つきはひがしに"),
+         ordre("あなた の なまえ は 何 です か 。", "わたし は {name} です"),
+         ordre("あなた は 何時 に おきます か 。", "わたし は {lever} に おきます", extra=["を"]),
+         ordre("あなた は どの 季節 が すき です か 。", "わたし は {saison} が すき です", extra=["を"]),
+     ],
+     "apres": ["ありがとう 。", "うれしい です 。"]},
+]}
+
+# ------------------------------------------------------------------ chapitre 9 : les poèmes et le secret de Hana
+C9 = {"id": "c9", "titre": "うた", "messages": [
+    {"id": "k9_1", "titre": "俳句",
+     "lignes": ["俳句 は 五 、 七 、 五 の 音 です 。", "古池 や 蛙 飛びこむ 水 の 音", "（ 芭蕉 ）"],
+     "enigmes": [
+         choix("「 %ふるいけや 」 は いくつ の 音 です か 。", ["五つ", "七つ", "三つ"], 0, indice="mores:ふるいけや"),
+         choix("「 %かわずとびこむ 」 は いくつ の 音 です か 。", ["五つ", "七つ", "九つ"], 1, indice="mores:かわずとびこむ"),
+         nombre("五 たす 七 たす 五 は 何 です か 。", 17),
      ]},
-    {"id": "m8_4", "titre": "やせ蛙",
-     "lignes": [("haiku:sumo", "やせ蛙 まける な 一茶 これ に あり"), "（ 一茶 ）", "{name} さん も まける な ！"],
+    {"id": "k9_2", "titre": "菜の花",
+     "lignes": ["菜の花 や 月 は 東 に 日:ひ は 西 に", "（ 蕪村 ）", "日:ひ は 西 に しずみます 。",
+                "その とき 、 満月 は 東 から のぼります 。"],
      "enigmes": [
-         choix("やせ蛙 は どれ です か 。", [{"img": "grenouille:grosse"}, {"img": "grenouille:maigre"}], 1),
+         choix("この 俳句 の 月 は どこ です か 。", ["東 です 。", "西 です 。"], 0),
+         choix("日:ひ は 西 です 。 いま は 朝 です か 、 夕方 です か 。", ["朝 です 。", "夕方 です 。"], 1),
+         choix("菜の花 の 色 は 何色 でしょう 。", ["黄色", "青", "黒"], 0, aide="春 の 花 です 。 日:ひ の 色 です 。"),
      ]},
-    {"id": "m8_5", "titre": "ハナ より",
-     "lignes": ["{name} さん へ", "わたし の なまえ は ハナ です 。", ("icone:flower", "ハナ は 花 です 。"),
-                ("icone:sakura-arbre", "わたし は さくら の 木 です 。"), "山 の 下 、 川 の 右 に います 。",
-                "春 に 、 わたし の 花 を 見 に きて ください 。", "まって います 。"],
+    {"id": "k9_3", "titre": "やせ蛙",
+     "lignes": ["やせ蛙 まける な 一茶 これ に あり", "（ 一茶 ）", "{name} さん も まける な ！"],
      "enigmes": [
-         choix("ハナ は 何 です か 。", ["人 です 。", "ねこ です 。", "さくら の 木 です 。"], 2),
+         nombre("「 %やせがえる 」 は いくつ の 音 です か 。", 5),
+     ]},
+    {"id": "k9_4", "titre": "わたし は 何",
+     "lignes": ["{name} さん へ", "わたし は 百さい です 。", "わたし の 足 は ゼロ本 です 。",
+                "わたし は なにも たべません 。 水 だけ のみます 。", "わたし の 上 に とり が います 。",
+                "秋 、 わたし の 葉 は 赤く なります 。", "春 、 わたし に 白い 花 が さきます 。",
+                "わたし は 何 でしょう 。"],
+     "enigmes": [
+         choix("ハナ は 何 です か 。", ["人", "ねこ", "木", "とり"], 2,
+               aide="足 が ゼロ本 、 葉 が あります 、 花 が さきます 。"),
+     ],
+     "apres": ["そうです 。", "わたし は さくら の 木 です 。", "ハナ は 花 です 。",
+               "春 に 、 わたし の 花 を 見 に きて ください 。", "まって います 。"]},
+    {"id": "k9_5", "titre": "ハナ へ",
+     "lignes": ["{name} さん 、 へんじ を かいて ください 。"],
+     "enigmes": [
          ordre("へんじ を かいて ください 。", "ハナ さん 、 ありがとう",
                autres=["春 に 行きます", "ハナ さん 、 春 に 行きます", "ありがとう 、 春 に 行きます",
                        "ハナ さん 、 ありがとう 、 春 に 行きます"]),
@@ -520,8 +522,8 @@ C8 = {"id": "c8", "titre": "言の葉", "messages": [
 ]}
 
 # ------------------------------------------------------------------ bonus : le poème iroha
-C9 = {"id": "c9", "titre": "いろは", "secret": True, "messages": [
-    {"id": "m9_1", "titre": "いろは",
+C10 = {"id": "c10", "titre": "いろは", "secret": True, "messages": [
+    {"id": "k10_1", "titre": "いろは",
      "lignes": ["これ は いろは です 。",
                 kana(["いろはにほへと", "ちりぬるを", "わかよたれそ", "つねならむ", "うゐのおくやま", "けふこえて",
                       "あさきゆめみし", "ゑひもせす"])],
@@ -529,7 +531,7 @@ C9 = {"id": "c9", "titre": "いろは", "secret": True, "messages": [
      "apres": ["{name} さん 、 ありがとう 。"]},
 ]}
 
-CHAPITRES = [C1, C2, C3, C4, C5, C6, C7, C8, C9]
+CHAPITRES = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10]
 
 # Lecture récitée du poème iroha (prononciation traditionnelle), pour l'audio uniquement
 IROHA_LECTURE = ("いろはにおえど ちりぬるを わがよたれぞ つねならん ういのおくやま きょうこえて "

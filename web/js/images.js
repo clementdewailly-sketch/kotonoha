@@ -5,7 +5,7 @@ const T = 'stroke="var(--encre)" stroke-width="2.6" stroke-linejoin="round" stro
 const Tf = 'stroke="var(--encre)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
 const couleurs = {
   red: "var(--c-rouge)", blue: "var(--c-bleu)", white: "var(--c-blanc)", black: "var(--c-noir)",
-  yellow: "var(--c-jaune)", ink: "var(--encre-douce)", green: "var(--c-vert)",
+  yellow: "var(--c-jaune)", ink: "var(--encre-douce)", green: "var(--c-vert)", orange: "var(--c-orange, #e8893a)",
 };
 const texte = (x, y, t, taille = 14, attrs = "") =>
   `<text x="${x}" y="${y}" font-size="${taille}" text-anchor="middle" dominant-baseline="central" fill="var(--encre)" style="font-family:var(--police-texte)" ${attrs}>${t}</text>`;
@@ -467,6 +467,32 @@ function unique(spec, classe) {
       const k = [...arg];
       const s = k.map((c, i) => `<rect x="${4 + i * 30}" y="4" width="26" height="26" rx="4" fill="var(--papier-2)" stroke="var(--encre)" stroke-width="1.8"/>${texte(17 + i * 30, 17, c, 15)}<circle cx="${17 + i * 30}" cy="40" r="3" fill="var(--accent)"/>`).join("");
       return enveloppe(`0 0 ${k.length * 30 + 8} 48`, s, classe);
+    }
+    case "pave": {
+      // clavier de nombres 3 × 3 (comme un téléphone) : un instrument, pas une image à deviner
+      const surligne = +arg || 0;
+      let s = "";
+      "一二三四五六七八九".split("").forEach((c, i) => {
+        const x = 6 + (i % 3) * 38, y = 6 + Math.floor(i / 3) * 38;
+        const actif = surligne === i + 1;
+        s += `<rect x="${x}" y="${y}" width="34" height="34" rx="6" fill="${actif ? "var(--accent-doux)" : "var(--papier-2)"}" stroke="${actif ? "var(--accent)" : "var(--encre)"}" stroke-width="${actif ? 2.6 : 1.6}"/>` + texte(x + 17, y + 18, c, 18);
+      });
+      return enveloppe("0 0 122 122", s, classe + " pave");
+    }
+    case "balance": {
+      // balance à deux plateaux ; « ? » : on ne sait pas encore de quel côté elle penche
+      const [g, d, sens = "?"] = arg.split(":");
+      const angle = sens === "g" ? -9 : sens === "d" ? 9 : 0;
+      const plateau = (x, y, t) => `<path d="M${x - 30} ${y}L${x + 30} ${y}L${x + 22} ${y + 12}L${x - 22} ${y + 12}Z" fill="var(--papier-2)" ${T}/>
+        <path d="M${x} ${y - 46}L${x - 26} ${y}M${x} ${y - 46}L${x + 26} ${y}" ${Tf} opacity=".7"/>${texte(x, y - 14, t, 13, 'font-weight="700"')}`;
+      const rad = (angle * Math.PI) / 180;
+      const yg = 40 - Math.sin(rad) * 70 + 46, yd = 40 + Math.sin(rad) * 70 + 46;
+      let s = `<path d="M110 140L110 40M80 140L140 140" stroke="var(--encre)" stroke-width="4" stroke-linecap="round"/>
+        <g transform="rotate(${angle} 110 40)"><path d="M40 40L180 40" stroke="var(--encre)" stroke-width="4" stroke-linecap="round"/></g>
+        <circle cx="110" cy="40" r="7" fill="var(--accent)"/>`;
+      s += plateau(110 - Math.cos(rad) * 70, yg, g) + plateau(110 + Math.cos(rad) * 70, yd, d);
+      if (sens === "?") s += texte(110, 20, "？", 18);
+      return enveloppe("0 0 220 150", s, classe + " large");
     }
     case "coeur":
       return enveloppe("0 0 100 100", icone("coeur"), classe);

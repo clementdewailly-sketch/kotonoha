@@ -67,6 +67,23 @@ async (opts) => {
     const touches = [...boite.querySelectorAll(".touche")].filter((b) => ["ク", "レ", "マ", "ン"].includes(b.textContent));
     for (const k of ["ク", "レ", "マ", "ン"]) clic(touches.find((b) => b.textContent === k));
     valider();
+  } else if (t === "nombre") {
+    // même écriture que le jeu (nombres.js) : 0 → ゼロ, sinon kanji avec 十 百 千
+    const C = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+    const ecrire = (n) => {
+      if (n === 0) return "ゼロ";
+      let s = "";
+      for (const [v, u] of [[1000, "千"], [100, "百"], [10, "十"]]) {
+        const q = Math.floor(n / v); n %= v;
+        if (q) s += (q > 1 ? C[q] : "") + u;
+      }
+      return s + C[n];
+    };
+    const texte = ecrire(Number(e.a));
+    const touches = [...boite.querySelectorAll(".pave-nombres .touche.chiffre")];
+    if (texte === "ゼロ") clic(touches.find((b) => b.textContent === "ゼロ"));
+    else for (const k of texte) clic(touches.find((b) => b.textContent === k));
+    valider();
   } else if (t === "jeu") {
     return "jeu"; // les manches sont des énigmes à part entière, résolues au tour suivant
   } else return `type inconnu ${t}`;

@@ -65,14 +65,18 @@ def empreintes(sens):
 INDEX = {}  # surface -> [id]
 for cle, mot in M.MOTS.items():
     INDEX.setdefault(mot["s"], []).append(cle)
-NOMBRE_RE = re.compile(r"^[一二三四五六七八九十百]+$")
+NOMBRE_RE = re.compile(r"^[一二三四五六七八九十百千]+$")
+SIGNES_COMPTEURS = sorted(list(M.COMPTEURS) + ["日"], key=len, reverse=True)
 KANJI_NOMBRES = {c: i for i, c in enumerate("〇一二三四五六七八九")}
 
 
 def valeur_nombre(s):
     n, courant = 0, 0
     for c in s:
-        if c == "百":
+        if c == "千":
+            n += (courant or 1) * 1000
+            courant = 0
+        elif c == "百":
             n += (courant or 1) * 100
             courant = 0
         elif c == "十":
@@ -90,6 +94,8 @@ UTILISES = set()
 def resoudre(tok, ou):
     if tok in PONCTUATION:
         return "~" + tok
+    if tok.startswith("%"):  # suite de kana citée telle quelle (on compte ses sons, ce n'est pas un mot)
+        return tok
     if tok.startswith("{") and tok.endswith("}"):
         v = tok[1:-1]
         if v not in VARIABLES:
@@ -112,6 +118,17 @@ def resoudre(tok, ou):
             INDEX.setdefault(cle, [cle])
             UTILISES.add(cle)
             return cle
+    # nombre + compteur (六十秒, 何分, ゼロ度…) : mot créé avec la bonne lecture
+    for signe in SIGNES_COMPTEURS:
+        if tok.endswith(signe) and len(tok) > len(signe):
+            prefixe = tok[: -len(signe)]
+            n = None if prefixe == "何" else 0 if prefixe == "ゼロ" else (
+                valeur_nombre(prefixe) if NOMBRE_RE.match(prefixe) else -1)
+            if n is None or (n >= 0 and M.ecrire_nombre(n) == prefixe):
+                cle = M.compteur(n, signe)
+                INDEX.setdefault(cle, [cle])
+                UTILISES.add(cle)
+                return cle
     ERREURS.append(f"{ou} : mot inconnu « {tok} »")
     return tok
 
@@ -134,6 +151,8 @@ def enigme(e, ou):
     e = {k: v for k, v in e.items() if v is not None}
     if "q" in e:
         e["q"] = phrase(e["q"], ou)
+    if "aide" in e:
+        e["aide"] = phrase(e["aide"], ou)
     if e["t"] in ("choix", "libre"):
         e["opts"] = [option(o, ou) for o in e["opts"]]
         if e["t"] == "libre":
@@ -211,6 +230,11 @@ AUDIO = WEB / "audio"
 VITESSE = 0.92
 
 
+def MOT(t):
+    """Le mot d'un jeton (une suite de kana citée « %… » se comporte comme un mot sans fiche)."""
+    return {"s": t[1:], "r": t[1:]} if t.startswith("%") else M.MOTS[t]
+
+
 def ponct(t):
     """Ponctuation passée à la synthèse : le blanc « ＿ » devient une pause."""
     return "、" if t[1:] == "＿" else t[1:]
@@ -222,6 +246,10 @@ def texte_tts(toks):
     for t in toks:
         if t.startswith("~"):
             ecrit.append(ponct(t))
+            continue
+        if t.startswith("%"):
+            ecrit.append(kata(t[1:]))
+            attendu.append(t[1:])
             continue
         mot = M.MOTS[t]
         ecrit.append(mot.get("tts", mot["s"]))
@@ -243,7 +271,7 @@ def pron_attendue(toks):
     for t in toks:
         if t.startswith("~"):
             continue
-        mot = M.MOTS[t]
+        mot = M.MOTS[t] if not t.startswith("%") else {"r": t[1:]}
         lec = mot.get("pron", mot["r"])
         if lec not in _pron_cache:
             _pron_cache[lec] = prononciation(kata(lec))
@@ -331,12 +359,12 @@ def audio_morceau(toks, ou):
     attendu = pron_attendue(toks)
     essais = [texte,
               # mots en hiragana passés en katakana : évite les mauvais découpages (はこ lu わこ)
-              "".join(kata(M.MOTS[t].get("tts", M.MOTS[t]["s"])) if not t.startswith("~") and t not in PARTICULES
-                      and not re.search(r"[\u4e00-\u9fff]", M.MOTS[t].get("tts", M.MOTS[t]["s"]))
-                      else (ponct(t) if t.startswith("~") else M.MOTS[t].get("tts", M.MOTS[t]["s"])) for t in toks),
+              "".join(kata(MOT(t).get("tts", MOT(t)["s"])) if not t.startswith("~") and t not in PARTICULES
+                      and not re.search(r"[\u4e00-\u9fff]", MOT(t).get("tts", MOT(t)["s"]))
+                      else (ponct(t) if t.startswith("~") else MOT(t).get("tts", MOT(t)["s"])) for t in toks),
               # dernier recours : tout en lecture katakana, particules comprises (prononcées)
-              "".join(ponct(t) if t.startswith("~") else (M.MOTS[t].get("pron", M.MOTS[t]["r"]) if t in PARTICULES
-                                                      else kata(M.MOTS[t]["r"])) for t in toks)]
+              "".join(ponct(t) if t.startswith("~") else (MOT(t).get("pron", MOT(t)["r"]) if t in PARTICULES
+                                                      else kata(MOT(t)["r"])) for t in toks)]
     for essai in essais:
         if equivalent(prononciation(essai), attendu):
             return synthese(essai, attendu)
@@ -414,6 +442,13 @@ def main():
     args = ap.parse_args()
 
     chapitres = construire_chapitres()
+    # mots dont les mini-jeux ont besoin (même s'ils n'apparaissent dans aucune lettre)
+    jeux = ([f"{M.ecrire_nombre(n)}{u}" for u, m in (("分", 5), ("時間", 4), ("週間", 4), ("キロ", 5), ("年", 5))
+             for n in range(1, m + 1)] + [f"{M.ecrire_nombre(n)}日" for n in range(1, 7)]
+            + ["何秒", "何分", "何時間", "何日", "何グラム", "何か月", "何曜日", "あと", "まえ", "から", "すすむ", "と",
+               "一つ", "二つ", "上", "下", "右", "左", "へ", "いま", "何時", "半", "して", "ください", "わる", "かける"])
+    for t in jeux:
+        resoudre(t, "mini-jeux")
 
     # définitions du dictionnaire, contraires, bases : leurs mots doivent exister aussi
     defs = {}
@@ -448,24 +483,24 @@ def main():
             textes = [l["t"] for l in m["lignes"] if "t" in l] + [m["titre"]]
             for p in textes:
                 for t in p["k"]:
-                    if not t[0] in "~$" and t not in vus:
+                    if not t[0] in "~$%" and t not in vus:
                         vus.add(t)
                         premier[t] = m["id"]
             for e in m["enigmes"]:
                 for p in ([e["q"]] if "q" in e else []) + [o for o in e.get("opts", []) if "k" in o]:
                     for t in p["k"]:
-                        if not t[0] in "~$" and t not in vus:
+                        if not t[0] in "~$%" and t not in vus:
                             inconnus.append((m["id"], t))
                             vus.add(t)
                             premier[t] = m["id"]
                 for t in e.get("tuiles", []):
-                    if not t[0] in "~$" and t not in vus:
+                    if not t[0] in "~$%" and t not in vus:
                         inconnus.append((m["id"], t))
                         vus.add(t)
                         premier[t] = m["id"]
             for p in m["apres"]:
                 for t in p["k"]:
-                    if not t[0] in "~$" and t not in vus:
+                    if not t[0] in "~$%" and t not in vus:
                         vus.add(t)
                         premier[t] = m["id"]
     print(f"Mots introduits dans les énigmes (à deviner par le contexte) : "
@@ -500,7 +535,7 @@ def main():
         print("Kanji sans sens (contenu/kanji.py) :", "".join(sorted(manquants)))
 
     kana = {k: {"h": empreintes(v)} for k, v in KANA.items()}
-    donnees = {"chapitres": chapitres, "mots": mots, "kanji": kanji, "kana": kana, "tables": TABLES}
+    donnees = {"version": 2, "chapitres": chapitres, "mots": mots, "kanji": kanji, "kana": kana, "tables": TABLES}
 
     if not args.rapide:
         print("Audio…")

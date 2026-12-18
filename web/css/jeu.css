@@ -24,7 +24,7 @@ body {
   --police-fr: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
-body[data-style="ancien"] {
+body:is([data-style="ancien"],[data-style="sakura"]) {
   --police-titre: "K Pinceau", "K Mincho", serif;
   --police-ui: "K Mincho", serif;
   --rayon: 3px;
@@ -190,7 +190,7 @@ body[data-palette="yoru"] .nav-bouton.actif .nav-icone { color: #071018; }
   .nav-bouton .libelle .fr { display: block; }
   body:not(.avec-aide-fr) .nav-bouton .libelle .fr { display: none; }
 }
-body[data-style="ancien"] #nav { box-shadow: 2px 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+body:is([data-style="ancien"],[data-style="sakura"]) #nav { box-shadow: 2px 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
 
 /* ------------------------------------------------------------------ mots japonais */
 .phrase { display: inline; }
@@ -223,7 +223,7 @@ ruby rt { font-size: .45em; color: var(--encre-douce); font-family: var(--police
 
 /* ------------------------------------------------------------------ images */
 .img { display: block; width: 100%; height: auto; overflow: visible; }
-body[data-style="ancien"] .img, body[data-style="ancien"] .scene-placer svg, body[data-style="ancien"] .cadran svg { filter: url(#encre); }
+body:is([data-style="ancien"],[data-style="sakura"]) .img, body:is([data-style="ancien"],[data-style="sakura"]) .scene-placer svg, body:is([data-style="ancien"],[data-style="sakura"]) .cadran svg { filter: url(#encre); }
 .images-groupe { display: flex; gap: .4rem; align-items: center; }
 .images-groupe .img { width: 50%; }
 
@@ -240,7 +240,7 @@ body[data-style="ancien"] .img, body[data-style="ancien"] .scene-placer svg, bod
   padding: 1.4rem 1.4rem 1.6rem; position: relative; box-shadow: 0 20px 60px -20px rgba(0,0,0,.45); animation: monte .22s ease both;
 }
 @keyframes monte { from { transform: translateY(14px) scale(.98); opacity: 0; } }
-body[data-style="ancien"] .fenetre { border: 1px solid var(--ligne); box-shadow: 0 20px 60px -20px rgba(0,0,0,.45), inset 0 0 0 6px var(--papier), inset 0 0 0 7px var(--ligne); }
+body:is([data-style="ancien"],[data-style="sakura"]) .fenetre { border: 1px solid var(--ligne); box-shadow: 0 20px 60px -20px rgba(0,0,0,.45), inset 0 0 0 6px var(--papier), inset 0 0 0 7px var(--ligne); }
 .fenetre-fermer { position: absolute; top: .4rem; right: .5rem; border: 0; background: none; font-size: 1.8rem; line-height: 1; color: var(--encre-douce); width: 2.4rem; height: 2.4rem; }
 
 /* fiche d'un mot */
@@ -310,18 +310,18 @@ body[data-style="moderne"] .mini-sceau { border-radius: 50%; font-family: var(--
 .titre-liens { display: flex; gap: .5rem; color: var(--sur-fond); }
 .titre-liens .bouton { color: var(--sur-fond); }
 /* ancien : titre vertical au pinceau, sceau rouge */
-body[data-style="ancien"] .ecran-titre .grand-titre { writing-mode: vertical-rl; font-size: clamp(5rem, 16vw, 9rem); letter-spacing: .05em; }
-body[data-style="ancien"] .ecran-titre .grand-titre .t2 { font-size: .55em; margin: .1em 0; opacity: .85; }
+body:is([data-style="ancien"],[data-style="sakura"]) .ecran-titre .grand-titre { writing-mode: vertical-rl; font-size: clamp(5rem, 16vw, 9rem); letter-spacing: .05em; }
+body:is([data-style="ancien"],[data-style="sakura"]) .ecran-titre .grand-titre .t2 { font-size: .55em; margin: .1em 0; opacity: .85; }
 .sceau-titre {
   font-family: var(--police-titre); background: var(--accent); color: var(--papier); width: 3.4rem; height: 3.4rem; display: grid; place-items: center;
   font-size: 2.2rem; border-radius: 6px; transform: rotate(4deg); box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 5px var(--papier);
 }
-body[data-style="ancien"] .sceau-titre { position: absolute; left: calc(50% - 7rem); top: 55%; }
-body[data-style="ancien"] .tableau-depart { font-family: var(--police-texte); color: var(--sur-fond); text-align: center; }
-body[data-style="ancien"] .tableau-ligne { display: flex; gap: .8rem; justify-content: center; align-items: baseline; }
-body[data-style="ancien"] .tableau-label { color: var(--accent); font-size: .9rem; }
-body[data-style="ancien"] .tableau-valeur { font-size: 1.3rem; }
-body[data-style="ancien"] .tableau-ligne.petit { opacity: .7; font-size: .85rem; }
+body:is([data-style="ancien"],[data-style="sakura"]) .sceau-titre { position: absolute; left: calc(50% - 7rem); top: 55%; }
+body:is([data-style="ancien"],[data-style="sakura"]) .tableau-depart { font-family: var(--police-texte); color: var(--sur-fond); text-align: center; }
+body:is([data-style="ancien"],[data-style="sakura"]) .tableau-ligne { display: flex; gap: .8rem; justify-content: center; align-items: baseline; }
+body:is([data-style="ancien"],[data-style="sakura"]) .tableau-label { color: var(--accent); font-size: .9rem; }
+body:is([data-style="ancien"],[data-style="sakura"]) .tableau-valeur { font-size: 1.3rem; }
+body:is([data-style="ancien"],[data-style="sakura"]) .tableau-ligne.petit { opacity: .7; font-size: .85rem; }
 /* moderne : titre en signalétique + tableau des départs à LED */
 body[data-style="moderne"] .ecran-titre .grand-titre { font-size: clamp(4rem, 14vw, 7.5rem); font-weight: 700; letter-spacing: -.02em; }
 body[data-style="moderne"] .ecran-titre .grand-titre span { font-family: "K Gothique"; font-weight: 700; }
@@ -369,19 +369,19 @@ body[data-style="moderne"] .tableau-depart ruby rt { display: none; }
 body[data-style="moderne"] .chapitre-code { background: #fff; border: 4px solid var(--ligne-chapitre); border-radius: 50%; color: #18212d; font-family: var(--police-ui); font-weight: 700; }
 body[data-style="moderne"] .ligne-chapitre { border-left: 8px solid var(--ligne-chapitre); }
 /* ancien : un chemin d'encre en pointillés, étapes comme des sceaux */
-body[data-style="ancien"] .ligne-chapitre { --ligne-chapitre: var(--encre); background: var(--papier); box-shadow: 0 1px 0 var(--ligne); }
-body[data-style="ancien"] .chapitre-code { background: var(--accent); color: var(--papier); border-radius: 4px; transform: rotate(-3deg); }
-body[data-style="ancien"] .station-carte::before { height: 0; border-top: 3px dotted var(--encre-douce); background: none; top: 1.15rem; }
-body[data-style="ancien"] .pastille { border-width: 2px; border-color: var(--encre); font-family: var(--police-texte); }
-body[data-style="ancien"] .station-carte.finie .pastille { background: var(--accent); border-color: var(--accent); color: var(--papier); border-radius: 5px; transform: rotate(-5deg); }
-body[data-style="ancien"] .station-carte.actuelle .pastille { --ligne-chapitre: var(--accent); border-color: var(--accent); border-width: 3px; }
-body[data-style="ancien"] .chapitre-nom { font-family: var(--police-titre); font-size: 1.4rem; }
+body:is([data-style="ancien"],[data-style="sakura"]) .ligne-chapitre { --ligne-chapitre: var(--encre); background: var(--papier); box-shadow: 0 1px 0 var(--ligne); }
+body:is([data-style="ancien"],[data-style="sakura"]) .chapitre-code { background: var(--accent); color: var(--papier); border-radius: 4px; transform: rotate(-3deg); }
+body:is([data-style="ancien"],[data-style="sakura"]) .station-carte::before { height: 0; border-top: 3px dotted var(--encre-douce); background: none; top: 1.15rem; }
+body:is([data-style="ancien"],[data-style="sakura"]) .pastille { border-width: 2px; border-color: var(--encre); font-family: var(--police-texte); }
+body:is([data-style="ancien"],[data-style="sakura"]) .station-carte.finie .pastille { background: var(--accent); border-color: var(--accent); color: var(--papier); border-radius: 5px; transform: rotate(-5deg); }
+body:is([data-style="ancien"],[data-style="sakura"]) .station-carte.actuelle .pastille { --ligne-chapitre: var(--accent); border-color: var(--accent); border-width: 3px; }
+body:is([data-style="ancien"],[data-style="sakura"]) .chapitre-nom { font-family: var(--police-titre); font-size: 1.4rem; }
 
 /* ------------------------------------------------------------------ lettre */
 .lettre-tete { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .station { display: flex; align-items: center; gap: .7rem; }
 .station-code { font-family: var(--police-ui); font-weight: 700; padding: .1rem .55rem; border-radius: 4px; background: var(--ligne-chapitre); color: #fff; font-size: .9rem; letter-spacing: .05em; }
-body[data-style="ancien"] .station-code { background: var(--accent); font-family: var(--police-titre); font-weight: 400; }
+body:is([data-style="ancien"],[data-style="sakura"]) .station-code { background: var(--accent); font-family: var(--police-titre); font-weight: 400; }
 .station-chapitre { font-size: 1.1rem; color: var(--sur-fond); }
 .lettre-cadre { position: relative; }
 .lettre {
@@ -412,7 +412,7 @@ body[data-style="ancien"] .station-code { background: var(--accent); font-family
 .lettre-outils .conseil { margin: 0 auto 0 0; max-width: 36rem; }
 
 /* ancien : papier, bordure de cahier, lettre verticale */
-body[data-style="ancien"] .lettre {
+body:is([data-style="ancien"],[data-style="sakura"]) .lettre {
   background: var(--papier); border-radius: 2px;
   background-image: linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), color-mix(in srgb, var(--accent) 12%, transparent) 0);
   background-size: 3.2em 100%;
@@ -486,9 +486,9 @@ body[data-style="moderne"] .questions-tete .marque, body[data-style="moderne"] .
   font-family: var(--police-titre); font-size: 1.3rem; border-radius: 50%; transform: rotate(-10deg); line-height: 1.1; text-align: center;
   background: color-mix(in srgb, var(--accent) 10%, var(--papier));
 }
-body[data-style="ancien"] .tampon-reussite span { border-radius: 6px; writing-mode: vertical-rl; font-size: 1.4rem; }
+body:is([data-style="ancien"],[data-style="sakura"]) .tampon-reussite span { border-radius: 6px; writing-mode: vertical-rl; font-size: 1.4rem; }
 .ma-reponse { align-self: flex-end; margin: -.3rem 0 .2rem; font-size: 1.2rem; padding: .4rem .9rem; background: var(--accent-doux); border-radius: 18px 4px 18px 18px; max-width: 85%; }
-body[data-style="ancien"] .ma-reponse { border-radius: 2px; background: var(--papier-2); border-left: 3px solid var(--accent); }
+body:is([data-style="ancien"],[data-style="sakura"]) .ma-reponse { border-radius: 2px; background: var(--papier-2); border-left: 3px solid var(--accent); }
 .suite { margin-top: 1.2rem; }
 .post-scriptum { background: var(--papier); border-radius: var(--rayon); padding: .8rem 1.2rem; font-size: 1.3rem; border: 1px dashed var(--ligne); }
 .post-scriptum p { margin: .3rem 0; }
@@ -685,8 +685,9 @@ button.kana-case:hover { border-color: var(--accent); }
 .ecran-intro { max-width: 40rem; margin: 0 auto; text-align: center; padding-top: 4vh; }
 .intro-texte { font-family: var(--police-fr); font-size: 1.12rem; line-height: 1.7; text-align: left; color: var(--sur-fond); }
 .ecran-intro h2 { color: var(--sur-fond); }
-.choix-styles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
-.choix-styles.compact { width: min(100%, 22rem); }
+.choix-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1.2rem; }
+.choix-styles.compact { width: min(100%, 30rem); }
+@media (max-width: 560px) { .ecran-intro .choix-styles { grid-template-columns: 1fr; } }
 .carte-style {
   border-radius: 10px; padding: 1.2rem .8rem; display: flex; flex-direction: column; align-items: center; gap: .3rem;
   border: 2px solid transparent; background: var(--papier); color: var(--encre); text-align: center;
@@ -713,6 +714,145 @@ button.kana-case:hover { border-color: var(--accent); }
 .credits { color: var(--encre-douce); }
 .petales-fin span { position: absolute; top: -5%; left: calc(var(--x) * 100%); width: 12px; height: 9px; background: var(--c-rose); border-radius: 80% 0 80% 0; animation: tombe calc(var(--t) * 1s) linear calc(var(--d) * -8s) infinite; opacity: .8; }
 @keyframes tombe { to { transform: translate(-10vw, 110vh) rotate(720deg); } }
+
+/* ------------------------------------------------------------------ 1.1 : pavé de nombres, indices, kana bruts, bouton ♪ */
+.nombre-ecran {
+  min-width: min(100%, 16rem); min-height: 3.4rem; margin: .4rem auto .7rem; padding: .3rem 1rem; display: grid; place-items: center;
+  font-size: 2.1rem; letter-spacing: .08em; background: var(--papier-2); border: 1.5px solid var(--ligne); border-bottom: 3px solid var(--accent);
+  border-radius: var(--rayon); color: var(--encre); font-family: var(--police-texte, var(--police-ui));
+}
+.nombre-ecran.vide { color: var(--encre-douce); }
+.pave-nombres { display: grid; grid-template-columns: repeat(5, 3.2rem); gap: .35rem; justify-content: center; margin-bottom: .8rem; }
+.pave-nombres .touche { width: 3.2rem; height: 3.2rem; font-size: 1.5rem; }
+.pave-nombres .touche.chiffre:nth-child(n+10):nth-child(-n+12) { background: var(--accent-doux); }
+.pave-nombres .touche:nth-child(13) { font-size: .95rem; white-space: nowrap; letter-spacing: -.05em; }
+.pave-nombres .touche.effacer { width: 3.2rem; }
+.indice-bloc {
+  display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: center; margin: .6rem 0 .9rem; padding: .7rem 1rem;
+  border: 2px dashed var(--or); border-radius: var(--rayon); background: color-mix(in srgb, var(--or) 7%, var(--papier)); font-size: 1.25rem;
+}
+.indice-bloc .enigme-image { max-width: 12rem; }
+.indice-marque { font-size: 1.1rem; }
+.kana-brut { display: inline-flex; gap: .05em; padding: 0 .15em; border-bottom: 2px dotted var(--accent); }
+.kana-brut .kana-signe { cursor: pointer; border-radius: 3px; }
+.kana-brut .kana-signe:hover { background: var(--accent-doux); }
+.libelle-groupe { display: inline-flex; gap: .25em; align-items: flex-start; }
+.reglage-nom .libelle-groupe { font-size: 1.1rem; }
+.ecran-reglages h2 { border-bottom: 2px solid var(--accent); padding-bottom: .2rem; display: inline-block; color: var(--sur-fond); }
+.ecran-reglages .version { color: var(--sur-fond-douce, var(--encre-douce)); }
+#bouton-musique {
+  position: fixed; z-index: 22; top: .7rem; right: .7rem; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--sur-fond) 30%, transparent); background: color-mix(in srgb, var(--papier) 80%, transparent);
+  color: var(--encre); font-size: 1.2rem; display: grid; place-items: center; backdrop-filter: blur(4px);
+}
+#bouton-musique.muet { opacity: .55; text-decoration: line-through; }
+@media (max-width: 899px) { body:not([data-ecran="titre"]):not([data-ecran="intro"]) #bouton-musique { top: auto; bottom: 4.6rem; width: 2.2rem; height: 2.2rem; font-size: 1rem; } }
+.choix-styles.compact .carte-style .libelle { white-space: nowrap; }
+@media (max-width: 640px) { .choix-styles.compact .carte-style { font-size: .82rem; } }
+.lettre-outils .libelle { white-space: nowrap; }
+
+/* ------------------------------------------------------------------ 桜 sakura : cerisiers en fleurs, pinceau et écriture manuscrite */
+body[data-style="sakura"] {
+  --police-titre: "K Pinceau", "K Manuscrit", serif;
+  --police-ui: "K Manuscrit", "K Rond", sans-serif;
+  --rayon: 14px;
+  --c-rose: #f5b8c6; --c-rose-fonce: #d45d7d;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='160'%3E%3Cg fill='%23e88aa3' fill-opacity='.16'%3E%3Cpath d='M20 30c6-8 16-6 16 2s-10 10-16-2z'/%3E%3Cpath d='M120 20c7-5 15 0 12 7s-12 6-12-7z'/%3E%3Cpath d='M80 100c6-8 16-6 16 2s-10 10-16-2z' transform='rotate(40 88 104)'/%3E%3Cpath d='M150 120c7-5 15 0 12 7s-12 6-12-7z'/%3E%3Cpath d='M30 135c5-6 12-4 12 2s-8 7-12-2z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 160px;
+}
+body[data-style="sakura"][data-palette="haru"] {
+  --fond: #f6e4e6; --papier: #fffaf8; --papier-2: #fbeeee; --encre: #3d2a33; --encre-douce: #7e6470;
+  --accent: #c2456a; --accent-doux: #f8dbe2; --accent2: #5e7a4a; --ligne: #efcdd4; --or: #b98a3a;
+  --nav: #fffaf8; --nav-texte: #3d2a33; --sur-fond: #3d2a33; --sur-fond-douce: #8a6c78;
+  --petale: #f7c3cf; --coeur-fleur: #d9667f; --branche: #5e4440; --bouton-fleur: #e98aa0;
+}
+body[data-style="sakura"][data-palette="yozakura"] {
+  --fond: #1b1626; --papier: #f8eff2; --papier-2: #f0e3e8; --encre: #2f2430; --encre-douce: #6f5a69;
+  --accent: #d2607f; --accent-doux: #f6d5de; --accent2: #6b5aa0; --ligne: #e2c7d1; --or: #e0b35a;
+  --nav: #15111d; --nav-texte: #f3e6ec; --sur-fond: #f3e6ec; --sur-fond-douce: #b8a6b4;
+  --petale: #f6cdd9; --coeur-fleur: #e7799a; --branche: #4a3846; --bouton-fleur: #c46a86;
+  color-scheme: dark;
+}
+body[data-style="sakura"][data-palette="yozakura"] { background-image: radial-gradient(circle at 82% 9%, rgba(255, 240, 214, .22) 0 3rem, rgba(255, 240, 214, .06) 3.1rem 4.6rem, transparent 4.7rem), radial-gradient(rgba(255,255,255,.35) 1px, transparent 1.5px); background-size: auto, 120px 110px; }
+body[data-style="sakura"][data-palette="hanaikada"] {
+  --fond: #d3e6e7; --papier: #fcf9f6; --papier-2: #f3eee9; --encre: #22363f; --encre-douce: #5c707a;
+  --accent: #c75a79; --accent-doux: #f6dce3; --accent2: #2f6f80; --ligne: #cddcdc; --or: #b98a3a;
+  --nav: #fcf9f6; --nav-texte: #22363f; --sur-fond: #22363f; --sur-fond-douce: #557079;
+  --petale: #f8d2db; --coeur-fleur: #d77892; --branche: #4f3d39; --bouton-fleur: #e59ab0;
+}
+body[data-style="sakura"][data-palette="hanaikada"] {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cpath d='M0 60q27-14 55 0t55 0 55 0 55 0' fill='none' stroke='%232f6f80' stroke-opacity='.12' stroke-width='2'/%3E%3Cg fill='%23e88aa3' fill-opacity='.3'%3E%3Cpath d='M30 50c6-8 16-6 16 2s-10 10-16-2z'/%3E%3Cpath d='M150 70c7-5 15 0 12 7s-12 6-12-7z'/%3E%3Cpath d='M100 20c5-6 12-4 12 2s-8 7-12-2z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 120px;
+}
+#branches { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+#branches svg { position: absolute; width: min(40vw, 400px); height: auto; opacity: .45; transition: opacity .6s; }
+body:is([data-ecran="titre"], [data-ecran="intro"]) #branches svg { opacity: .95; }
+#branches .branche-haut { top: -10px; right: -10px; transform: scaleX(-1); }
+#branches .branche-bas { bottom: -14px; left: 0; transform: scaleY(-1); }
+@media (min-width: 900px) { #branches .branche-bas { left: 5.6rem; } }
+@media (max-width: 640px) { #branches svg { width: 62vw; opacity: .35; } #branches .branche-bas { display: none; } }
+body[data-style="sakura"][data-palette="yozakura"] #branches svg { filter: drop-shadow(0 0 10px rgba(246, 205, 217, .25)); }
+body[data-style="sakura"] #nav { box-shadow: 2px 0 0 color-mix(in srgb, var(--accent) 25%, transparent); }
+body[data-style="sakura"] .nav-maison { border-radius: 50%; }
+body[data-style="sakura"] .nav-bouton.actif .nav-icone { border-radius: 50%; }
+body[data-style="sakura"] .bouton { border-radius: 999px; }
+body[data-style="sakura"] .bouton.principal { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 80%, transparent); }
+body[data-style="sakura"] h1 { color: var(--sur-fond); }
+body[data-style="sakura"] .sceau, body[data-style="sakura"] .mini-sceau, body[data-style="sakura"] .sceau-hana, body[data-style="sakura"] .sceau-mini {
+  border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; transform: rotate(-6deg);
+}
+/* titre : le cerisier fleurit avec les lettres terminées */
+body[data-style="sakura"] .ecran-titre { position: relative; }
+.arbre-titre { position: absolute; inset: 0 0 auto 0; display: grid; place-items: center; pointer-events: none; z-index: 0; }
+.arbre-titre svg { width: min(92vw, 30rem); height: auto; margin-top: 1vh; opacity: .9; }
+body[data-palette="yozakura"] .arbre-titre svg { filter: drop-shadow(0 0 18px rgba(246, 205, 217, .3)); }
+body[data-style="sakura"] .titre-composition, body[data-style="sakura"] .titre-bas { z-index: 1; }
+body[data-style="sakura"] .titre-composition { isolation: isolate; }
+body[data-style="sakura"] .titre-composition::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: 15rem; height: 26rem; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fond) 92%, transparent) 55%, transparent); pointer-events: none;
+}
+@media (min-width: 760px) { .arbre-titre svg { transform: translateX(-34%); width: min(70vw, 34rem); } }
+body[data-style="sakura"] .ecran-titre .grand-titre { writing-mode: vertical-rl; font-size: clamp(4.6rem, 15vw, 8.5rem); text-shadow: 0 0 18px var(--fond), 0 0 6px var(--fond); }
+body[data-style="sakura"] .ecran-titre .grand-titre .t2 { font-size: .5em; margin: .12em 0; color: var(--accent); }
+body[data-style="sakura"] .sceau-titre { border-radius: 50%; position: absolute; left: calc(50% + 3.4rem); top: 60%; transform: rotate(-8deg); }
+body[data-style="sakura"] .tableau-depart { background: color-mix(in srgb, var(--papier) 82%, transparent); border-radius: 999px; padding: .5rem 1.6rem; backdrop-filter: blur(3px); }
+body[data-style="sakura"] .tableau-depart, body[data-style="sakura"] .tableau-valeur { color: var(--encre); }
+/* carte : chaque chapitre est une branche ; une lettre finie, une fleur ; la lettre en cours, un bouton qui gonfle */
+body[data-style="sakura"] .ligne-chapitre { --ligne-chapitre: var(--branche); border: 0; box-shadow: 0 1px 0 var(--ligne), 0 12px 30px -24px rgba(0,0,0,.5); }
+body[data-style="sakura"] .chapitre-code { background: var(--accent); color: var(--papier); border-radius: 50%; transform: none; }
+body[data-style="sakura"] .station-carte::before { height: 5px; border: 0; top: 1.05rem; border-radius: 99px; background: var(--branche); }
+body[data-style="sakura"] .station-carte.fermee::before { background: color-mix(in srgb, var(--branche) 35%, transparent); }
+body[data-style="sakura"] .pastille { border: 0; background: #8fae6b; color: #fff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; width: 1.7rem; height: 2.1rem; margin-top: .05rem; font-family: var(--police-ui); }
+body[data-style="sakura"] .station-carte.fermee .pastille { background: color-mix(in srgb, #8fae6b 45%, var(--papier)); color: transparent; width: 1.2rem; height: 1.5rem; margin-top: .35rem; }
+body[data-style="sakura"] .station-carte.actuelle .pastille { background: var(--bouton-fleur); animation: bourgeon 2s ease-in-out infinite; }
+@keyframes bourgeon { 50% { transform: scale(1.15); box-shadow: 0 0 0 7px color-mix(in srgb, var(--bouton-fleur) 25%, transparent); } }
+body[data-style="sakura"] .station-carte.finie .pastille {
+  width: 2.6rem; height: 2.6rem; margin-top: -.2rem; border-radius: 0; color: var(--encre); background: var(--petale); font-size: .8rem;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='14'/%3E%3C/svg%3E") center / contain no-repeat;
+  background-image: radial-gradient(circle, var(--coeur-fleur) 0 14%, transparent 15%);
+}
+body[data-style="sakura"] .chapitre-nom { font-family: var(--police-titre); font-size: 1.35rem; }
+body[data-style="sakura"] .station-code { background: var(--accent); border-radius: 999px; font-family: var(--police-ui); }
+/* lettre : une carte postale de printemps */
+body[data-style="sakura"] .lettre {
+  background: var(--papier); border-radius: 18px; border: 1.5px solid var(--ligne);
+  background-image: linear-gradient(transparent calc(2.1em - 1px), color-mix(in srgb, var(--accent) 14%, transparent) 0); background-size: 100% 2.1em; background-position: 0 1.55em;
+}
+body[data-style="sakura"] .lettre::after {
+  content: ""; position: absolute; top: -14px; right: 18px; width: 54px; height: 54px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23f4b2c2'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='10' fill='%23d9667f'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(12deg);
+}
+body[data-style="sakura"] .lettre-titre { font-family: var(--police-titre); }
+body[data-style="sakura"] .enigme, body[data-style="sakura"] .fenetre { border-radius: 18px; }
+body[data-style="sakura"] .option, body[data-style="sakura"] .tuile, body[data-style="sakura"] .touche, body[data-style="sakura"] .segment { border-radius: 12px; }
+body[data-style="sakura"] .tampon-reussite span { border-radius: 50%; }
+.carte-style[data-style="sakura"] { background: #fff4f5; color: #3d2a33; font-family: "K Manuscrit", serif; border-top: 6px solid #f4b2c2; }
+.carte-style[data-style="sakura"] .carte-style-kanji { font-family: "K Pinceau", serif; color: #c2456a; }
 
 /* ------------------------------------------------------------------ petits écrans */
 @media (max-width: 640px) {

@@ -24,7 +24,7 @@ export function ecranCarnet(app) {
   const onglets = el("div.onglets", {},
     el(`button.onglet${onglet === "mots" ? ".actif" : ""}`, { onclick: () => { onglet = "mots"; vider(app); ecranCarnet(app); } }, libelle("ことば", "mots")),
     el(`button.onglet${onglet === "kanji" ? ".actif" : ""}`, { onclick: () => { onglet = "kanji"; vider(app); ecranCarnet(app); } }, libelle("漢字", "kanji")));
-  const filtres = el("div.filtres", {}, [["tout", "ぜんぶ", "tout"], ["sans", "メモ", "sans note", "✗"], ["notes", "メモ", "avec note"], ["ok", "正", "validés"]].map(([k, jp, fr, prefixe]) =>
+  const filtres = el("div.filtres", {}, [["tout", "ぜんぶ", "tout"], ["sans", "メモ", "sans note", "✗"], ["notes", "メモ", "avec note"], ["ok", "正", "validés"], ["nombres", "かず", "nombres"]].map(([k, jp, fr, prefixe]) =>
     el(`button.filtre${filtre === k ? ".actif" : ""}`, { onclick: () => { filtre = k; vider(app); ecranCarnet(app); } }, prefixe ? el("span", {}, prefixe) : null, D.mots[jp] ? libelle(jp, fr) : el("span", { lang: "ja" }, jp, E.reglages.aideFr ? el("small.fr", {}, fr) : null))));
   const exporter = el("button.bouton.discret", { onclick: exporterAnki, title: "Exporter le carnet (CSV, compatible Anki)" }, "⇩ CSV");
   ecran.append(el("header.carnet-tete", {}, el("h1", {}, libelle("ノート", "carnet")), exporter), onglets, el("div.carnet-outils", {}, champ, filtres), zone);
@@ -34,6 +34,7 @@ export function ecranCarnet(app) {
 }
 
 function garde(info) {
+  if (filtre === "nombres") return true;
   if (filtre === "sans") return !info.note;
   if (filtre === "notes") return !!info.note;
   if (filtre === "ok") return !!info.ok;
@@ -44,6 +45,8 @@ function listeMots(zone) {
   const q = recherche.trim().toLowerCase();
   const ids = motsVus()
     .filter((id) => D.mots[id].n !== "ui" || E.mots[id].note)
+    // les nombres (三百六十五、六十分…) ont leur propre filtre pour ne pas noyer le carnet
+    .filter((id) => (filtre === "nombres") === (D.mots[id].n === "nombre"))
     .filter((id) => garde(E.mots[id]))
     .filter((id) => !q || D.mots[id].s.includes(q) || D.mots[id].r.includes(q) || (E.mots[id].note || "").toLowerCase().includes(q))
     .sort((a, b) => rangDe(a) - rangDe(b));

@@ -12,7 +12,7 @@ import { ecranCarnet } from "./carnet.js";
 import { ecranRevision, nbAReviser } from "./revision.js";
 import { ecranJeux } from "./jeux.js";
 import { ecranReglages } from "./reglages.js";
-import { arreterVoix, musiqueDemarrer, prechargerSons } from "./audio.js";
+import { arreterVoix, musiqueDemarrer, musiqueVolume, prechargerSons } from "./audio.js";
 import { verifierSucces } from "./succes.js";
 
 const ECRANS = {
@@ -59,15 +59,35 @@ function dessinerNav() {
   }
 }
 
+// bouton ♪ toujours visible : coupe / rétablit la musique
+function boutonMusique() {
+  const r = E.reglages;
+  const b = el("button", { id: "bouton-musique", "aria-label": "音楽", title: "音楽" }, "♪");
+  const maj = () => b.classList.toggle("muet", !r.musique);
+  b.onclick = () => {
+    if (r.musique) { r.musiqueAvant = r.musique; r.musique = 0; }
+    else r.musique = r.musiqueAvant || 0.55;
+    musiqueVolume();
+    maj();
+    sauver();
+    const curseur = document.querySelector('input[aria-label="音楽"]');
+    if (curseur) curseur.value = r.musique;
+  };
+  maj();
+  document.body.append(b);
+  return maj;
+}
+export let majBoutonMusique = () => {};
+
 function bandeauMaj(info) {
   document.querySelector(".bandeau-maj")?.remove();
   const b = el("div.bandeau-maj", { role: "status" },
-    el("span", {}, `Kotonoha ${info.version} est disponible.`),
+    el("span", {}, `言の葉 ${info.version} `, libelle("更新", "nouvelle version disponible")),
     el("button.bouton.principal", { onclick: async () => {
-      b.querySelector("span").textContent = "Téléchargement…";
+      b.querySelector("span").textContent = "…";
       await P.installerMaj();
-    } }, "Installer et redémarrer"),
-    el("button.bouton.discret", { onclick: () => b.remove(), "aria-label": "plus tard" }, "Plus tard"));
+    } }, libelle("更新", "installer et redémarrer")),
+    el("button.bouton.discret", { onclick: () => b.remove() }, libelle("あと", "plus tard")));
   document.body.append(b);
 }
 
@@ -96,6 +116,11 @@ async function demarrer() {
   else if (nom && ECRANS[nom] && nom !== "intro") aller(nom, arg);
   else aller("titre");
   verifierSucces();
+  majBoutonMusique = boutonMusique();
+  if (E.lettresReecrites) {
+    delete E.lettresReecrites;
+    setTimeout(() => toast("Kotonoha 1.1 : les lettres ont été réécrites pour une progression par déduction. Ton carnet, tes notes et tes kana sont conservés.", 9000), 800);
+  }
   sauver();
   prechargerSons();
   void musiqueDemarrer;

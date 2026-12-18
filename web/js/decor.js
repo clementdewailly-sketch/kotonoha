@@ -2,8 +2,11 @@
 import { E } from "./etat.js";
 import { reduitMouvement } from "./ui.js";
 
+export const STYLES = [["ancien", "古", "ふるい", "ancien"], ["sakura", "桜", "花", "sakura"], ["moderne", "今", "あたらしい", "moderne"]];
+
 export const PALETTES = {
   ancien: [["washi", "和紙", "papier"], ["ai", "藍", "indigo"], ["sakura", "桜", "cerisier"]],
+  sakura: [["haru", "春", "printemps"], ["yozakura", "夜桜", "nuit"], ["hanaikada", "花筏", "pétales sur l'eau"]],
   moderne: [["eki", "駅", "gare"], ["yoru", "夜", "nuit"], ["matcha", "抹茶", "matcha"]],
 };
 
@@ -26,15 +29,54 @@ export function appliquerTheme() {
   b.dataset.style = r.style;
   if (!PALETTES[r.style].some(([p]) => p === r.palette)) r.palette = PALETTES[r.style][0][0];
   b.dataset.palette = r.palette;
-  const police = r.police === "auto" ? (r.style === "ancien" ? "mincho" : "gothique") : r.police;
+  const police = r.police === "auto" ? ({ ancien: "mincho", sakura: "manuscrit", moderne: "gothique" }[r.style] || "mincho") : r.police;
   b.style.setProperty("--police-texte", FAMILLES[police]);
   b.style.setProperty("--echelle", r.taille);
   b.classList.toggle("sans-notes", !r.notesSous);
   b.classList.toggle("avec-aide-fr", !!r.aideFr);
   const st = getComputedStyle(b);
   teintes = { rose: st.getPropertyValue("--c-rose").trim() || "#f2b8c6", pluie: st.getPropertyValue("--encre-douce").trim() || "#789" };
+  dessinerBranches(r.style === "sakura");
   demarrerParticules();
 }
+
+// ------------------------------------------------------------------ style 桜 : branches de cerisier en fleurs
+function fleur(x, y, t, ouverte = true) {
+  if (!ouverte) return `<ellipse cx="${x}" cy="${y}" rx="${t * 0.45}" ry="${t * 0.6}" fill="var(--bouton-fleur)"/>`;
+  let p = "";
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 72 * Math.PI) / 180;
+    const cx = x + Math.sin(a) * t * 0.55, cy = y - Math.cos(a) * t * 0.55;
+    p += `<ellipse cx="${cx}" cy="${cy}" rx="${t * 0.36}" ry="${t * 0.5}" transform="rotate(${i * 72} ${cx} ${cy})" fill="var(--petale)"/>`;
+  }
+  return p + `<circle cx="${x}" cy="${y}" r="${t * 0.18}" fill="var(--coeur-fleur)"/>`;
+}
+
+function branche(graine) {
+  let x = graine >>> 0;
+  const r = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
+  let s = `<path d="M-10 18 C 80 40, 150 30, 240 70 S 360 120, 420 110" fill="none" stroke="var(--branche)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M150 34 C 170 70, 160 100, 190 130" fill="none" stroke="var(--branche)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M280 92 C 300 60, 330 50, 360 40" fill="none" stroke="var(--branche)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M60 30 C 70 55, 60 75, 80 95" fill="none" stroke="var(--branche)" stroke-width="3.5" stroke-linecap="round"/>`;
+  const points = [[40, 26], [70, 40], [95, 34], [130, 40], [165, 60], [175, 95], [188, 125], [215, 58], [250, 76], [290, 88],
+    [310, 62], [345, 44], [370, 112], [405, 108], [62, 60], [82, 90], [230, 70], [330, 105]];
+  for (const [px, py] of points) s += fleur(px + (r() - 0.5) * 8, py + (r() - 0.5) * 8, 9 + r() * 6, r() > 0.15);
+  return s;
+}
+
+function dessinerBranches(actif) {
+  let b = document.getElementById("branches");
+  if (!actif) { b?.remove(); return; }
+  if (b) return;
+  b = document.createElement("div");
+  b.id = "branches";
+  b.setAttribute("aria-hidden", "true");
+  b.innerHTML = `<svg class="branche-haut" viewBox="0 0 420 150">${branche(7)}</svg><svg class="branche-bas" viewBox="0 0 420 150">${branche(23)}</svg>`;
+  document.body.prepend(b);
+}
+
+export { fleur };
 
 // ------------------------------------------------------------------ particules
 const canvas = () => document.getElementById("decor");
@@ -53,7 +95,7 @@ function typeAuto() {
 
 export function demarrerParticules() {
   const choix = E.reglages.particules;
-  const t = reduitMouvement() || choix === "aucun" ? null : choix === "auto" ? typeAuto() : choix;
+  const t = reduitMouvement() || choix === "aucun" ? null : choix === "auto" ? (E.reglages.style === "sakura" ? "sakura" : typeAuto()) : choix;
   if (t === type && anim) return;
   type = t;
   cancelAnimationFrame(anim);

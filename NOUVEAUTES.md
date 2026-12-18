@@ -1,5 +1,29 @@
 # Nouveautés
 
+## Nouveautés de la version 1.1.0
+
+Les lettres ont été entièrement réécrites : on ne devine plus un mot en regardant une image, on le **déduit**.
+
+- **Progression par déduction** : 10 chapitres, 50 lettres, 160 énigmes. Les premiers mots sortent des
+  mathématiques (des traits, des suites, des égalités : 一 たす 一 は 二), puis de la physique (l'eau gèle à
+  ゼロ度, la Terre tourne autour du soleil, une balance penche), du calendrier, des êtres vivants (combien
+  de pattes ? le problème des grues et des tortues), de l'argent rendu, des directions, de l'anatomie
+  des kanji (木 → 林 → 森) et enfin des lettres et des haïkus. Chaque mot nouveau se comprend par ce que
+  l'on sait déjà.
+- **Pavé de nombres en kanji** : on compose les réponses (三百六十五) au lieu de les choisir.
+  Les compteurs japonais (一分 いっぷん, 三百 さんびゃく, 三羽 さんば…) sont lus correctement.
+- **Indices en japonais** : le premier indice est une phrase japonaise (ou un schéma), jamais du français.
+- **Musique** : trois morceaux composés par le jeu — 古 koto et shakuhachi en gamme miyako-bushi,
+  桜 « さくらさくら » arrangé au koto, 今 accords doux de piano et rythme léger. Bouton ♪ toujours visible.
+- **Nouveau style 桜 sakura** : branches de cerisier, pétales, écriture manuscrite et au pinceau ;
+  sur la carte chaque lettre terminée devient une fleur, et le cerisier de l'écran titre fleurit avec
+  ta progression. Trois palettes : 春 printemps, 夜桜 cerisiers la nuit, 花筏 pétales sur l'eau.
+- **Réglages en japonais** (せってい) : chaque libellé est un mot du jeu, annotable comme les autres ;
+  le sous-titre français n'apparaît que si 説明 est activé.
+- **Nouveaux mini-jeux** : calcul au pavé, unités de temps, jours, directions, heure, kana.
+- Les parties de la version 1.0 sont conservées (carnet, notes, kana, kanji, réglages) ;
+  les lettres reprennent au début.
+
 ## Nouveautés de la version 1.0.0
 
 Première version de **Kotonoha (言の葉)** : apprendre le japonais en déchiffrant les lettres de Hana.

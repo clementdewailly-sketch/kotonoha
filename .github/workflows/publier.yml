@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   verifier:
-    # Joue toutes les lettres dans un vrai navigateur (styles ancien et moderne, écran de téléphone)
+    # Joue toutes les lettres dans un vrai navigateur (styles ancien, sakura et moderne, écran de téléphone)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,6 +34,7 @@ jobs:
           python -m http.server 8765 --directory web &
           sleep 2
           python tests/test_parcours.py --style ancien
+          python tests/test_parcours.py --style sakura --palette yozakura
           python tests/test_parcours.py --style moderne --mobile
 
   windows:

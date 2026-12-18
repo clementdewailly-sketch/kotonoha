@@ -2,11 +2,11 @@
 import * as P from "./plateforme.js";
 import { D, ordre, parId, kanaDe } from "./donnees.js";
 
-export const VERSION_SAUVEGARDE = 1;
+export const VERSION_SAUVEGARDE = 2;
 
 export const REGLAGES_DEFAUT = {
   style: "ancien", palette: "washi", police: "auto", tategaki: "auto", furigana: "memo", notesSous: true,
-  taille: 1, particules: "auto", musique: 0.35, sons: 0.7, voix: 1, vitesse: 1, voixSysteme: false,
+  taille: 1, particules: "auto", musique: 0.55, morceau: "auto", sons: 0.7, voix: 1, vitesse: 1, voixSysteme: false,
   aideFr: true, majAuto: true,
 };
 
@@ -31,6 +31,14 @@ export async function chargerEtat() {
 function migrer(s) {
   const base = nouvelEtat();
   const r = { ...base, ...s, reglages: { ...base.reglages, ...(s.reglages || {}) }, stats: { ...base.stats, ...(s.stats || {}) } };
+  // Les lettres ont été réécrites (version 1.1) : la progression des anciennes lettres repart du début,
+  // les notes sur les mots, kanji et kana sont gardées.
+  const anciennes = Object.keys(r.messages).filter((id) => !parId[id]);
+  if (anciennes.length) {
+    anciennes.forEach((id) => delete r.messages[id]);
+    r.lettresReecrites = true;
+  }
+  if ((s.v || 1) < 2 && s.reglages && s.reglages.musique === 0.35) r.reglages.musique = REGLAGES_DEFAUT.musique;
   r.v = VERSION_SAUVEGARDE;
   return r;
 }

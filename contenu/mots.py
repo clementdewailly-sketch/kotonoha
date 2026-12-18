@@ -52,7 +52,7 @@ M("さん", "さん", "monsieur; madame; M.; Mme; san; suffixe de politesse; hon
 M("よろしくおねがいします", "よろしくおねがいします", "enchanté; ravi; au plaisir; je compte sur toi; "
   "je compte sur vous; merci d'avance; pleased to meet you; nice to meet you; bien à toi", "expr",
   groupe="あいさつ")
-M("より", "より", "de la part de; de; from; signé; part", "part")
+M("より", "より", "de la part de; de; from; signé; part; que; plus que; moins que; than; par rapport à", "part")
 
 # ---------------------------------------------------------------- chapitre 2 : les choses
 M("これ", "これ", "ceci; ça; cela; ce; this; celui-ci; celle-ci; c'", "pron")
@@ -79,7 +79,7 @@ M("水", "みず", "eau; water", "nom", img="icone:water", groupe="しぜん",
   defn="のみます 。 川 の 中 に あります 。", contraire="火")
 M("人", "ひと", "personne; personnes; humain; être humain; gens; homme; person; people; human", "nom",
   img="icone:person", defn="わたし も あなた も 人 です 。")
-M("と", "と", "et; avec; and; with", "part")
+M("と", "と", "et; avec; and; with; quand; si; citation; guillemets; quote", "part")
 M("花", "はな", "fleur; fleurs; flower; flowers", "nom", img="icone:flower", groupe="しぜん",
   defn="きれい です 。 春 に さきます 。")
 M("が", "が", "sujet; marqueur du sujet; particule de sujet; subject; ga; particule sujet", "part")
@@ -352,35 +352,213 @@ for s, r, sens in [
     ("いろあい", "いろあい", "couleurs; teinte; palette; nuance; colors"),
     ("ふるい", "ふるい", "ancien; vieux; old; traditionnel; antique"),
     ("あたらしい", "あたらしい", "nouveau; moderne; new; récent"),
+    ("見た目", "みため", "apparence; look; aspect; appearance"),
+    ("様式", "ようしき", "style; manière; style"),
+    ("文字", "もじ", "caractère; caractères; écriture; police; character; letters; font"),
+    ("大きさ", "おおきさ", "taille; grandeur; size"),
+    ("縦書き", "たてがき", "écriture verticale; vertical; vertical writing"),
+    ("背景", "はいけい", "fond; arrière-plan; décor; background"),
+    ("ふりがな", "ふりがな", "furigana; lecture; lecture des kanji; reading aid"),
+    ("説明", "せつめい", "explication; explications; sous-titres; aide; explanation"),
+    ("変える", "かえる", "changer; modifier; change"),
+    ("音楽", "おんがく", "musique; music"),
+    ("曲", "きょく", "morceau; air; chanson; musique; tune; piece"),
+    ("効果音", "こうかおん", "bruitages; effets sonores; sound effects"),
+    ("声", "こえ", "voix; voice"),
+    ("はやさ", "はやさ", "vitesse; rapidité; speed"),
+    ("種類", "しゅるい", "sorte; type; genre; kind"),
+    ("録音", "ろくおん", "enregistrement; enregistré; recording"),
+    ("システム", "システム", "système; system"),
+    ("データ", "データ", "données; sauvegarde; data"),
+    ("書き出す", "かきだす", "exporter; export; sortir"),
+    ("読み込む", "よみこむ", "importer; charger; import; load"),
+    ("はじめから", "はじめから", "depuis le début; recommencer; from the start"),
+    ("アプリ", "アプリ", "application; appli; app"),
+    ("更新", "こうしん", "mise à jour; actualisation; update"),
+    ("確認", "かくにん", "vérification; vérifier; confirmation; check"),
+    ("自動", "じどう", "automatique; auto; automatic"),
+    ("全画面", "ぜんがめん", "plein écran; fullscreen"),
+    ("学び", "まなび", "apprentissage; étude; learning"),
+    ("する", "する", "oui; activer; faire; on; do"),
+    ("しない", "しない", "non; désactiver; ne pas faire; off"),
+    ("いつも", "いつも", "toujours; always"),
+    ("なし", "なし", "aucun; sans; rien; none; off"),
+    ("あり", "あり", "avec; activé; oui; on"),
+    ("桜", "さくら", "cerisier; sakura; fleur de cerisier; cherry blossom"),
+    ("紅葉", "もみじ", "érable; feuilles d'automne; momiji; autumn leaves"),
+    ("蛍", "ほたる", "luciole; lucioles; firefly"),
+    ("和紙", "わし", "papier japonais; washi; papier"),
+    ("藍", "あい", "indigo; bleu indigo"),
+    ("駅", "えき", "gare; station"),
+    ("抹茶", "まっちゃ", "matcha; thé vert"),
+    ("夜桜", "よざくら", "cerisiers la nuit; sakura de nuit; night cherry blossoms"),
+    ("花筏", "はないかだ", "pétales sur l'eau; radeau de fleurs; hanaikada"),
+    ("明朝", "みんちょう", "mincho; police mincho; serif"),
+    ("教科書", "きょうかしょ", "manuel; manuel scolaire; textbook"),
+    ("筆", "ふで", "pinceau; brush"),
+    ("クレジット", "クレジット", "crédits; credits"),
+    ("やめる", "やめる", "annuler; arrêter; abandonner; cancel; stop"),
+    ("消す", "けす", "effacer; supprimer; éteindre; delete; erase"),
+    ("今", "いま", "maintenant; moderne; aujourd'hui; now"),
+    ("古", "こ", "ancien; vieux; old"),
+    ("版", "はん", "version; édition"),
+    ("雨", "あめ", "pluie; rain"),
+    ("正", "せい", "juste; correct; exact; validé; right; correct"),
+    ("ゴシック", "ゴシック", "gothique; police bâton; sans-serif; gothic"),
 ]:
     if s not in MOTS:
         M(s, r, sens, "ui")
 
-# ---------------------------------------------------------------- nombres, heures, mois générés
+
+# ---------------------------------------------------------------- version 1.1 : déduire par les nombres, la physique et les lettres
+M("同じ", "おなじ", "même; pareil; identique; égal; same; equal; =", "adj", contraire="ちがいます")
+M("わる", "わる", "divisé par; diviser; division; /; ÷; divided by", "verbe", groupe="かず", defn="六 わる 二 は 三 です 。")
+M("まえ", "まえ", "avant; précédent; d'avant; devant; before; previous", "nom", contraire="あと")
+M("あと", "あと", "après; plus tard; later; after", "nom", contraire="まえ")
+M("でした", "でした", "était; c'était; été; was; passé de être", "verbe", base="です")
+M("きのう", "きのう", "hier; yesterday", "nom", groupe="じかん", contraire="あした")
+M("あさって", "あさって", "après-demain; day after tomorrow", "nom", groupe="じかん")
+M("から", "から", "de; depuis; à partir de; from; since", "part", contraire="まで")
+M("まで", "まで", "jusqu'à; until; to; till", "part", contraire="から")
+M("氷", "こおり", "glace; glaçon; ice", "nom", img="icone:water", groupe="しぜん", defn="ゼロ度 の 水 です 。 つめたい です 。")
+M("水蒸気", "すいじょうき", "vapeur; vapeur d'eau; steam; vapor; gaz", "nom", groupe="しぜん",
+  defn="百度 の 水 です 。 あつい です 。")
+M("なります", "なります", "devenir; devient; se transformer; become; becomes", "verbe", base="なる")
+M("つめたい", "つめたい", "froid; glacé; frais; cold", "adj", contraire="あつい")
+M("マイナス", "マイナス", "moins; négatif; minus; -", "nombre")
+M("あたたかい", "あたたかい", "doux; tiède; chaud; agréable; warm; mild", "adj")
+M("地球", "ちきゅう", "Terre; la Terre; planète; earth; globe", "nom", img="icone:japon", groupe="しぜん",
+  defn="わたしたち の 星 です 。 日 の まわり を まわります 。")
+M("まわり", "まわり", "autour; tour; around; entourage", "nom")
+M("まわります", "まわります", "tourner; tourne; tourner autour; orbiter; rotate; revolve; turn", "verbe", base="まわる")
+M("のぼります", "のぼります", "se lever; monter; monte; se lève; rise; rises; climb", "verbe", base="のぼる",
+  contraire="しずみます")
+M("しずみます", "しずみます", "se coucher; couler; descendre; set; sink; sets", "verbe", base="しずむ", contraire="のぼります")
+M("夕方", "ゆうがた", "soir; soirée; fin d'après-midi; crépuscule; evening; dusk", "nom", groupe="じかん")
+M("反対", "はんたい", "contraire; opposé; inverse; opposite", "nom")
+M("北", "きた", "nord; north", "nom", groupe="ばしょ", contraire="南")
+M("南", "みなみ", "sud; south", "nom", groupe="ばしょ", contraire="北")
+M("にじ", "にじ", "arc-en-ciel; arc en ciel; rainbow", "nom", groupe="しぜん")
+M("色", "いろ", "couleur; couleurs; color; colour", "nom")
+M("オレンジ", "オレンジ", "orange; orangé", "nom", groupe="いろ", img="forme:square/orange")
+M("みどり", "みどり", "vert; green", "nom", groupe="いろ", img="forme:square/green")
+M("あい", "あい", "indigo; bleu indigo; bleu foncé", "nom", groupe="いろ")
+M("むらさき", "むらさき", "violet; pourpre; mauve; purple; violet", "nom", groupe="いろ")
+M("まぜる", "まぜる", "mélanger; mixer; mêler; mix", "verbe")
+M("重い", "おもい", "lourd; lourde; pesant; heavy", "adj", contraire="軽い")
+M("軽い", "かるい", "léger; légère; light", "adj", contraire="重い")
+M("重さ", "おもさ", "poids; masse; weight", "nom")
+M("どちら", "どちら", "lequel des deux; laquelle; quel; which; which one", "ques")
+M("鉄", "てつ", "fer; métal; iron", "nom")
+M("綿", "わた", "coton; ouate; cotton", "nom")
+M("ぐらい", "ぐらい", "environ; à peu près; vers; about; around", "part")
+M("でも", "でも", "mais; pourtant; cependant; but; however", "conj")
+M("なにも", "なにも", "rien; nothing; aucune chose", "pron")
+M("手", "て", "main; mains; hand; hands", "nom", groupe="からだ")
+M("指", "ゆび", "doigt; doigts; orteil; finger; fingers", "nom", groupe="からだ")
+M("足", "あし", "pied; pieds; jambe; jambes; patte; pattes; leg; foot", "nom", groupe="からだ")
+M("目", "め", "œil; oeil; yeux; eye; eyes", "nom", groupe="からだ")
+M("口", "くち", "bouche; mouth", "nom", groupe="からだ")
+M("犬", "いぬ", "chien; dog", "nom", img="icone:dog", groupe="どうぶつ")
+M("牛", "うし", "vache; bœuf; boeuf; taureau; cow; ox", "nom", groupe="どうぶつ")
+M("なきます", "なきます", "crier; chanter; pousser son cri; aboyer; miauler; meugler; cry; make a sound", "verbe",
+  base="なく")
+M("ワンワン", "ワンワン", "ouaf; ouaf ouaf; wouf; woof; aboiement", "expr")
+M("ニャー", "ニャー", "miaou; meow; miaulement", "expr")
+M("モー", "モー", "meuh; moo; meuglement", "expr")
+M("ピヨピヨ", "ピヨピヨ", "piou piou; cui cui; tweet; pépiement", "expr")
+M("虫", "むし", "insecte; insectes; bestiole; bug; insect", "nom", groupe="どうぶつ")
+M("くも", "くも", "araignée; spider", "nom", groupe="どうぶつ")
+M("へび", "へび", "serpent; snake", "nom", groupe="どうぶつ")
+M("かぞえます", "かぞえます", "compter; count", "verbe", base="かぞえる")
+M("いきもの", "いきもの", "être vivant; animal; créature; living thing; creature", "nom")
+M("つる", "つる", "grue; grue (oiseau); crane", "nom", groupe="どうぶつ")
+M("かめ", "かめ", "tortue; turtle; tortoise", "nom", groupe="どうぶつ")
+M("では", "では", "ne...pas (avec ありません); n'est pas; isn't", "part")
+M("ありません", "ありません", "il n'y a pas; ne pas être; ne pas avoir; not; is not; there is not", "verbe",
+  base="ある", contraire="あります")
+M("パン", "パン", "pain; bread", "nom", groupe="たべもの")
+M("コーヒー", "コーヒー", "café; coffee", "nom", groupe="たべもの")
+M("ミルク", "ミルク", "lait; milk", "nom", groupe="たべもの")
+M("ケーキ", "ケーキ", "gâteau; gateau; cake", "nom", groupe="たべもの")
+M("かいます", "かいます", "acheter; achète; buy", "verbe", base="かう")
+M("おつり", "おつり", "monnaie; rendu; rendu de monnaie; change", "nom")
+M("で", "で", "avec; par; en; au moyen de; pour; with; by; in; at", "part")
+M("だけ", "だけ", "seulement; uniquement; que; only; just", "part")
+M("光", "ひかり", "lumière; light", "nom", groupe="しぜん")
+M("まん中", "まんなか", "milieu; centre; center; middle", "nom", groupe="ばしょ")
+M("富士山", "ふじさん", "Fuji; mont Fuji; Fujisan; Fuji-san", "propre")
+M("高い", "たかい", "haut; grand; élevé; cher; high; tall; expensive", "adj")
+M("けします", "けします", "éteindre; effacer; éteint; extinguish; put out; erase", "verbe", base="けす")
+M("大きく", "おおきく", "grand; grandir; en grand; big; bigger", "adj", base="大きい")
+M("林", "はやし", "bois; bosquet; petit bois; grove; woods", "nom", groupe="しぜん")
+M("森", "もり", "forêt; forest", "nom", groupe="しぜん")
+M("休", "きゅう", "repos; se reposer; rest", "kanji")
+M("明", "めい", "clair; lumineux; brillant; lumière; bright", "kanji")
+M("赤く", "あかく", "rouge; en rouge; rougir; red", "adj", base="赤い")
+M("おはよう", "おはよう", "bonjour; bonjour (matin); salut; good morning", "expr", groupe="あいさつ")
+M("おやすみ", "おやすみ", "bonne nuit; good night", "expr", groupe="あいさつ")
+M("いいます", "いいます", "dire; dit; on dit; say; says", "verbe", base="いう")
+M("ねる", "ねる", "dormir; se coucher; sleep; go to bed", "verbe", contraire="おきる")
+M("満月", "まんげつ", "pleine lune; full moon", "nom", groupe="しぜん")
+M("その", "その", "ce; cette; ce...-là; that", "pron")
+M("とき", "とき", "moment; quand; lorsque; time; when", "nom")
+M("でしょう", "でしょう", "n'est-ce pas; probablement; je me demande; sans doute; I wonder", "expr")
+M("秒", "びょう", "seconde; secondes; second", "nom", groupe="じかん")
+M("分", "ふん", "minute; minutes", "nom", groupe="じかん")
+M("時間", "じかん", "heure; heures; durée; temps; hour; time", "nom", groupe="じかん")
+M("週間", "しゅうかん", "semaine; semaines; week", "nom", groupe="じかん")
+M("年", "ねん", "an; année; ans; year", "nom", groupe="じかん")
+M("曜日", "ようび", "jour de la semaine; jour; day of the week", "nom", groupe="じかん")
+M("十三月", "じゅうさんがつ", "13e mois; treizième mois; mois 13; n'existe pas", "nom")
+M("なきごえ", "なきごえ", "cri; cris d'animaux; cri d'animal; chant; call; animal sound", "nom")
+M("なく", "なく", "crier; pousser son cri; chanter; aboyer; miauler; cry", "verbe")
+M("なぞ", "なぞ", "énigme; mystère; devinette; riddle; mystery", "nom")
+M("かいもの", "かいもの", "courses; achats; shopping; faire les courses", "nom")
+M("円", "えん", "yen; yens; ¥", "nom")
+M("うた", "うた", "chanson; chant; poème; song; poem", "nom")
+M("わたしたち", "わたしたち", "nous; we; us", "pron")
+M("星", "ほし", "étoile; planète; astre; star; planet", "nom", groupe="しぜん")
+M("多い", "おおい", "nombreux; beaucoup; plus; de plus; many; more; numerous", "adj")
+M("なら", "なら", "si; dans le cas où; if", "part")
+M("そうです", "そうです", "c'est ça; exactement; oui c'est ça; c'est exact; that's right", "expr")
+for s_, r_, sens_ in [("からだ", "からだ", "corps; body")]:
+    if s_ not in MOTS:
+        M(s_, r_, sens_, "nom")
+
+# ---------------------------------------------------------------- nombres (0 à 9999), heures, mois, compteurs
 CHIFFRES = "〇一二三四五六七八九"
 LECT_U = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"]
+LECT_CENT = {1: "ひゃく", 3: "さんびゃく", 6: "ろっぴゃく", 8: "はっぴゃく"}
+LECT_MILLE = {1: "せん", 3: "さんぜん", 8: "はっせん"}
 FR_U = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze",
         "treize", "quatorze", "quinze", "seize"]
 FR_D = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante", 8: "quatre-vingt"}
 
 
 def ecrire_nombre(n):
-    if n >= 100:
-        return "百" + (ecrire_nombre(n - 100) if n > 100 else "")
-    d, u = divmod(n, 10)
+    """Écriture en kanji : 365 → 三百六十五 ; 0 → ゼロ."""
+    if n == 0:
+        return "ゼロ"
     s = ""
-    if d:
-        s += ("" if d == 1 else CHIFFRES[d]) + "十"
-    if u:
-        s += CHIFFRES[u]
-    return s
+    for valeur, signe in ((1000, "千"), (100, "百"), (10, "十")):
+        q, n = divmod(n, valeur)
+        if q:
+            s += ("" if q == 1 else CHIFFRES[q]) + signe
+    return s + (CHIFFRES[n] if n else "")
 
 
 def lire_nombre(n):
-    if n >= 100:
-        return "ひゃく" + (lire_nombre(n - 100) if n > 100 else "")
-    d, u = divmod(n, 10)
+    if n == 0:
+        return "ぜろ"
     r = ""
+    m, n = divmod(n, 1000)
+    if m:
+        r += LECT_MILLE.get(m, LECT_U[m] + "せん")
+    c, n = divmod(n, 100)
+    if c:
+        r += LECT_CENT.get(c, LECT_U[c] + "ひゃく")
+    d, u = divmod(n, 10)
     if d:
         r += ("" if d == 1 else LECT_U[d]) + "じゅう"
     if u:
@@ -391,8 +569,12 @@ def lire_nombre(n):
 def francais(n):
     if n <= 16:
         return FR_U[n]
+    if n >= 1000:
+        m, r = divmod(n, 1000)
+        return ("mille" if m == 1 else francais(m) + " mille") + (" " + francais(r) if r else "")
     if n >= 100:
-        return "cent" + (" " + francais(n - 100) if n > 100 else "")
+        c, r = divmod(n, 100)
+        return ("cent" if c == 1 else francais(c) + " cent" + ("s" if not r else "")) + (" " + francais(r) if r else "")
     d, u = divmod(n, 10)
     if d == 1:
         return "dix-" + FR_U[u]
@@ -406,17 +588,80 @@ def francais(n):
 
 
 def mot_nombre(n):
-    """Crée le mot d'un nombre (1 à 199) s'il n'existe pas ; renvoie sa forme écrite."""
+    """Crée le mot d'un nombre s'il n'existe pas ; renvoie sa forme écrite."""
     s = ecrire_nombre(n)
     if s not in MOTS:
-        sens = f"{n}; {francais(n)}; {francais(n).replace('-', ' ')}"
-        M(s, lire_nombre(n), sens, "nombre", groupe="かず", img=f"dots:{n}" if n <= 20 else None)
+        fr = francais(n)
+        M(s, lire_nombre(n), f"{n}; {fr}; {fr.replace('-', ' ')}", "nombre", groupe="かず")
     return s
 
 
-for n in range(1, 11):
+for n in list(range(0, 11)) + [100, 1000]:
     mot_nombre(n)
-mot_nombre(100)
+
+# --- compteurs : lecture avec les changements de son (一分 いっぷん, 三本 さんぼん…)
+COMPTEURS = {
+    # signe: (lecture, remplacements en fin de mot, sens français singulier, pluriel, nature)
+    "分": ("ふん", [("いちふん", "いっぷん"), ("さんふん", "さんぷん"), ("よんふん", "よんぷん"), ("ろくふん", "ろっぷん"),
+                  ("はちふん", "はっぷん"), ("じゅうふん", "じゅっぷん"), ("ひゃくふん", "ひゃっぷん"), ("なんふん", "なんぷん")],
+           "minute", "minutes"),
+    "秒": ("びょう", [], "seconde", "secondes"),
+    "時間": ("じかん", [("よんじかん", "よじかん"), ("きゅうじかん", "くじかん")], "heure", "heures"),
+    "週間": ("しゅうかん", [("いちしゅうかん", "いっしゅうかん"), ("はちしゅうかん", "はっしゅうかん"),
+                        ("じゅうしゅうかん", "じゅっしゅうかん")], "semaine", "semaines"),
+    "か月": ("かげつ", [("いちかげつ", "いっかげつ"), ("ろくかげつ", "ろっかげつ"), ("はちかげつ", "はっかげつ"),
+                    ("じゅうかげつ", "じゅっかげつ")], "mois", "mois"),
+    "年": ("ねん", [("よんねん", "よねん")], "an", "ans"),
+    "回": ("かい", [("いちかい", "いっかい"), ("ろくかい", "ろっかい"), ("はちかい", "はっかい"), ("じゅうかい", "じゅっかい")],
+           "fois", "fois"),
+    "度": ("ど", [], "degré", "degrés"),
+    "本": ("ほん", [("いちほん", "いっぽん"), ("さんほん", "さんぼん"), ("ろくほん", "ろっぽん"), ("はちほん", "はっぽん"),
+                  ("じゅうほん", "じゅっぽん"), ("ひゃくほん", "ひゃっぽん"), ("なんほん", "なんぼん")], "objet long", "objets longs"),
+    "匹": ("ひき", [("いちひき", "いっぴき"), ("さんひき", "さんびき"), ("ろくひき", "ろっぴき"), ("はちひき", "はっぴき"),
+                  ("じゅうひき", "じゅっぴき"), ("なんひき", "なんびき")], "animal", "animaux"),
+    "羽": ("わ", [("さんわ", "さんば"), ("なんわ", "なんば")], "oiseau", "oiseaux"),
+    "円": ("えん", [("よんえん", "よえん")], "yen", "yens"),
+    "さい": ("さい", [("いちさい", "いっさい"), ("はちさい", "はっさい"), ("じゅうさい", "じゅっさい")], "an", "ans"),
+    "人": ("にん", [("いちにん", "ひとり"), ("ににん", "ふたり"), ("よんにん", "よにん")], "personne", "personnes"),
+    "キロ": ("キロ", [], "kilo", "kilos"),
+    "グラム": ("グラム", [], "gramme", "grammes"),
+    "メートル": ("メートル", [], "mètre", "mètres"),
+}
+JOURS = {1: "いちにち", 2: "ふつか", 3: "みっか", 4: "よっか", 5: "いつか", 6: "むいか", 7: "なのか", 8: "ようか",
+         9: "ここのか", 10: "とおか", 14: "じゅうよっか", 20: "はつか", 24: "にじゅうよっか"}
+UNITES_SENS = {"本": ["doigts", "pattes", "jambes", "doigt", "patte", "jambe", "pieds"], "キロ": ["kg", "kilogrammes"],
+               "グラム": ["g"], "メートル": ["m"], "分": ["min"], "秒": ["s", "sec"], "時間": ["h"], "度": ["°", "degrés celsius"],
+               "さい": ["ans", "an", "years old", "ans d'âge"], "円": ["yens", "¥"], "匹": ["bêtes", "bête"],
+               "羽": ["oiseaux", "oiseau"]}
+
+
+def compteur(n, signe):
+    """Mot « nombre + compteur » (n=None : « 何 + compteur », la question). Renvoie son identifiant."""
+    if signe == "日":
+        s = ("何" if n is None else ecrire_nombre(n)) + "日"
+        lec = "なんにち" if n is None else JOURS.get(n, lire_nombre(n) + "にち")
+        fr1, frn = "jour", "jours"
+    else:
+        lecture, remplacements, fr1, frn = COMPTEURS[signe]
+        s = ("何" if n is None else ecrire_nombre(n)) + signe
+        lec = ("なん" if n is None else lire_nombre(n)) + lecture
+        if signe == "さい" and n == 20:
+            lec = "はたち"
+        for a, b in remplacements:
+            if lec.endswith(a) and not (signe == "人" and n not in (1, 2, 4, None)):
+                lec = lec[: -len(a)] + b
+                break
+    if s in MOTS:
+        return s
+    if n is None:
+        M(s, lec, f"combien de {frn}; combien; how many; quel nombre de {frn}", "ques")
+    else:
+        fr = francais(n)
+        unites = [frn if n > 1 else fr1] + UNITES_SENS.get(signe, [])
+        sens = [f"{n}", fr] + [f"{n} {u}" for u in unites] + [f"{fr} {u}" for u in unites]
+        M(s, lec, "; ".join(sens), "nombre", groupe="かず")
+    return s
+
 
 LECT_HEURE = {1: "いちじ", 2: "にじ", 3: "さんじ", 4: "よじ", 5: "ごじ", 6: "ろくじ", 7: "しちじ", 8: "はちじ",
               9: "くじ", 10: "じゅうじ", 11: "じゅういちじ", 12: "じゅうにじ"}
@@ -434,8 +679,8 @@ for m in range(1, 13):
       f"{MOIS_FR[m-1]}; {MOIS_EN[m-1]}; mois {m}; {m}e mois; mois de {MOIS_FR[m-1]}", "nom", groupe="じかん",
       img=f"mois:{m}", id=f"{ecrire_nombre(m)}月")
 
-COMPTEURS = {1: "ひとつ", 2: "ふたつ", 3: "みっつ", 4: "よっつ", 5: "いつつ", 6: "むっつ", 7: "ななつ",
-             8: "やっつ", 9: "ここのつ"}
-for n, r in COMPTEURS.items():
+NATIFS = {1: "ひとつ", 2: "ふたつ", 3: "みっつ", 4: "よっつ", 5: "いつつ", 6: "むっつ", 7: "ななつ",
+          8: "やっつ", 9: "ここのつ"}
+for n, r in NATIFS.items():
     M(f"{CHIFFRES[n]}つ", r, f"{n}; {francais(n)}; {francais(n)} objets; {francais(n)} choses; "
-      f"{francais(n)} (objets); {n} objets; {n} choses; {n} fois", "nombre", groupe="かず", img=f"dots:{n}")
+      f"{francais(n)} (objets); {n} objets; {n} choses; {n} fois", "nombre", groupe="かず")

@@ -4,7 +4,8 @@ import { E, sauver } from "./etat.js";
 import { el, svg, melanger, alea, vider, attendre } from "./ui.js";
 import { phraseEl, motEl, libelle } from "./texte.js";
 import { image, icone, forme, horlogeSVG } from "./images.js";
-import { jouerPhrase, jouerKana, son, arreterVoix } from "./audio.js";
+import { jouerPhrase, jouerKana, jouerMot, son, arreterVoix } from "./audio.js";
+import { ecrireNombre, lireNombre } from "./nombres.js";
 import { genererManche } from "./jeux.js";
 
 // options : surReussite(), dejaResolue, graine, auto (lecture auto de la question), surIndice()
@@ -68,8 +69,13 @@ function donnerIndice(ctx) {
   // 1er indice : image d'aide si elle existe, sinon on fait écouter la question et on souligne les mots sans note
   if (ctx.indices === 1) {
     if (e.q) jouerPhrase(e.q);
-    if (e.indice) {
-      ctx.zone.before(el("div.enigme-image.indice", { html: image(e.indice) }));
+    if (e.aide || e.indice) {
+      // un indice en japonais : une phrase qui met sur la voie, ou un schéma
+      const bloc = el("div.indice-bloc", {}, el("span.indice-marque", { "aria-hidden": "true" }, "💡"));
+      if (e.aide) bloc.append(phraseEl(e.aide));
+      if (e.indice) bloc.append(el("div.enigme-image", { html: image(e.indice) }));
+      ctx.zone.before(bloc);
+      if (e.aide) setTimeout(() => jouerPhrase(e.aide), 200);
       return;
     }
     ctx.boite.querySelectorAll(".question .mot.sans-note").forEach((m) => m.classList.add("surligne"));
@@ -244,7 +250,7 @@ function grille(ctx) {
   const plateau = el("div.plateau", { style: { gridTemplateColumns: `repeat(${n}, 1fr)` } });
   const cases = [];
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const c = el("div.case"); cases.push(c); plateau.append(c); }
-  const pion = el("div.pion", { html: E.reglages.style === "ancien" ? grue() : train() });
+  const pion = el("div.pion", { html: E.reglages.style !== "moderne" ? grue() : train() });
   const dessiner = () => {
     cases.forEach((c) => c.classList.remove("trace", "depart"));
     trace.forEach(([x, y]) => cases[y * n + x].classList.add("trace"));
@@ -349,6 +355,43 @@ function apparier(ctx) {
   zone.append(el("div.apparier", {}, colG, colD));
 }
 
+// ------------------------------------------------------------------ composer un nombre en kanji
+function nombre(ctx) {
+  const { e, zone } = ctx;
+  let valeur = ctx.fini ? ecrireNombre(e.a) : "";
+  const ecran = el("div.nombre-ecran", { lang: "ja", "aria-live": "polite" });
+  const maj = () => { ecran.textContent = valeur || "　"; ecran.classList.toggle("vide", !valeur); };
+  const touche = (signe) => el("button.touche.chiffre", { lang: "ja", onclick: () => {
+    if (ctx.fini) return;
+    if (signe === "ゼロ") valeur = "ゼロ";
+    else if (valeur === "ゼロ") valeur = signe;
+    else if (valeur.length < 8) valeur += signe;
+    const id = signe === "ゼロ" ? "ゼロ" : signe;
+    jouerMot(id);
+    son("clic");
+    maj();
+  } }, signe);
+  const pave = el("div.pave-nombres", {},
+    ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千"].map(touche),
+    touche("ゼロ"),
+    el("button.touche.effacer", { "aria-label": "⌫", onclick: () => { if (!ctx.fini) { valeur = valeur === "ゼロ" ? "" : valeur.slice(0, -1); maj(); } } }, "⌫"));
+  const valider = el("button.bouton.principal", { onclick: () => {
+    if (ctx.fini) return;
+    const n = lireNombre(valeur);
+    if (n === e.a) ctx.reussir({ k: [ecrireNombre(n)] });
+    else ctx.rater();
+  } }, libelle("こたえる", "répondre"));
+  ctx.indiceSuivant = () => {
+    // montre le premier signe de la réponse
+    const bon = ecrireNombre(e.a);
+    if (!bon.startsWith(valeur) || valeur === bon) valeur = "";
+    valeur = bon.slice(0, valeur.length + 1);
+    maj();
+  };
+  maj();
+  zone.append(ecran, pave, el("div.actions", {}, valider));
+}
+
 // ------------------------------------------------------------------ écrire son nom en katakana
 function nom(ctx) {
   const { zone } = ctx;
@@ -418,6 +461,6 @@ function jeu(ctx) {
   suivante();
 }
 
-const TYPES = { choix, libre: choix, toucher, ordre, placer, grille, horloge, apparier, nom, ecoute, jeu };
+const TYPES = { choix, libre: choix, toucher, ordre, placer, grille, horloge, apparier, nom, ecoute, jeu, nombre };
 
 export { attendre, arreterVoix };

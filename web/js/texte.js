@@ -2,7 +2,7 @@
 import { D } from "./donnees.js";
 import { E, infoMot } from "./etat.js";
 import { el, surAppuiLong } from "./ui.js";
-import { jouerPhrase, jouerNom, jouerMot } from "./audio.js";
+import { jouerPhrase, jouerNom, jouerMot, jouerKana } from "./audio.js";
 
 let ouvrirFiche = () => {};
 export function brancherFiche(f) {
@@ -40,6 +40,16 @@ function noteCourte(n) {
 // Un mot. options : cliquable (ouvre la fiche au clic), sinon appui long / clic droit seulement
 export function motEl(tok, { cliquable = true, notes = true } = {}) {
   if (tok[0] === "~") return el("span.ponct", {}, tok.slice(1));
+  if (tok[0] === "%") {
+    // suite de kana citée : chaque signe se fait entendre
+    const s = el("span.kana-brut", { lang: "ja" });
+    for (const k of tok.slice(1)) {
+      const c = el("span.kana-signe", {}, k);
+      if (cliquable) c.addEventListener("click", (e) => { e.stopPropagation(); jouerKana(k); });
+      s.append(c);
+    }
+    return s;
+  }
   if (tok[0] === "$") {
     const v = tok.slice(1);
     if (v === "name") {

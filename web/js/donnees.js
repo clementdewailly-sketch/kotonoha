@@ -15,7 +15,7 @@ export async function chargerDonnees() {
       parId[msg.id] = entree;
       const noter = (p, partie) => {
         if (!p || !p.k) return;
-        for (const t of new Set(p.k)) if (!"~$".includes(t[0])) (phrasesParMot[t] ||= []).push({ msgId: msg.id, phrase: p, partie });
+        for (const t of new Set(p.k)) if (!"~$%".includes(t[0])) (phrasesParMot[t] ||= []).push({ msgId: msg.id, phrase: p, partie });
       };
       noter(msg.titre, "titre");
       msg.lignes.forEach((l) => noter(l.t, "lettre"));
@@ -38,7 +38,7 @@ export function exemples(id) {
 
 // Mots d'une phrase (sans ponctuation ni variables)
 export function motsDe(p) {
-  return p && p.k ? p.k.filter((t) => !"~$".includes(t[0])) : [];
+  return p && p.k ? p.k.filter((t) => !"~$%".includes(t[0])) : [];
 }
 
 export function tousLesMotsDuMessage(msg) {
@@ -50,7 +50,7 @@ export function tousLesMotsDuMessage(msg) {
     ajouter(e.q);
     (e.opts || []).forEach(ajouter);
     (e.paires || []).forEach(([p]) => ajouter(p));
-    (e.tuiles || []).forEach((t) => !"~$".includes(t[0]) && s.add(t));
+    (e.tuiles || []).forEach((t) => !"~$%".includes(t[0]) && s.add(t));
   });
   msg.apres.forEach(ajouter);
   return s;
@@ -58,7 +58,7 @@ export function tousLesMotsDuMessage(msg) {
 
 export const NATURE = {
   nom: "名詞", verbe: "動詞", adj: "形容詞", part: "助詞", nombre: "数", expr: "表現", pron: "代名詞",
-  ques: "疑問詞", propre: "名前", adv: "副詞", suffixe: "接尾辞", ui: "画面のことば",
+  ques: "疑問詞", propre: "名前", adv: "副詞", suffixe: "接尾辞", ui: "画面のことば", kanji: "漢字", conj: "接続詞",
 };
 
 export const KANJI_RE = /[\u4e00-\u9fff]/;

@@ -79,7 +79,98 @@ for ligne in """
 見 voir; regarder; see; look
 行 aller; go
 空 ciel; vide; sky; empty
+休 repos; se reposer; rest
+光 lumière; light
+円 yen; cercle; rond; circle
+分 minute; partager; diviser; part; minute
+北 nord; north
+匹 animal (compteur); petit animal; counter for animals
+千 mille; 1000; thousand
+南 sud; south
+反 contraire; opposé; anti; opposite
+口 bouche; mouth; entrée
+同 même; pareil; same
+回 fois; tour; tourner; times; turn
+地 terre; sol; ground; earth
+士 guerrier; homme; samurai; gentleman
+夕 soir; evening
+多 beaucoup; nombreux; many
+富 richesse; riche; wealth; rich
+対 opposé; contre; face à; opposite; versus
+年 an; année; year
+度 degré; fois; degree
+手 main; hand
+指 doigt; finger; montrer; point
+方 direction; côté; manière; direction; way
+明 clair; lumineux; bright
+星 étoile; star
+林 bois; bosquet; grove
+森 forêt; forest
+氷 glace; ice
+満 plein; full
+牛 vache; bœuf; boeuf; cow
+犬 chien; dog
+球 boule; sphère; ball; globe
+目 œil; oeil; eye
+秒 seconde; second
+綿 coton; cotton
+羽 plume; aile; oiseau (compteur); feather; wing
+蒸 vapeur; vapeur d'eau; steam
+虫 insecte; insect; bug
+足 pied; jambe; patte; foot; leg
+軽 léger; light
+週 semaine; week
+重 lourd; heavy
+鉄 fer; iron
+間 intervalle; entre; durée; interval; between
+高 haut; cher; high; tall
 漢 chinois; han; chinese
 字 caractère; lettre; character; letter
+正 juste; correct; exact; right
+今 maintenant; présent; now
+全 tout; entier; whole; all
+出 sortir; out; exit
+効 effet; efficace; effect
+動 bouger; mouvement; move
+和 japonais; harmonie; paix; japanese; harmony
+声 voix; voice
+変 changer; étrange; change
+学 apprendre; étude; study; learn
+式 style; cérémonie; forme; style
+抹 frotter; poudre; rub
+教 enseigner; teach
+文 phrase; écrit; texte; sentence; writing
+新 nouveau; new
+景 paysage; vue; scenery
+曲 morceau; air; mélodie; courbe; tune; song
+更 renouveler; encore; renew
+書 écrire; write
+果 fruit; résultat; result
+桜 cerisier; sakura; cherry
+楽 musique; plaisir; agréable; music; fun
+様 manière; façon; style; manner
+消 effacer; éteindre; erase
+版 édition; version; edition
+画 image; dessin; picture
+確 sûr; certain; vérifier; sure
+科 matière; section; branche; subject
+種 sorte; espèce; type; graine; kind
+筆 pinceau; brush
+筏 radeau; raft
+紅 rouge; cramoisi; crimson
+紙 papier; paper
+縦 vertical; vertical
+背 dos; derrière; back
+自 soi; soi-même; self
+藍 indigo; indigo
+蛍 luciole; firefly
+認 reconnaître; admettre; recognize
+説 expliquer; explication; explain
+読 lire; read
+込 entrer; dedans; into
+録 enregistrer; noter; record
+面 face; visage; surface; face
+類 sorte; genre; type; kind
+駅 gare; station
 """.strip().splitlines():
     KANJI[ligne[0]] = [s.strip() for s in ligne[2:].split(";") if s.strip()]

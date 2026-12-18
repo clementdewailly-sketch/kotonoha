@@ -19,7 +19,7 @@ Puis, dans ce dossier :
 ```
 git init -b main
 git add .
-git commit -m "Kotonoha 1.0.0"
+git commit -m "Kotonoha 1.1.0"
 git remote add origin https://github.com/clementdewailly-sketch/kotonoha.git
 git push -u origin main
 ```
@@ -43,10 +43,10 @@ Si tu préfères réutiliser le jeton de Cuivre Studio, ajoute simplement `koton
 
 1. Mettre à jour `__version__` dans `kotonoha/__init__.py` (ex. `1.1.0`) et ajouter une section en haut de `NOUVEAUTES.md`.
 2. Commit puis `git push` sur `main`.
-3. GitHub joue d'abord toutes les lettres dans un navigateur (styles ancien et moderne, écran de téléphone),
+3. GitHub joue d'abord toutes les lettres dans un navigateur (styles ancien, sakura et moderne, écran de téléphone),
    puis construit l'appli sur Windows, la teste, crée l'installateur et le publie (~15 min, onglet *Actions*).
    Une version déjà publiée n'est jamais refaite.
-4. Les jeux installés affichent le bandeau « Kotonoha 1.1.0 est disponible » au démarrage.
+4. Les jeux installés affichent le bandeau de mise à jour (更新) au démarrage.
 
 ## 4. Première installation sur le PC
 

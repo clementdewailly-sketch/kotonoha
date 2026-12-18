@@ -38,7 +38,7 @@ async def main():
         page.on("console", lambda m: erreurs.append(f"console: {m.text}") if m.type == "error" and "favicon" not in m.text else None)
         await page.goto(args.url)
         await page.wait_for_function("window.__kotonoha && window.__kotonoha.D()")
-        palette = args.palette or ("washi" if args.style == "ancien" else "eki")
+        palette = args.palette or {"ancien": "washi", "sakura": "haru", "moderne": "eki"}[args.style]
         await page.evaluate(f"""() => {{ const E = window.__kotonoha.E(); E.introVue = true;
             E.reglages.style = '{args.style}'; E.reglages.palette = '{palette}'; E.reglages.musique = 0; E.reglages.sons = 0; E.reglages.voix = 0; }}""")
         await page.evaluate("() => import('./js/decor.js').then(m => m.appliquerTheme())")
@@ -68,10 +68,38 @@ async def main():
                 print(f"ÉCHEC : lettre {mid} non terminée")
                 await page.screenshot(path="/tmp/echec.png", full_page=True)
                 sys.exit(1)
-            if cap and mid in ("m1_9", "m3_6", "m8_5"):
+            if cap and mid in ("k1_10", "k3_7", "k6_2", "k9_5"):
                 await page.screenshot(path=str(cap / f"{mid}-fin.png"), full_page=False)
             if mid == args.jusqua:
                 break
+        # chaque mini-jeu : cinq manches résolues d'affilée
+        await page.evaluate("() => { document.querySelector('.ecran-fin')?.remove(); window.__kotonoha.aller('jeux'); }")
+        await page.wait_for_timeout(300)
+        nb_jeux = await page.evaluate("() => document.querySelectorAll('.carte-jeu').length")
+        for i in range(nb_jeux):
+            await page.evaluate("() => window.__kotonoha.aller('jeux')")
+            await page.wait_for_timeout(200)
+            ferme = await page.evaluate(f"() => document.querySelectorAll('.carte-jeu')[{i}].disabled")
+            if ferme:
+                print(f"ÉCHEC : mini-jeu {i} encore fermé à la fin du parcours")
+                sys.exit(1)
+            await page.evaluate(f"() => document.querySelectorAll('.carte-jeu')[{i}].click()")
+            await page.wait_for_timeout(300)
+            for _ in range(5):
+                r = await page.evaluate(RESOUDRE, {"msgId": ""})
+                if r.startswith(("tuile introuvable", "zone introuvable", "image introuvable", "type inconnu", "aucune")):
+                    print(f"ÉCHEC mini-jeu {i} : {r}")
+                    await page.screenshot(path="/tmp/echec.png", full_page=True)
+                    sys.exit(1)
+                await page.wait_for_timeout(1100)
+            serie = await page.evaluate("() => +document.querySelector('.compteur-serie span').textContent")
+            if serie < 5:
+                print(f"ÉCHEC mini-jeu {i} : série {serie} / 5")
+                await page.screenshot(path="/tmp/echec.png", full_page=True)
+                sys.exit(1)
+            if cap:
+                await page.screenshot(path=str(cap / f"jeu-{i}.png"))
+        print(f"Mini-jeux : {nb_jeux} OK")
         etat = await page.evaluate("() => window.__kotonoha.E()")
         print(f"Lettres terminées : {sum(1 for m in etat['messages'].values() if m.get('fini'))} / {len(ids)}")
         print(f"Mots rencontrés : {sum(1 for m in etat['mots'].values() if m.get('vu'))} ; "

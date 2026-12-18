@@ -4,23 +4,25 @@ Apprendre le japonais comme dans *Message From Aliens* : quelqu'un t'écrit dans
 et tu la déchiffres. **Aucune traduction**, jamais. Les images, les nombres, les contrastes, les répétitions
 et les sons sont tes seuls indices ; tes notes sont le seul français du jeu.
 
-Hana t'envoie des lettres. D'abord des nombres et des points, puis des objets, des couleurs, des lieux,
-l'heure, les jours, les saisons… jusqu'aux haïkus de Bashō, Buson et Issa. Chaque question qu'elle pose est une
+Hana t'envoie des lettres. On ne devine pas les mots sur des images : on les **déduit**. D'abord des traits et
+des égalités (一 たす 一 は 二), puis la physique, le calendrier, les êtres vivants, l'argent, les directions,
+la structure des kanji… jusqu'aux haïkus de Bashō, Buson et Issa. Chaque question qu'elle pose est une
 énigme ; y répondre, c'est lui écrire. Et qui est Hana ? Les indices sont dans les lettres.
 
 ## Ce qu'il y a dedans
 
 | | |
 |---|---|
-| Contenu | 9 chapitres (dont un secret), 49 lettres, 137 énigmes, ~290 mots, 80 kanji, 779 sons (regroupés en 16 paquets) |
-| Énigmes | choisir, toucher une forme, remettre des mots dans l'ordre, poser un objet, se déplacer sur une grille, régler une horloge, associer mots et images, écrire son nom en katakana, écouter, mini-jeux |
+| Contenu | 10 chapitres (dont un secret), 50 lettres, 160 énigmes, ~500 mots, 167 kanji, ~1 000 sons (regroupés en 16 paquets) |
+| Énigmes | composer un nombre en kanji, choisir, remettre des mots dans l'ordre, se déplacer sur un pavé, régler une horloge, écrire son nom en katakana, répondre librement à Hana, mini-jeux ; indices en japonais |
 | Carnet (ノート) | une note par mot, kanji et kana ; « たしかめる » dit si la note est juste sans donner la réponse (les sens acceptés ne sont stockés que sous forme d'empreintes) ; recherche dans ses notes ; export CSV pour Anki |
 | 五十音 | le tableau des kana se remplit au fil des mots rencontrés ; chaque signe se fait entendre |
 | ふくしゅう | révision espacée (boîtes de Leitner) des mots annotés |
-| あそび | 6 mini-jeux générés à l'infini (calcul, mots, formes, places, heure, kana), avec record |
+| あそび | 6 mini-jeux générés à l'infini (calcul, unités de temps, jours, directions, heure, kana), avec record |
 | 辞書 | dictionnaire japonais-japonais offert par Hana au chapitre 3, comme l'« alien-alien dictionary » |
 | Interface | entièrement en japonais (sous-titres français désactivables) ; clic droit ou appui long sur n'importe quel mot de l'interface pour l'annoter aussi |
-| Direction artistique | 古 **ancien** : washi, encre sumi, sceaux en bengara, lettres en écriture verticale, chemin d'encre ; 今 **moderne** : signalétique du métro de Tokyo, plan de lignes colorées, tableau des départs à LED, messages en bulles. Trois palettes chacun (和紙・藍・桜 / 駅・夜・抹茶), six polices japonaises, décor animé selon la saison réelle (pétales, érable, neige, lucioles, pluie), musique d'ambiance générée (koto en gamme miyako-bushi / piano doux) |
+| Direction artistique | 古 **ancien** : washi, encre sumi, sceaux, lettres verticales ; 桜 **sakura** : cerisiers en fleurs, pétales, écriture manuscrite, un arbre qui fleurit avec la progression ; 今 **moderne** : métro de Tokyo, tableau des départs à LED, messages en bulles. Trois palettes chacun, six polices japonaises, décor animé selon la saison |
+| Musique | trois morceaux générés par le jeu (koto en miyako-bushi, « さくらさくら » au koto, piano lo-fi), choisis selon le style ou à la main |
 | Progrès | 26 accomplissements (実績), statistiques, série de jours |
 
 ## Jouer
