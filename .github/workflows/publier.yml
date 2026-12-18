@@ -115,7 +115,7 @@ jobs:
     # App pour Mac à puce Apple (M1 et suivants). Non signée par Apple : premier lancement par clic droit → Ouvrir.
     needs: verifier
     if: needs.verifier.outputs.deja != '1'
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 40
     env:
       VERSION: ${{ needs.verifier.outputs.version }}

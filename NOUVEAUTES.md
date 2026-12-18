@@ -1,6 +1,6 @@
 # Nouveautés
 
-## Nouveautés de la version 1.4.1
+## Nouveautés de la version 1.4.2
 
 - **Version Mac** : Kotonoha existe maintenant pour macOS 12 et plus récent (Mac à puce Apple), en image
   disque `.dmg`. Les mises à jour s'installent depuis le jeu, comme sur Windows. Les sauvegardes sont dans
