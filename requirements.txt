@@ -1,0 +1,4 @@
+# Appli PC (le jeu lui-même n'a besoin d'aucune dépendance : c'est une page web)
+pywebview>=5.3,<7
+# Pour reconstruire l'audio et les polices après une modification du contenu (outils/construire.py) :
+#   pip install pyopenjtalk-plus fonttools brotli   (+ ffmpeg)

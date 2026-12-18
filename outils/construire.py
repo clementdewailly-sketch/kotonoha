@@ -1,0 +1,537 @@
+"""Construit les ressources du jeu à partir du contenu Python.
+
+    python outils/construire.py              tout (contenu.json, audio, polices)
+    python outils/construire.py --rapide     contenu.json seulement (sans audio ni polices)
+    python outils/construire.py --verifier   vérifie le contenu sans rien écrire
+
+Étapes :
+1. vérifie chaque phrase (tous les mots existent, variables connues…) et produit web/data/contenu.json ;
+2. synthétise l'audio japonais (OpenJTalk, voix « Mei ») de chaque mot et phrase, en vérifiant la lecture ;
+3. crée des polices allégées (woff2) ne contenant que les caractères utilisés.
+
+Dépendances (uniquement pour construire) : pip install pyopenjtalk-plus fonttools brotli ; ffmpeg.
+"""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE))
+
+from contenu import chapitres as C  # noqa: E402
+from contenu import mots as M  # noqa: E402
+from contenu.kana import KANA, TABLES  # noqa: E402
+from contenu.kanji import KANJI  # noqa: E402
+
+WEB = RACINE / "web"
+PONCTUATION = set("。、？！「」（）＿：・…")
+VARIABLES = {"name", "couleur", "saison", "lever", "humeur", "comprend"}
+PARTICULES = {"は", "が", "を", "に", "の", "へ", "と", "も", "か", "ね", "や", "な:禁止", "より"}
+
+# ------------------------------------------------------------------ normalisation des notes (identique à verif.js)
+ARTICLES = {"le", "la", "les", "l'", "un", "une", "des", "du", "d'", "the", "a", "an", "to"}
+
+
+def normaliser(t: str) -> str:
+    t = t.lower().replace("’", "'").replace("œ", "oe").replace("æ", "ae")
+    t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+    t = t.replace("'", "' ")
+    t = re.sub(r"[^a-z0-9+\-=?!×:' ]", " ", t)
+    mots = t.split()
+    while len(mots) > 1 and mots[0] in ARTICLES:
+        mots.pop(0)
+    mots = [m[:-1] if len(m) > 3 and m[-1] in "sx" else m for m in mots]
+    return " ".join(mots)
+
+
+def fnv(t: str) -> str:
+    h = 0x811C9DC5
+    for b in t.encode("utf-8"):
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def empreintes(sens):
+    return sorted({fnv(normaliser(s)) for s in sens if normaliser(s)})
+
+
+# ------------------------------------------------------------------ mots et phrases
+INDEX = {}  # surface -> [id]
+for cle, mot in M.MOTS.items():
+    INDEX.setdefault(mot["s"], []).append(cle)
+NOMBRE_RE = re.compile(r"^[一二三四五六七八九十百]+$")
+KANJI_NOMBRES = {c: i for i, c in enumerate("〇一二三四五六七八九")}
+
+
+def valeur_nombre(s):
+    n, courant = 0, 0
+    for c in s:
+        if c == "百":
+            n += (courant or 1) * 100
+            courant = 0
+        elif c == "十":
+            n += (courant or 1) * 10
+            courant = 0
+        else:
+            courant = KANJI_NOMBRES[c]
+    return n + courant
+
+
+ERREURS = []
+UTILISES = set()
+
+
+def resoudre(tok, ou):
+    if tok in PONCTUATION:
+        return "~" + tok
+    if tok.startswith("{") and tok.endswith("}"):
+        v = tok[1:-1]
+        if v not in VARIABLES:
+            ERREURS.append(f"{ou} : variable inconnue {tok}")
+        return "$" + v
+    if tok in M.MOTS:
+        UTILISES.add(tok)
+        return tok
+    ids = INDEX.get(tok, [])
+    if len(ids) == 1:
+        UTILISES.add(ids[0])
+        return ids[0]
+    if len(ids) > 1:
+        ERREURS.append(f"{ou} : « {tok} » est ambigu ({ids}), écrire l'identifiant")
+        return tok
+    if NOMBRE_RE.match(tok):
+        n = valeur_nombre(tok)
+        if M.ecrire_nombre(n) == tok:
+            cle = M.mot_nombre(n)
+            INDEX.setdefault(cle, [cle])
+            UTILISES.add(cle)
+            return cle
+    ERREURS.append(f"{ou} : mot inconnu « {tok} »")
+    return tok
+
+
+PHRASES = []  # toutes les phrases (pour l'audio)
+
+
+def phrase(texte, ou):
+    toks = [resoudre(t, ou) for t in texte.split()]
+    p = {"k": toks}
+    PHRASES.append(p)
+    return p
+
+
+def option(o, ou):
+    return {"img": o["img"]} if isinstance(o, dict) else phrase(o, ou)
+
+
+def enigme(e, ou):
+    e = {k: v for k, v in e.items() if v is not None}
+    if "q" in e:
+        e["q"] = phrase(e["q"], ou)
+    if e["t"] in ("choix", "libre"):
+        e["opts"] = [option(o, ou) for o in e["opts"]]
+        if e["t"] == "libre":
+            e["vals"] = [resoudre(v, ou) if v in INDEX or v in M.MOTS else v for v in e["vals"]]
+    if e["t"] == "ordre":
+        reps = [[resoudre(t, ou) for t in r.split() if t not in PONCTUATION] for r in e["rep"]]
+        tuiles = []
+        for r in reps:
+            for t in set(r):
+                manque = r.count(t) - tuiles.count(t)
+                tuiles += [t] * max(0, manque)
+        tuiles += [resoudre(t, ou) for t in e.pop("extra", [])]
+        e["rep"], e["tuiles"] = reps, tuiles
+    if e["t"] == "apparier":
+        e["paires"] = [[phrase(p, ou), img] for p, img in e["paires"]]
+    return e
+
+
+def construire_chapitres():
+    sortie = []
+    for ch in C.CHAPITRES:
+        c = {"id": ch["id"], "titre": phrase(ch["titre"], ch["id"]), "secret": ch.get("secret", False),
+             "messages": []}
+        for m in ch["messages"]:
+            ou = m["id"]
+            lignes = []
+            for l in m["lignes"]:
+                if isinstance(l, dict):  # lignes de kana (poème iroha)
+                    lignes.append(l)
+                elif isinstance(l, tuple):
+                    img, t = l
+                    lignes.append({"img": img, **({"t": phrase(t, ou)} if t else {})})
+                else:
+                    lignes.append({"t": phrase(l, ou)})
+            c["messages"].append({
+                "id": m["id"], "titre": phrase(m["titre"], ou), "lignes": lignes,
+                "enigmes": [enigme(e, ou) for e in m["enigmes"]],
+                "apres": [phrase(a, ou) for a in m.get("apres", [])],
+                **({"debloque": m["debloque"]} if "debloque" in m else {}),
+                **({"fin": True} if m.get("fin") else {}),
+            })
+        sortie.append(c)
+    return sortie
+
+
+# ------------------------------------------------------------------ furigana
+KANA_RE = re.compile(r"[\u3040-\u30ff]+")
+
+
+def hira(t):
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in t)
+
+
+def kata(t):
+    return "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in t)
+
+
+def ruby(surface, lecture):
+    if not re.search(r"[\u4e00-\u9fff々]", surface):
+        return None
+    morceaux = re.findall(r"[\u4e00-\u9fff々]+|[^\u4e00-\u9fff々]+", surface)
+    motif = "".join("(.+?)" if re.match(r"[\u4e00-\u9fff々]", p) else re.escape(hira(p)) for p in morceaux)
+    m = re.fullmatch(motif, hira(lecture))
+    if not m:
+        return [[surface, lecture]]
+    res, g = [], iter(m.groups())
+    for p in morceaux:
+        res.append([p, next(g)] if re.match(r"[\u4e00-\u9fff々]", p) else [p, None])
+    return res
+
+
+# ------------------------------------------------------------------ audio (OpenJTalk)
+CACHE = RACINE / "outils" / ".cache_audio"
+AUDIO = WEB / "audio"
+VITESSE = 0.92
+
+
+def ponct(t):
+    """Ponctuation passée à la synthèse : le blanc « ＿ » devient une pause."""
+    return "、" if t[1:] == "＿" else t[1:]
+
+
+def texte_tts(toks):
+    """Texte donné à la synthèse et prononciation attendue (katakana)."""
+    ecrit, attendu = [], []
+    for t in toks:
+        if t.startswith("~"):
+            ecrit.append(ponct(t))
+            continue
+        mot = M.MOTS[t]
+        ecrit.append(mot.get("tts", mot["s"]))
+        attendu.append(mot.get("pron", mot["r"]))
+    return "".join(ecrit), "".join(attendu)
+
+
+def prononciation(texte):
+    import pyopenjtalk
+    return re.sub(r"[、。？！「」（）・…＿\s]", "", pyopenjtalk.g2p(texte, kana=True))
+
+
+_pron_cache = {}
+
+
+def pron_attendue(toks):
+    """Prononciation attendue, mot par mot (chaque lecture isolée ne pose pas de problème de découpage)."""
+    morceaux = []
+    for t in toks:
+        if t.startswith("~"):
+            continue
+        mot = M.MOTS[t]
+        lec = mot.get("pron", mot["r"])
+        if lec not in _pron_cache:
+            _pron_cache[lec] = prononciation(kata(lec))
+        morceaux.append(_pron_cache[lec])
+    return "".join(morceaux)
+
+
+VOYELLE = {}
+for _v, _ligne in zip("アイウエオ", ["アカサタナハマヤラワガザダバパャァ", "イキシチニヒミリギジヂビピィ",
+                                    "ウクスツヌフムユルグズヅブプュゥ", "エケセテネヘメレゲゼデベペェ",
+                                    "オコソトノホモヨロヲゴゾドボポョォ"]):
+    for _c in _ligne:
+        VOYELLE[_c] = _v
+
+
+def equivalent(a, b):
+    """Compare deux prononciations en ignorant la notation des voyelles longues (トー / トウ, セー / セイ)."""
+    def n(x):
+        res = []
+        for c in kata(x).replace("ヲ", "オ"):
+            if c == "ー" and res:
+                c = VOYELLE.get(res[-1], res[-1])
+            if res and ((c == "ウ" and VOYELLE.get(res[-1]) in ("オ", "ウ")) or
+                        (c == "イ" and VOYELLE.get(res[-1]) == "エ")):
+                c = VOYELLE[res[-1]]
+            res.append(c)
+        return "".join(res)
+    return n(a) == n(b)
+
+
+def synthese(texte, lisible):
+    """Renvoie l'identifiant du fichier mp3 (créé si besoin)."""
+    import numpy as np
+    import pyopenjtalk
+    ident = hashlib.sha1(f"{texte}|{VITESSE}".encode()).hexdigest()[:12]
+    cache = CACHE / f"{ident}.mp3"
+    if not cache.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        x, sr = pyopenjtalk.tts(texte, speed=VITESSE)
+        x = np.clip(x * 0.9, -32768, 32767).astype(np.int16)
+        # un court silence avant/après évite les coupures sur certains lecteurs
+        pad = np.zeros(int(sr * 0.06), dtype=np.int16)
+        brut = np.concatenate([pad, x, pad]).tobytes()
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(sr), "-ac", "1",
+                        "-i", "-", "-ar", "24000", "-b:a", "40k", "-codec:a", "libmp3lame", str(cache)],
+                       input=brut, check=True)
+    UTILISES_AUDIO.add(ident)
+    return ident
+
+
+def ecrire_paquets():
+    """Regroupe les mp3 en 16 paquets JSON (selon le premier caractère de l'identifiant) :
+    quelques fichiers au lieu de ~800, chargés à la demande par le jeu."""
+    import base64
+    for f in AUDIO.glob("*"):
+        f.unlink()
+    paquets = {}
+    for ident in sorted(UTILISES_AUDIO):
+        paquets.setdefault(ident[0], {})[ident] = base64.b64encode((CACHE / f"{ident}.mp3").read_bytes()).decode()
+    for cle, contenu in paquets.items():
+        (AUDIO / f"{cle}.json").write_text(json.dumps(contenu, separators=(",", ":")), encoding="utf-8")
+
+
+UTILISES_AUDIO = set()
+AVERTISSEMENTS = []
+
+
+def audio_phrase(toks, ou=""):
+    """Segments audio d'une phrase : identifiants de fichiers, et variables ($name…) jouées à part."""
+    segments, courant = [], []
+    for t in toks + ["$fin"]:
+        if t.startswith("$"):
+            if any(not x.startswith("~") for x in courant):
+                segments.append(audio_morceau(courant, ou))
+            courant = []
+            if t != "$fin":
+                segments.append(t)
+        else:
+            courant.append(t)
+    return segments
+
+
+def audio_morceau(toks, ou):
+    texte, _ = texte_tts(toks)
+    attendu = pron_attendue(toks)
+    essais = [texte,
+              # mots en hiragana passés en katakana : évite les mauvais découpages (はこ lu わこ)
+              "".join(kata(M.MOTS[t].get("tts", M.MOTS[t]["s"])) if not t.startswith("~") and t not in PARTICULES
+                      and not re.search(r"[\u4e00-\u9fff]", M.MOTS[t].get("tts", M.MOTS[t]["s"]))
+                      else (ponct(t) if t.startswith("~") else M.MOTS[t].get("tts", M.MOTS[t]["s"])) for t in toks),
+              # dernier recours : tout en lecture katakana, particules comprises (prononcées)
+              "".join(ponct(t) if t.startswith("~") else (M.MOTS[t].get("pron", M.MOTS[t]["r"]) if t in PARTICULES
+                                                      else kata(M.MOTS[t]["r"])) for t in toks)]
+    for essai in essais:
+        if equivalent(prononciation(essai), attendu):
+            return synthese(essai, attendu)
+    AVERTISSEMENTS.append(f"{ou} : lecture douteuse « {texte} » → {prononciation(texte)} (attendu {attendu})")
+    return synthese(essais[-1], attendu)
+
+
+def audio_mot(cle):
+    mot = M.MOTS[cle]
+    texte = mot.get("tts", mot["s"])
+    attendu = pron_attendue([cle])
+    for essai in (texte, kata(mot.get("pron", mot["r"]))):
+        if equivalent(prononciation(essai), attendu):
+            return synthese(essai, attendu)
+    return synthese(kata(mot.get("pron", mot["r"])), attendu)
+
+
+# ------------------------------------------------------------------ polices allégées
+POLICES = {
+    "mincho": ("ofl/shipporimincho/ShipporiMincho-Regular.ttf", "ofl/shipporimincho/ShipporiMincho-Bold.ttf"),
+    "pinceau": ("ofl/yujisyuku/YujiSyuku-Regular.ttf", None),
+    "manuscrit": ("ofl/kleeone/KleeOne-Regular.ttf", "ofl/kleeone/KleeOne-SemiBold.ttf"),
+    "rond": ("ofl/zenmarugothic/ZenMaruGothic-Regular.ttf", "ofl/zenmarugothic/ZenMaruGothic-Bold.ttf"),
+    "gothique": ("ofl/zenkakugothicnew/ZenKakuGothicNew-Regular.ttf",
+                 "ofl/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf"),
+    "pixel": ("ofl/dotgothic16/DotGothic16-Regular.ttf", None),
+}
+
+
+def polices(caracteres, source):
+    from fontTools import subset
+    dossier = WEB / "polices"
+    dossier.mkdir(exist_ok=True)
+    texte = "".join(sorted(caracteres))
+    for nom, fichiers in POLICES.items():
+        for graisse, f in zip(("400", "700"), fichiers):
+            if not f:
+                continue
+            opts = subset.Options()
+            opts.flavor = "woff2"
+            opts.layout_features = ["*"]
+            opts.name_IDs = ["*"]
+            opts.notdef_outline = True
+            police = subset.load_font(str(Path(source) / f), opts)
+            s = subset.Subsetter(opts)
+            s.populate(text=texte)
+            s.subset(police)
+            sortie = dossier / f"{nom}-{graisse}.woff2"
+            subset.save_font(police, str(sortie), opts)
+            print(f"  police {sortie.name} : {sortie.stat().st_size // 1024} Ko")
+        lic = Path(source) / Path(fichiers[0]).parent / "OFL.txt"
+        if lic.exists():
+            (dossier / f"LICENCE-{nom}.txt").write_text(lic.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def caracteres_utilises(donnees):
+    cars = set(json.dumps(donnees, ensure_ascii=False))
+    for f in (WEB / "js").rglob("*.js"):
+        cars |= set(f.read_text(encoding="utf-8"))
+    cars |= set((WEB / "index.html").read_text(encoding="utf-8")) if (WEB / "index.html").exists() else set()
+    cars |= set(KANA.keys()) | set("".join(KANA.keys()))
+    cars |= {chr(c) for c in range(0x20, 0x7F)} | {chr(c) for c in range(0xA0, 0x180)}
+    cars |= set("ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー〜「」『』（）【】・…‥、。，．！？：；○×◯✕＿　々〆")
+    cars |= set("’“”«»–—•→←↑↓★☆♪♫♥♡✓✔✗✦")
+    return {c for c in cars if c.isprintable() or c == "　"}
+
+
+# ------------------------------------------------------------------ programme principal
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rapide", action="store_true", help="contenu.json seulement")
+    ap.add_argument("--verifier", action="store_true", help="vérifie le contenu sans rien écrire")
+    ap.add_argument("--sans-polices", action="store_true", help="ne pas refaire les polices")
+    ap.add_argument("--polices", default=str(RACINE.parent / "gfonts"), help="clone de google/fonts")
+    args = ap.parse_args()
+
+    chapitres = construire_chapitres()
+
+    # définitions du dictionnaire, contraires, bases : leurs mots doivent exister aussi
+    defs = {}
+    for cle in list(UTILISES):
+        mot = M.MOTS[cle]
+        if mot.get("defn"):
+            defs[cle] = phrase(mot["defn"], f"définition de {cle}")
+        for champ in ("contraire", "groupe"):
+            if mot.get(champ) and mot[champ] in M.MOTS:
+                UTILISES.add(mot[champ])
+    for cle in [k for k, m in M.MOTS.items() if m["n"] == "ui"]:
+        UTILISES.add(cle)
+    for cle, p in list(defs.items()):
+        pass
+    # les définitions peuvent introduire des mots : on les ajoute (affichés quand on ouvre le dictionnaire)
+    for cle in list(UTILISES):
+        mot = M.MOTS[cle]
+        if mot.get("defn") and cle not in defs:
+            defs[cle] = phrase(mot["defn"], f"définition de {cle}")
+
+    if ERREURS:
+        print("\n".join(ERREURS))
+        sys.exit(1)
+    if args.verifier:
+        print(f"Contenu correct : {len(UTILISES)} mots utilisés, {sum(len(c['messages']) for c in chapitres)} lettres.")
+        return
+
+    # première apparition de chaque mot (pour l'ordre d'introduction)
+    vus, premier, inconnus = set(), {}, []
+    for ch in chapitres:
+        for m in ch["messages"]:
+            textes = [l["t"] for l in m["lignes"] if "t" in l] + [m["titre"]]
+            for p in textes:
+                for t in p["k"]:
+                    if not t[0] in "~$" and t not in vus:
+                        vus.add(t)
+                        premier[t] = m["id"]
+            for e in m["enigmes"]:
+                for p in ([e["q"]] if "q" in e else []) + [o for o in e.get("opts", []) if "k" in o]:
+                    for t in p["k"]:
+                        if not t[0] in "~$" and t not in vus:
+                            inconnus.append((m["id"], t))
+                            vus.add(t)
+                            premier[t] = m["id"]
+                for t in e.get("tuiles", []):
+                    if not t[0] in "~$" and t not in vus:
+                        inconnus.append((m["id"], t))
+                        vus.add(t)
+                        premier[t] = m["id"]
+            for p in m["apres"]:
+                for t in p["k"]:
+                    if not t[0] in "~$" and t not in vus:
+                        vus.add(t)
+                        premier[t] = m["id"]
+    print(f"Mots introduits dans les énigmes (à deviner par le contexte) : "
+          f"{', '.join(f'{M.MOTS[t]['s']}({i})' for i, t in inconnus)}")
+
+    mots = {}
+    for cle in sorted(UTILISES):
+        mot = M.MOTS[cle]
+        d = {"s": mot["s"], "r": mot["r"], "n": mot["n"], "h": empreintes(mot["sens"])}
+        ru = ruby(mot["s"], mot["r"])
+        if ru:
+            d["ru"] = ru
+        for champ in ("img", "contraire", "groupe", "base"):
+            if mot.get(champ):
+                d[champ] = mot[champ]
+        if cle in defs:
+            d["defn"] = defs[cle]
+        if cle in premier:
+            d["ch"] = premier[cle]
+        mots[cle] = d
+
+    kanji = {}
+    manquants = set()
+    for cle, d in mots.items():
+        for c in d["s"]:
+            if re.match(r"[\u4e00-\u9fff]", c):
+                if c in KANJI:
+                    kanji[c] = {"h": empreintes(KANJI[c])}
+                else:
+                    manquants.add(c)
+    if manquants:
+        print("Kanji sans sens (contenu/kanji.py) :", "".join(sorted(manquants)))
+
+    kana = {k: {"h": empreintes(v)} for k, v in KANA.items()}
+    donnees = {"chapitres": chapitres, "mots": mots, "kanji": kanji, "kana": kana, "tables": TABLES}
+
+    if not args.rapide:
+        print("Audio…")
+        AUDIO.mkdir(parents=True, exist_ok=True)
+        for cle, d in mots.items():
+            d["a"] = audio_mot(cle)
+        for p in PHRASES:
+            p["a"] = audio_phrase(p["k"])
+        for k, d in kana.items():
+            son = {"ゐ": "イ", "ゑ": "エ", "ヰ": "イ", "ヱ": "エ", "を": "オ", "ヲ": "オ", "ぢ": "ジ", "づ": "ズ",
+                   "ヂ": "ジ", "ヅ": "ズ"}.get(k, kata(k))
+            if k not in "っッーゃゅょャュョぁぃぅぇぉァィゥェォ":
+                d["a"] = synthese(son, son)
+        donnees["iroha"] = synthese(C.IROHA_LECTURE, "")
+        ecrire_paquets()
+        taille = sum(f.stat().st_size for f in AUDIO.glob("*.json"))
+        print(f"  {len(UTILISES_AUDIO)} sons en {len(list(AUDIO.glob('*.json')))} paquets, {taille // 1024} Ko")
+        if AVERTISSEMENTS:
+            print("\n".join(AVERTISSEMENTS))
+
+    (WEB / "data").mkdir(exist_ok=True)
+    texte = json.dumps(donnees, ensure_ascii=False, separators=(",", ":"))
+    (WEB / "data" / "contenu.json").write_text(texte, encoding="utf-8")
+    nb_enigmes = sum(len(m["enigmes"]) for c in chapitres for m in c["messages"])
+    print(f"contenu.json : {len(mots)} mots, {len(kanji)} kanji, "
+          f"{sum(len(c['messages']) for c in chapitres)} lettres, {nb_enigmes} énigmes, {len(texte) // 1024} Ko")
+
+    if not args.rapide and not args.sans_polices:
+        print("Polices…")
+        polices(caracteres_utilises(donnees), args.polices)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,112 @@
+// Affichage des phrases japonaises : chaque mot est cliquable, avec furigana et notes du joueur.
+import { D } from "./donnees.js";
+import { E, infoMot } from "./etat.js";
+import { el, surAppuiLong } from "./ui.js";
+import { jouerPhrase, jouerNom, jouerMot } from "./audio.js";
+
+let ouvrirFiche = () => {};
+export function brancherFiche(f) {
+  ouvrirFiche = f;
+}
+export function fiche(id) {
+  ouvrirFiche(id);
+}
+
+export function afficherFurigana(id) {
+  const r = E.reglages.furigana;
+  if (r === "toujours") return true;
+  if (r === "jamais") return false;
+  return !(E.mots[id] && E.mots[id].ok);
+}
+
+export function rubyMot(id, forcer) {
+  const m = D.mots[id];
+  if (!m) return document.createTextNode(id);
+  if (!m.ru) return document.createTextNode(m.s);
+  const montrer = forcer ?? afficherFurigana(id);
+  const frag = document.createDocumentFragment();
+  for (const [base, rt] of m.ru) {
+    if (rt && montrer) frag.append(el("ruby", {}, base, el("rt", {}, rt)));
+    else frag.append(base);
+  }
+  return frag;
+}
+
+function noteCourte(n) {
+  const t = n.trim().split(/\n/)[0];
+  return t.length > 16 ? t.slice(0, 15) + "…" : t;
+}
+
+// Un mot. options : cliquable (ouvre la fiche au clic), sinon appui long / clic droit seulement
+export function motEl(tok, { cliquable = true, notes = true } = {}) {
+  if (tok[0] === "~") return el("span.ponct", {}, tok.slice(1));
+  if (tok[0] === "$") {
+    const v = tok.slice(1);
+    if (v === "name") {
+      const s = el("span.mot.nom", { title: "" }, E.nom || "？");
+      if (cliquable) s.addEventListener("click", (e) => { e.stopPropagation(); jouerNom(); });
+      return s;
+    }
+    const id = E.vars[v];
+    return id && D.mots[id] ? motEl(id, { cliquable, notes }) : el("span.mot.vide", {}, "＿");
+  }
+  const m = D.mots[tok];
+  if (!m) return el("span", {}, tok);
+  const info = E.mots[tok];
+  const note = info && info.note ? info.note : "";
+  const s = el("span.mot", { dataset: { id: tok }, tabindex: cliquable ? "0" : null, role: cliquable ? "button" : null });
+  if (!note) s.classList.add("sans-note");
+  if (info && info.ok) s.classList.add("valide");
+  s.append(el("span.jp", {}, rubyMot(tok)));
+  if (notes && note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(note)));
+  if (cliquable) {
+    s.addEventListener("click", (e) => { e.stopPropagation(); ouvrirFiche(tok); });
+    s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirFiche(tok); } });
+  } else surAppuiLong(s, () => ouvrirFiche(tok));
+  return s;
+}
+
+// Une phrase complète, avec bouton d'écoute
+export function phraseEl(p, { cliquable = true, ecoute = true, notes = true, classe = "" } = {}) {
+  const s = el(`span.phrase ${classe}`);
+  // la ponctuation reste collée au mot (pas de 「、」 en début de ligne), les ouvrants au mot suivant
+  let groupe = null, ouvrant = null;
+  for (const t of p.k) {
+    const m = motEl(t, { cliquable, notes });
+    if (t[0] === "~" && "「（".includes(t[1])) { ouvrant = m; continue; }
+    if (t[0] === "~" && groupe) { groupe.append(m); continue; }
+    groupe = el("span.g", {}, ouvrant, m);
+    ouvrant = null;
+    s.append(groupe);
+  }
+  if (ouvrant) s.append(ouvrant);
+  if (ecoute) {
+    const b = el("button.ecoute", { "aria-label": "きく (écouter)", title: "きく", onclick: (e) => { e.stopPropagation(); jouerPhrase(p); } }, "♪");
+    s.append(b);
+  }
+  return s;
+}
+
+// Rafraîchit les mots affichés après une modification de note (sans tout redessiner)
+export function rafraichirMot(id) {
+  document.querySelectorAll(`.mot[data-id="${CSS.escape(id)}"]`).forEach((s) => {
+    const info = infoMot(id);
+    s.classList.toggle("sans-note", !info.note);
+    s.classList.toggle("valide", info.ok);
+    const jp = s.querySelector(".jp");
+    if (jp) jp.replaceChildren(rubyMot(id));
+    s.querySelector(".note")?.remove();
+    if (info.note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(info.note)));
+  });
+}
+
+// Libellé d'interface en japonais (annotable par appui long / clic droit) + aide française éventuelle
+export function libelle(id, fr) {
+  const m = D.mots[id];
+  const s = el("span.libelle", { dataset: { id } }, el("span.jp", {}, m ? rubyMot(id) : id));
+  if (fr && E.reglages.aideFr) s.append(el("small.fr", {}, fr));
+  surAppuiLong(s, () => ouvrirFiche(id));
+  return s;
+}
+
+export { jouerMot };

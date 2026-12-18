@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+installateur/sortie/
+installateur/notes.txt
+outils/.cache_audio/
