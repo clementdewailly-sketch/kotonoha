@@ -1,5 +1,11 @@
 # Nouveautés
 
+## Nouveautés de la version 1.4.1
+
+- **Version Mac** : Kotonoha existe maintenant pour macOS 12 et plus récent (Mac à puce Apple), en image
+  disque `.dmg`. Les mises à jour s'installent depuis le jeu, comme sur Windows. Les sauvegardes sont dans
+  `~/Library/Application Support/Kotonoha`.
+
 ## Nouveautés de la version 1.4.0
 
 - **Une deuxième partie, jusqu'au niveau prépa** : après la dernière lettre de la première partie, Hana

@@ -3,8 +3,8 @@
     python main.py              lance le jeu dans une fenêtre
     python main.py --auto-test  vérifications sans fenêtre (utilisé par la construction automatique)
 
-Le jeu lui-même est dans web/ (HTML/CSS/JS) ; ce programme l'affiche avec le navigateur intégré de Windows
-(WebView2), le sert depuis un petit serveur local, sauvegarde la partie dans un fichier et gère les mises à jour.
+Le jeu lui-même est dans web/ (HTML/CSS/JS) ; ce programme l'affiche avec le navigateur intégré du système
+(WebView2 sur Windows, WebKit sur macOS), le sert depuis un petit serveur local, sauvegarde la partie dans un fichier et gère les mises à jour.
 """
 import sys
 from pathlib import Path
@@ -21,6 +21,10 @@ def alerte(titre, texte):
     if sys.platform == "win32":
         import ctypes
         ctypes.windll.user32.MessageBoxW(None, texte, titre, 0x40)
+    elif sys.platform == "darwin":
+        import subprocess
+        subprocess.run(["/usr/bin/osascript", "-e", "on run argv", "-e", "display alert (item 1 of argv) message (item 2 of argv)",
+                        "-e", "end run", titre, texte], check=False)
     else:
         print(f"{titre} : {texte}", file=sys.stderr)
 
@@ -60,7 +64,8 @@ def auto_test() -> int:
 
     from kotonoha import mise_a_jour
     if mise_a_jour.version_tuple("1.10.0") <= mise_a_jour.version_tuple("1.9.3") or \
-            not mise_a_jour.RE_INSTALLATEUR.match("Kotonoha-Setup-1.2.3.exe"):
+            not mise_a_jour.RE_WINDOWS.match("Kotonoha-Setup-1.2.3.exe") or \
+            not mise_a_jour.RE_MAC.match("Kotonoha-1.2.3-mac.zip"):
         return 8
 
     from kotonoha import serveur
@@ -78,6 +83,8 @@ def auto_test() -> int:
         import webview  # noqa: F401
         if sys.platform == "win32":
             from webview.platforms import winforms  # noqa: F401  (pythonnet + WebView2 embarqués)
+        elif sys.platform == "darwin":
+            from webview.platforms import cocoa  # noqa: F401  (pyobjc + WebKit de macOS embarqués)
     except Exception:
         return 10
     return 0
@@ -105,9 +112,12 @@ def lancer():
         else:
             webview.start(**options)
     except Exception as e:
-        alerte("Kotonoha", "Le jeu a besoin de « Microsoft Edge WebView2 », présent sur Windows 10 et 11 à jour.\n\n"
-               "Installe-le depuis https://go.microsoft.com/fwlink/p/?LinkId=2124703 puis relance Kotonoha.\n\n"
-               f"Détail : {e}")
+        if sys.platform == "win32":
+            alerte("Kotonoha", "Le jeu a besoin de « Microsoft Edge WebView2 », présent sur Windows 10 et 11 à jour.\n\n"
+                   "Installe-le depuis https://go.microsoft.com/fwlink/p/?LinkId=2124703 puis relance Kotonoha.\n\n"
+                   f"Détail : {e}")
+        else:
+            alerte("Kotonoha", f"Impossible d'ouvrir la fenêtre du jeu.\n\nDétail : {e}")
     finally:
         srv.shutdown()
 

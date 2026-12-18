@@ -1,5 +1,8 @@
 """Mises à jour : vérifie la dernière version publiée sur GitHub, télécharge et vérifie l'installateur.
 
+Windows : Kotonoha-Setup-x.y.z.exe, lancé en mode silencieux.
+macOS : Kotonoha-x.y.z-mac.zip (l'app), décompressée puis mise à la place de l'ancienne app.
+
 Même principe que Cuivre Studio :
 - uniquement en HTTPS, depuis le dépôt public des versions et les serveurs de fichiers de GitHub ;
 - empreinte SHA-256 vérifiée avant toute exécution ;
@@ -22,7 +25,9 @@ API = f"https://api.github.com/repos/{DEPOT_VERSIONS}/releases/latest"
 PREFIXE = f"https://github.com/{DEPOT_VERSIONS}/releases/download/"
 HOTES = {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}
 TAILLE_MAX = 400 * 1024 * 1024
-RE_INSTALLATEUR = re.compile(r"^Kotonoha-Setup-(\d+\.\d+\.\d+)\.exe$")
+RE_WINDOWS = re.compile(r"^Kotonoha-Setup-(\d+\.\d+\.\d+)\.exe$")
+RE_MAC = re.compile(r"^Kotonoha-(\d+\.\d+\.\d+)-mac\.zip$")
+RE_INSTALLATEUR = RE_MAC if sys.platform == "darwin" else RE_WINDOWS
 DOSSIER = Path(tempfile.gettempdir()) / "Kotonoha-maj"
 
 
@@ -31,8 +36,8 @@ def version_tuple(v: str) -> tuple:
 
 
 def est_installee() -> bool:
-    """True pour l'appli installée (.exe), False quand on lance python main.py."""
-    return bool(getattr(sys, "frozen", False)) and sys.platform == "win32"
+    """True pour l'appli installée (.exe ou .app), False quand on lance python main.py."""
+    return bool(getattr(sys, "frozen", False)) and sys.platform in ("win32", "darwin")
 
 
 def _ouvrir(url: str, delai=20):
@@ -97,16 +102,58 @@ def telecharger(info: dict, progression=lambda p: None) -> Path:
     return final
 
 
+def app_mac() -> Path:
+    """Le paquet Kotonoha.app en cours d'exécution (…/Kotonoha.app/Contents/MacOS/Kotonoha)."""
+    app = Path(sys.executable).resolve().parents[2]
+    if app.suffix != ".app":
+        raise ValueError("Kotonoha.app introuvable")
+    return app
+
+
 def lancer_installation(chemin: Path):
-    """Lance l'installateur vérifié (mode silencieux) ; il relance le jeu une fois terminé."""
+    """Lance l'installation vérifiée ; le jeu est relancé une fois la nouvelle version en place."""
     chemin = Path(chemin)
     if not (chemin.is_file() and RE_INSTALLATEUR.match(chemin.name) and chemin.parent == DOSSIER):
         raise ValueError("installateur introuvable")
+    if sys.platform == "darwin":
+        return _installer_mac(chemin)
     options = {}
     if sys.platform == "win32":
         options["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
     subprocess.Popen([str(chemin), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"],
                      close_fds=True, **options)
+
+
+def _installer_mac(archive: Path):
+    """Décompresse la nouvelle app, puis un petit script attend la fermeture du jeu, remplace l'ancienne app
+    (gardée à côté en cas d'échec) et relance Kotonoha."""
+    import os
+    import shlex
+    import shutil
+    cible = app_mac()
+    extrait = DOSSIER / "nouvelle"
+    shutil.rmtree(extrait, ignore_errors=True)
+    subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archive), str(extrait)], check=True)
+    nouvelle = extrait / "Kotonoha.app"
+    if not (nouvelle / "Contents" / "MacOS" / "Kotonoha").is_file():
+        raise ValueError("archive inattendue : Kotonoha.app absente")
+    ancienne = cible.with_name("Kotonoha (ancienne).app")
+    q = shlex.quote
+    script = f"""#!/bin/sh
+while kill -0 {os.getpid()} 2>/dev/null; do sleep 0.3; done
+rm -rf {q(str(ancienne))}
+if mv {q(str(cible))} {q(str(ancienne))} && /usr/bin/ditto {q(str(nouvelle))} {q(str(cible))}; then
+  rm -rf {q(str(ancienne))} {q(str(extrait))}
+else
+  [ -d {q(str(cible))} ] || mv {q(str(ancienne))} {q(str(cible))}
+fi
+/usr/bin/xattr -dr com.apple.quarantine {q(str(cible))} 2>/dev/null
+open {q(str(cible))}
+"""
+    fichier = DOSSIER / "installer.sh"
+    fichier.write_text(script, encoding="utf-8")
+    fichier.chmod(0o700)
+    subprocess.Popen(["/bin/sh", str(fichier)], close_fds=True, start_new_session=True)
 
 
 def nettoyer_anciens():

@@ -1,5 +1,5 @@
-# Vérifie le jeu puis publie une version : construit l'.exe et l'installateur sur Windows, puis les met dans
-# le dépôt public des versions, où l'appli va chercher ses mises à jour.
+# Vérifie le jeu puis publie une version : construit l'installateur Windows (.exe) et l'app macOS (.dmg + .zip),
+# puis les met dans le dépôt public des versions, où l'appli va chercher ses mises à jour.
 # Déclenchement : changer __version__ dans kotonoha/__init__.py puis pousser sur main.
 # Si cette version est déjà publiée, rien n'est refait.
 name: Publier une version
@@ -12,16 +12,36 @@ on:
 permissions:
   contents: read
 
+env:
+  DEPOT_VERSIONS: clementdewailly-sketch/kotonoha-releases
+
 jobs:
   verifier:
     # Joue toutes les lettres dans un vrai navigateur (styles ancien, sakura et moderne, écran de téléphone)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      deja: ${{ steps.version.outputs.deja }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Version à publier
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "Secret RELEASES_TOKEN manquant (voir MISE_EN_PLACE.md)"; exit 1; }
+          v=$(python -c "import kotonoha; print(kotonoha.__version__)")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "$(gh release view "v$v" --repo "$DEPOT_VERSIONS" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "deja=1" >> "$GITHUB_OUTPUT"
+            echo "La version $v est déjà publiée : rien à faire."
+          fi
+
       - name: Dépendances de test
         run: |
           python -m pip install --upgrade pip
@@ -39,38 +59,21 @@ jobs:
 
   windows:
     needs: verifier
+    if: needs.verifier.outputs.deja != '1'
     runs-on: windows-latest
     timeout-minutes: 40
     env:
-      DEPOT_VERSIONS: clementdewailly-sketch/kotonoha-releases
+      VERSION: ${{ needs.verifier.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Version à publier
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: |
-          if (-not $env:GH_TOKEN) { throw "Secret RELEASES_TOKEN manquant (voir MISE_EN_PLACE.md)" }
-          $v = python -c "import kotonoha; print(kotonoha.__version__)"
-          "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-          $brouillon = gh release view "v$v" --repo $env:DEPOT_VERSIONS --json isDraft --jq .isDraft 2>$null
-          if ($LASTEXITCODE -eq 0 -and $brouillon -eq "false") {
-            "DEJA_PUBLIEE=1" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
-            Write-Host "La version $v est déjà publiée : rien à faire."
-          }
-          $global:LASTEXITCODE = 0
-
       - name: Dépendances
-        if: env.DEJA_PUBLIEE != '1'
         run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt pyinstaller
 
       - name: Construire l'application (.exe)
-        if: env.DEJA_PUBLIEE != '1'
         run: >
           python -m PyInstaller --noconfirm --windowed --name Kotonoha
           --icon assets/kotonoha.ico --add-data "web;web" --add-data "NOUVEAUTES.md;."
@@ -78,7 +81,6 @@ jobs:
           main.py
 
       - name: Test de démarrage de l'application construite
-        if: env.DEJA_PUBLIEE != '1'
         timeout-minutes: 3
         shell: pwsh
         run: |
@@ -86,7 +88,6 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "L'application ne passe pas l'auto-test (code $($p.ExitCode), voir main.py)" }
 
       - name: Installateur (Inno Setup)
-        if: env.DEJA_PUBLIEE != '1'
         shell: pwsh
         run: |
           choco upgrade innosetup -y --no-progress
@@ -98,45 +99,101 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Échec de l'installateur" }
 
       - name: Empreinte SHA-256
-        if: env.DEJA_PUBLIEE != '1'
         shell: pwsh
         run: |
           $f = "installateur\sortie\Kotonoha-Setup-$env:VERSION.exe"
           (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() | Out-File -NoNewline -Encoding ascii "$f.sha256"
           Get-Content "$f.sha256"
 
-      - name: Publier dans le dépôt public des versions
-        if: env.DEJA_PUBLIEE != '1'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: |
-          # Dépôt encore vide : on crée un premier fichier, sinon GitHub refuse les versions
-          gh api "repos/$env:DEPOT_VERSIONS/contents/README.md" *> $null
-          if ($LASTEXITCODE -ne 0) {
-            $texte = "# Kotonoha`n`nInstallateurs Windows de Kotonoha : télécharge la dernière version dans **Releases**.`n"
-            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($texte))
-            gh api -X PUT "repos/$env:DEPOT_VERSIONS/contents/README.md" -f message="Initialisation" -f content=$b64 | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw "Impossible d'initialiser $env:DEPOT_VERSIONS" }
-          }
-          # Brouillon laissé par une tentative ratée : on le retire avant de republier
-          gh release delete "v$env:VERSION" --repo $env:DEPOT_VERSIONS --yes --cleanup-tag *> $null
-          $global:LASTEXITCODE = 0
-          gh release create "v$env:VERSION" --target main `
-            "installateur\sortie\Kotonoha-Setup-$env:VERSION.exe" `
-            "installateur\sortie\Kotonoha-Setup-$env:VERSION.exe.sha256" `
-            --repo $env:DEPOT_VERSIONS `
-            --title "Kotonoha $env:VERSION" `
-            --notes-file NOUVEAUTES.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: installateur/sortie/Kotonoha-Setup-*
+          if-no-files-found: error
 
-      - name: Page d'accueil du dépôt des versions
-        if: env.DEJA_PUBLIEE != '1'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+  macos:
+    # App pour Mac à puce Apple (M1 et suivants). Non signée par Apple : premier lancement par clic droit → Ouvrir.
+    needs: verifier
+    if: needs.verifier.outputs.deja != '1'
+    runs-on: macos-14
+    timeout-minutes: 40
+    env:
+      VERSION: ${{ needs.verifier.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dépendances
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt pyinstaller pillow
+
+      - name: Construire l'application (.app)
+        run: >
+          python -m PyInstaller --noconfirm --windowed --name Kotonoha
+          --icon assets/kotonoha.png --osx-bundle-identifier io.github.clementdewailly.kotonoha
+          --add-data "web:web" --add-data "NOUVEAUTES.md:."
+          --collect-all webview
+          main.py
+
+      - name: Réglages de l'app (version, serveur local, signature ad hoc)
         run: |
-          $sha = gh api "repos/$env:DEPOT_VERSIONS/contents/README.md" --jq .sha
-          $texte = Get-Content -Raw -Encoding utf8 installateur\README-versions.md
-          $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($texte))
-          gh api -X PUT "repos/$env:DEPOT_VERSIONS/contents/README.md" -f message="Kotonoha $env:VERSION" -f content=$b64 -f sha=$sha | Out-Null
-          $global:LASTEXITCODE = 0
+          plist=dist/Kotonoha.app/Contents/Info.plist
+          plutil -replace CFBundleShortVersionString -string "$VERSION" "$plist"
+          plutil -replace CFBundleVersion -string "$VERSION" "$plist"
+          plutil -replace CFBundleDisplayName -string "Kotonoha" "$plist"
+          plutil -replace NSHighResolutionCapable -bool true "$plist"
+          plutil -replace LSMinimumSystemVersion -string "12.0" "$plist"
+          # le jeu est servi par un petit serveur sur 127.0.0.1
+          plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking": true}' "$plist"
+          codesign --force --deep --sign - dist/Kotonoha.app
+          codesign --verify --deep --strict dist/Kotonoha.app
+
+      - name: Test de démarrage de l'application construite
+        timeout-minutes: 3
+        run: dist/Kotonoha.app/Contents/MacOS/Kotonoha --auto-test
+
+      - name: Image disque (.dmg) et archive de mise à jour (.zip)
+        run: |
+          mkdir -p sortie dmg
+          ditto dist/Kotonoha.app dmg/Kotonoha.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Kotonoha" -srcfolder dmg -ov -format UDZO "sortie/Kotonoha-$VERSION-mac.dmg"
+          ditto -c -k --keepParent dist/Kotonoha.app "sortie/Kotonoha-$VERSION-mac.zip"
+          cd sortie
+          for f in *; do shasum -a 256 "$f" | cut -d' ' -f1 | tr -d '\n' > "$f.sha256"; echo "$f : $(cat "$f.sha256")"; done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: sortie/*
+          if-no-files-found: error
+
+  publier:
+    # Publie dès que Windows est prêt ; les fichiers Mac sont ajoutés s'ils ont pu être construits.
+    needs: [verifier, windows, macos]
+    if: always() && needs.verifier.outputs.deja != '1' && needs.windows.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.verifier.outputs.version }}
+      GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: fichiers
+          merge-multiple: true
+      - name: Publier dans le dépôt public des versions
+        run: |
+          ls -la fichiers
+          # Brouillon laissé par une tentative ratée : on le retire avant de republier
+          gh release delete "v$VERSION" --repo "$DEPOT_VERSIONS" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$VERSION" fichiers/* --repo "$DEPOT_VERSIONS" \
+            --title "Kotonoha $VERSION" --notes-file NOUVEAUTES.md
+      - name: Page d'accueil du dépôt des versions
+        run: |
+          sha=$(gh api "repos/$DEPOT_VERSIONS/contents/README.md" --jq .sha 2>/dev/null || true)
+          b64=$(base64 -w0 installateur/README-versions.md)
+          gh api -X PUT "repos/$DEPOT_VERSIONS/contents/README.md" -f message="Kotonoha $VERSION" \
+            -f content="$b64" ${sha:+-f sha="$sha"} > /dev/null

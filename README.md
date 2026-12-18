@@ -30,6 +30,9 @@ la structure des kanji… jusqu'aux haïkus de Bashō, Buson et Issa. Chaque que
 
 - **PC (Windows)** : installateur `Kotonoha-Setup-x.y.z.exe` publié sur `kotonoha-releases` (voir `MISE_EN_PLACE.md`).
   Mises à jour depuis le jeu, sauvegarde dans `%APPDATA%\Kotonoha` (copies de secours des 10 derniers jours).
+- **Mac (puce Apple, macOS 12+)** : `Kotonoha-x.y.z-mac.dmg` sur `kotonoha-releases` (app non signée : clic droit →
+  Ouvrir au premier lancement). Mises à jour depuis le jeu (`Kotonoha-x.y.z-mac.zip`), sauvegarde dans
+  `~/Library/Application Support/Kotonoha`.
 - **Navigateur** : le dossier `web/` est un site statique, jouable tel quel (`python -m http.server --directory web`).
 - **En développement** : `pip install -r requirements.txt` puis `python main.py`.
 
@@ -47,7 +50,7 @@ web/                le jeu (HTML/CSS/JS sans dépendance)
                     illustrations en SVG), audio (voix, bruitages, musique), decor (thèmes, particules)…
 kotonoha/           l'appli PC : pont Python ↔ jeu, sauvegarde, serveur local, mises à jour
 main.py             point d'entrée PC (--auto-test pour la construction automatique)
-installateur/       Inno Setup (vérifie aussi la présence de WebView2)
+installateur/       Inno Setup pour Windows (vérifie aussi la présence de WebView2) ; l'app Mac est faite par la CI
 tests/              parcours complet automatisé (Playwright) et test de l'appli PC
 ```
 
@@ -63,7 +66,8 @@ tests/              parcours complet automatisé (Playwright) et test de l'appli
    (`pip install pyopenjtalk-plus fonttools brotli`, ffmpeg ; les polices viennent d'un clone de google/fonts).
 4. `python -m http.server 8765 --directory web` puis `python tests/test_parcours.py` : joue toutes les lettres.
 
-Règle d'or : un mot nouveau doit pouvoir se deviner (image, nombre, contraste avec un mot connu, répétition).
+Règle d'or : un mot nouveau se déduit de ce qu'on sait déjà (nombre, définition faite de mots connus, contraste,
+répétition) ; les figures illustrent après coup (`"apres": [("poly:5", "五角形 です 。")]`), elles ne font pas deviner.
 La construction affiche la liste des mots qui apparaissent pour la première fois dans une question.
 
 ## Crédits
