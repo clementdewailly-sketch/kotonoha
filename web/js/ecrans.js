@@ -5,7 +5,7 @@ import { el, vider } from "./ui.js";
 import { phraseEl, libelle, rubyMot } from "./texte.js";
 import { ficheKana } from "./fiche.js";
 import { SUCCES, serie } from "./succes.js";
-import { appliquerTheme, fleur } from "./decor.js";
+import { appliquerTheme } from "./decor.js";
 import { vignette, paysageTitre } from "./illustrations.js";
 import { aller } from "./main.js";
 import { jouerSegments, son, musiqueDemarrer } from "./audio.js";
@@ -25,11 +25,8 @@ export function ecranTitre(app) {
   const titre = el("h1.grand-titre", { lang: "ja" }, el("span.t1", {}, "言"), el("span.t2", {}, "の"), el("span.t3", {}, "葉"));
   const principal = el("button.bouton.principal.grand", { onclick: () => (courant ? aller("lettre", courant) : aller("carte")) },
     commence ? libelle("つづける", "continuer") : libelle("はじめる", "commencer"));
-  const finies = ordre.filter((o) => messageFini(o.msg.id)).length;
-  const arbre = E.reglages.style === "sakura" ? arbreSakura(finies / ordre.length) : null;
-  const paysage = E.reglages.style === "ancien" ? el("div.paysage-titre-cadre", { html: paysageTitre() }) : null;
+  const paysage = E.reglages.style !== "moderne" ? el("div.paysage-titre-cadre", { html: paysageTitre(E.reglages.style) }) : null;
   app.append(el("section.ecran.ecran-titre", {},
-    arbre,
     el("div.titre-composition", {},
       titre,
       el("p.sous-titre", {}, "Kotonoha"),
@@ -39,39 +36,6 @@ export function ecranTitre(app) {
         el("button.bouton.discret", { onclick: () => aller("carte") }, libelle("てがみ", "lettres")),
         el("button.bouton.discret", { onclick: () => aller("sauvegardes") }, libelle("セーブ", "parties")),
         el("button.bouton.discret", { onclick: () => aller("reglages") }, libelle("せってい", "réglages")))), paysage));
-}
-
-// le cerisier de l'écran titre fleurit avec les lettres terminées (un bouton devient fleur à chaque lettre)
-const POSITIONS_FLEURS = (() => {
-  let x = 12345;
-  const r = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
-  const pts = [];
-  const bouts = [[60, 120], [95, 70], [150, 45], [210, 40], [265, 60], [300, 105], [120, 140], [240, 120], [180, 90], [330, 150], [35, 170]];
-  for (let i = 0; i < 60; i++) {
-    const [bx, by] = bouts[i % bouts.length];
-    pts.push([bx + (r() - 0.5) * 56, by + (r() - 0.5) * 40, 7 + r() * 5]);
-  }
-  return pts;
-})();
-
-function arbreSakura(ratio) {
-  const ouvertes = Math.round(ratio * POSITIONS_FLEURS.length);
-  let fleurs = "";
-  POSITIONS_FLEURS.forEach(([x, y, t], i) => { fleurs += fleur(x, y, i < ouvertes ? t : t * 0.6, i < ouvertes); });
-  const svg = `<svg viewBox="0 0 360 400" aria-hidden="true">
-    <path d="M190 400 C 186 330, 196 290, 180 240 C 168 200, 150 170, 120 140" fill="none" stroke="var(--branche)" stroke-width="22" stroke-linecap="round"/>
-    <path d="M180 240 C 210 200, 250 170, 300 105" fill="none" stroke="var(--branche)" stroke-width="13" stroke-linecap="round"/>
-    <path d="M176 228 C 170 160, 180 100, 210 40" fill="none" stroke="var(--branche)" stroke-width="11" stroke-linecap="round"/>
-    <path d="M150 172 C 120 150, 90 110, 95 70" fill="none" stroke="var(--branche)" stroke-width="7" stroke-linecap="round"/>
-    <path d="M184 120 C 165 90, 155 70, 150 45" fill="none" stroke="var(--branche)" stroke-width="5" stroke-linecap="round"/>
-    <path d="M232 168 C 260 160, 300 160, 330 150" fill="none" stroke="var(--branche)" stroke-width="5" stroke-linecap="round"/>
-    <path d="M128 148 C 90 150, 60 160, 35 170" fill="none" stroke="var(--branche)" stroke-width="5" stroke-linecap="round"/>
-    <path d="M200 140 C 230 110, 250 80, 265 60" fill="none" stroke="var(--branche)" stroke-width="4" stroke-linecap="round"/>
-    <path d="M195 210 C 210 160, 230 140, 240 120" fill="none" stroke="var(--branche)" stroke-width="4" stroke-linecap="round"/>
-    ${fleurs}</svg>`;
-  const d = el("div.arbre-titre");
-  d.innerHTML = svg;
-  return d;
 }
 
 // ------------------------------------------------------------------ carte (plan de ligne / chemin)

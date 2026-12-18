@@ -1,5 +1,19 @@
 # Nouveautés
 
+## Nouveautés de la version 1.3.0
+
+- **De vraies estampes** : chaque chapitre s'ouvre sur une gravure de l'époque d'Edo, choisie pour son thème
+  (Hiroshige, Hokusai, Utamaro, Kubo Shunman) : Nihonbashi au matin pour les premiers nombres, le premier
+  soleil de l'année pour le temps, la Grande Vague pour la nature, une grue pour les êtres vivants, la boutique
+  Mitsui pour les achats, Ejiri pour les lieux, une calligraphie du Nouvel An pour les kanji, une jeune femme
+  lisant une lettre, un poème des Cent poètes, les cerisiers du soir. Le Fuji rouge se lève derrière le titre
+  du style ancien. Images du domaine public (The Metropolitan Museum of Art, Open Access, CC0), créditées
+  dans les réglages ; chaque style les teinte légèrement.
+- **Style 桜 sakura refait** : plus de branches ni d'arbre dessinés. Un papier rosé en dégradé, les
+  *Cerisiers de Yoshino* de Hokusai derrière le titre, une ligne fine sur la carte où chaque lettre
+  terminée devient une fleur, des lettres sur papier ligné avec un liseré rose. Les palettes 春, 夜桜 et
+  花筏 ont été revues.
+
 ## Nouveautés de la version 1.2.0
 
 - **Trois parties (セーブ)** : depuis l'écran titre ou les réglages, commence une nouvelle partie dans un
@@ -9,12 +23,7 @@
   (même fausse : elle est en italique et soulignée tant qu'elle n'est pas validée, suivie de ✓ quand
   elle l'est), sinon le français. Réglage 説明 : メモ (tes notes, sinon le français), メモ だけ (tes notes
   seulement, pour l'immersion totale), フランス語 ou なし.
-- **Vignettes d'estampe** : chaque chapitre a sa gravure, dessinée à la manière des ukiyo-e (trait d'encre,
-  aplats, ciel en dégradé *ichimonji bokashi*) : le soroban, le cadran solaire, le Fuji, la grue et la tortue,
-  la boutique au rideau noren, le torii, la pierre à encre, la lettre nouée, le vieil étang, la lune.
-  Elles ornent la carte et ouvrent la première lettre de chaque chapitre, et le Fuji se lève derrière le
-  titre du style ancien. Chaque style et chaque palette les repeint (pigments d'Edo, roses du sakura,
-  aplats du moderne).
+- Vignettes dessinées pour chaque chapitre (remplacées par de vraies estampes en 1.3.0).
 
 ## Nouveautés de la version 1.1.0
 

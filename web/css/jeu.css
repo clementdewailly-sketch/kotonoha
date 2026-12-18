@@ -83,31 +83,6 @@ body[data-style="moderne"][data-palette="matcha"] {
   --nav: #f4f6ef; --nav-texte: #1f3326; --sur-fond: #1f3326; --led: #ffb347;
 }
 
-/* ------------------------------------------------------------------ couleurs des vignettes (estampes)
-   ancien : pigments d'Edo (藍 indigo, 紅 rouge, 黄蘗 jaune, 墨 encre, 胡粉 blanc d'huître) ;
-   sakura : les mêmes dessins en roses et lilas ; moderne : aplats francs, trait plus fin. */
-body {
-  --ill-fond: #f3ead3; --ill-ciel: #2f5f8e; --ill-nuit: #1d2840; --ill-trait: #2b2520; --ill-ep: 2;
-  --ill-rouge: #c4412f; --ill-blanc: #fbf7ee; --ill-bleu: #1f4f7c; --ill-mer: #2c5d88; --ill-montagne: #4a6c8f;
-  --ill-vert: #5f7f45; --ill-vert-clair: #a7bb7a; --ill-brun: #7c5230; --ill-bois: #b98a58; --ill-sombre: #3b3530;
-  --ill-gris: #9a9488; --ill-or: #d6a33c; --ill-rose: #eeb9c3; --ill-sable: #e2cfa2;
-}
-body[data-palette="ai"] { --ill-fond: #ede4d0; --ill-ciel: #1d3e66; }
-body[data-style="sakura"] {
-  --ill-fond: #fdf3f3; --ill-ciel: #d987a3; --ill-nuit: #2a2140; --ill-trait: #4a3440; --ill-rouge: #c2456a;
-  --ill-bleu: #6a6aa6; --ill-mer: #8a8cc0; --ill-montagne: #8d84b8; --ill-vert: #7e9a5c; --ill-vert-clair: #c4d39b;
-  --ill-rose: #f6c3cf; --ill-sable: #f1dccf; --ill-sombre: #5a4450;
-}
-body[data-style="sakura"][data-palette="hanaikada"] { --ill-ciel: #5f9fb0; --ill-mer: #4f8ea0; }
-body[data-style="moderne"] {
-  --ill-fond: #f6f7f4; --ill-ciel: #2f8be0; --ill-nuit: #1b2546; --ill-trait: #18212d; --ill-ep: 1.4;
-  --ill-rouge: #e5383b; --ill-bleu: #15407d; --ill-mer: #1e88c8; --ill-montagne: #3f6aa5; --ill-vert: #2fa36b;
-  --ill-vert-clair: #9fdab7; --ill-brun: #8a5530; --ill-bois: #d39b62; --ill-sombre: #2d3142; --ill-or: #f2b632;
-  --ill-rose: #f7a8bb; --ill-sable: #ecdfc4;
-}
-body[data-palette="yoru"] { --ill-fond: #263040; --ill-ciel: #3b5a8a; --ill-trait: #0b0d12; }
-body[data-palette="matcha"] { --ill-ciel: #5f9a6a; --ill-mer: #3f8a7a; }
-
 /* ------------------------------------------------------------------ base */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -780,105 +755,74 @@ button.kana-case:hover { border-color: var(--accent); }
 @media (max-width: 640px) { .choix-styles.compact .carte-style { font-size: .82rem; } }
 .lettre-outils .libelle { white-space: nowrap; }
 
-/* ------------------------------------------------------------------ 桜 sakura : cerisiers en fleurs, pinceau et écriture manuscrite */
+/* ------------------------------------------------------------------ 桜 sakura : papier rosé, pinceau et écriture manuscrite,
+   une estampe de cerisiers (Hokusai, Yoshino) derrière le titre, des pétales qui tombent. Peu d'ornements : la couleur suffit. */
 body[data-style="sakura"] {
   --police-titre: "K Pinceau", "K Manuscrit", serif;
   --police-ui: "K Manuscrit", "K Rond", sans-serif;
   --rayon: 14px;
   --c-rose: #f5b8c6; --c-rose-fonce: #d45d7d;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='160'%3E%3Cg fill='%23e88aa3' fill-opacity='.16'%3E%3Cpath d='M20 30c6-8 16-6 16 2s-10 10-16-2z'/%3E%3Cpath d='M120 20c7-5 15 0 12 7s-12 6-12-7z'/%3E%3Cpath d='M80 100c6-8 16-6 16 2s-10 10-16-2z' transform='rotate(40 88 104)'/%3E%3Cpath d='M150 120c7-5 15 0 12 7s-12 6-12-7z'/%3E%3Cpath d='M30 135c5-6 12-4 12 2s-8 7-12-2z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 180px 160px;
 }
 body[data-style="sakura"][data-palette="haru"] {
-  --fond: #f6e4e6; --papier: #fffaf8; --papier-2: #fbeeee; --encre: #3d2a33; --encre-douce: #7e6470;
-  --accent: #c2456a; --accent-doux: #f8dbe2; --accent2: #5e7a4a; --ligne: #efcdd4; --or: #b98a3a;
+  --fond: #f7e9eb; --papier: #fffaf8; --papier-2: #fbf0f0; --encre: #3d2a33; --encre-douce: #7e6470;
+  --accent: #b8405f; --accent-doux: #f8dfe5; --accent2: #5e7a4a; --ligne: #eed3d9; --or: #b98a3a;
   --nav: #fffaf8; --nav-texte: #3d2a33; --sur-fond: #3d2a33; --sur-fond-douce: #8a6c78;
-  --petale: #f7c3cf; --coeur-fleur: #d9667f; --branche: #5e4440; --bouton-fleur: #e98aa0;
+  --petale: #f6c4cf; --coeur-fleur: #c9566f;
+  background-image: linear-gradient(180deg, #f4d9df 0, #f7e9eb 38vh, #faf2f0 100%);
 }
 body[data-style="sakura"][data-palette="yozakura"] {
-  --fond: #1b1626; --papier: #f8eff2; --papier-2: #f0e3e8; --encre: #2f2430; --encre-douce: #6f5a69;
-  --accent: #d2607f; --accent-doux: #f6d5de; --accent2: #6b5aa0; --ligne: #e2c7d1; --or: #e0b35a;
+  --fond: #1d1828; --papier: #f8eff2; --papier-2: #f0e3e8; --encre: #2f2430; --encre-douce: #6f5a69;
+  --accent: #c8587a; --accent-doux: #f6d5de; --accent2: #6b5aa0; --ligne: #e2c7d1; --or: #e0b35a;
   --nav: #15111d; --nav-texte: #f3e6ec; --sur-fond: #f3e6ec; --sur-fond-douce: #b8a6b4;
-  --petale: #f6cdd9; --coeur-fleur: #e7799a; --branche: #4a3846; --bouton-fleur: #c46a86;
+  --petale: #f3c9d5; --coeur-fleur: #d86b8b;
+  background-image: radial-gradient(ellipse at 50% -10%, #3a2c4a 0, transparent 60%), linear-gradient(180deg, #221b30, #1d1828 60%);
   color-scheme: dark;
 }
-body[data-style="sakura"][data-palette="yozakura"] { background-image: radial-gradient(circle at 82% 9%, rgba(255, 240, 214, .22) 0 3rem, rgba(255, 240, 214, .06) 3.1rem 4.6rem, transparent 4.7rem), radial-gradient(rgba(255,255,255,.35) 1px, transparent 1.5px); background-size: auto, 120px 110px; }
 body[data-style="sakura"][data-palette="hanaikada"] {
-  --fond: #d3e6e7; --papier: #fcf9f6; --papier-2: #f3eee9; --encre: #22363f; --encre-douce: #5c707a;
-  --accent: #c75a79; --accent-doux: #f6dce3; --accent2: #2f6f80; --ligne: #cddcdc; --or: #b98a3a;
+  --fond: #e3eeee; --papier: #fcf9f6; --papier-2: #f3eee9; --encre: #22363f; --encre-douce: #5c707a;
+  --accent: #bf5674; --accent-doux: #f6dce3; --accent2: #2f6f80; --ligne: #d3e0df; --or: #b98a3a;
   --nav: #fcf9f6; --nav-texte: #22363f; --sur-fond: #22363f; --sur-fond-douce: #557079;
-  --petale: #f8d2db; --coeur-fleur: #d77892; --branche: #4f3d39; --bouton-fleur: #e59ab0;
+  --petale: #f6cfd8; --coeur-fleur: #c96b85;
+  background-image: linear-gradient(180deg, #f4e4e8 0, #e9f0ef 40vh, #dcebec 100%);
 }
-body[data-style="sakura"][data-palette="hanaikada"] {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cpath d='M0 60q27-14 55 0t55 0 55 0 55 0' fill='none' stroke='%232f6f80' stroke-opacity='.12' stroke-width='2'/%3E%3Cg fill='%23e88aa3' fill-opacity='.3'%3E%3Cpath d='M30 50c6-8 16-6 16 2s-10 10-16-2z'/%3E%3Cpath d='M150 70c7-5 15 0 12 7s-12 6-12-7z'/%3E%3Cpath d='M100 20c5-6 12-4 12 2s-8 7-12-2z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 220px 120px;
-}
-#branches { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-#branches svg { position: absolute; width: min(40vw, 400px); height: auto; opacity: .45; transition: opacity .6s; }
-body:is([data-ecran="titre"], [data-ecran="intro"]) #branches svg { opacity: .95; }
-#branches .branche-haut { top: -10px; right: -10px; transform: scaleX(-1); }
-#branches .branche-bas { bottom: -14px; left: 0; transform: scaleY(-1); }
-@media (min-width: 900px) { #branches .branche-bas { left: 5.6rem; } }
-@media (max-width: 640px) { #branches svg { width: 62vw; opacity: .35; } #branches .branche-bas { display: none; } }
-body[data-style="sakura"][data-palette="yozakura"] #branches svg { filter: drop-shadow(0 0 10px rgba(246, 205, 217, .25)); }
-body[data-style="sakura"] #nav { box-shadow: 2px 0 0 color-mix(in srgb, var(--accent) 25%, transparent); }
-body[data-style="sakura"] .nav-maison { border-radius: 50%; }
-body[data-style="sakura"] .nav-bouton.actif .nav-icone { border-radius: 50%; }
+body[data-style="sakura"] { background-attachment: fixed; }
+body[data-style="sakura"] #nav { box-shadow: 1px 0 0 var(--ligne); }
+body[data-style="sakura"] .nav-maison, body[data-style="sakura"] .nav-bouton.actif .nav-icone { border-radius: 50%; }
 body[data-style="sakura"] .bouton { border-radius: 999px; }
-body[data-style="sakura"] .bouton.principal { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 80%, transparent); }
+body[data-style="sakura"] .bouton.principal { box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--accent) 90%, transparent); }
 body[data-style="sakura"] h1 { color: var(--sur-fond); }
-body[data-style="sakura"] .sceau, body[data-style="sakura"] .mini-sceau, body[data-style="sakura"] .sceau-hana, body[data-style="sakura"] .sceau-mini {
-  border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%; transform: rotate(-6deg);
-}
-/* titre : le cerisier fleurit avec les lettres terminées */
-body[data-style="sakura"] .ecran-titre { position: relative; }
-.arbre-titre { position: absolute; inset: 0 0 auto 0; display: grid; place-items: center; pointer-events: none; z-index: 0; }
-.arbre-titre svg { width: min(92vw, 30rem); height: auto; margin-top: 1vh; opacity: .9; }
-body[data-palette="yozakura"] .arbre-titre svg { filter: drop-shadow(0 0 18px rgba(246, 205, 217, .3)); }
-body[data-style="sakura"] .titre-composition, body[data-style="sakura"] .titre-bas { z-index: 1; }
-body[data-style="sakura"] .titre-composition { isolation: isolate; }
-body[data-style="sakura"] .titre-composition::before {
-  content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: 15rem; height: 26rem; transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fond) 92%, transparent) 55%, transparent); pointer-events: none;
-}
-@media (min-width: 760px) { .arbre-titre svg { transform: translateX(-34%); width: min(70vw, 34rem); } }
-body[data-style="sakura"] .ecran-titre .grand-titre { writing-mode: vertical-rl; font-size: clamp(4.6rem, 15vw, 8.5rem); text-shadow: 0 0 18px var(--fond), 0 0 6px var(--fond); }
+body[data-style="sakura"] :is(.sceau, .mini-sceau, .sceau-hana, .sceau-mini, .sceau-titre) { border-radius: 50%; transform: none; }
+/* titre : l'estampe derrière, le titre au pinceau devant */
+body[data-style="sakura"] .ecran-titre .grand-titre { writing-mode: vertical-rl; font-size: clamp(4.6rem, 15vw, 8.5rem); text-shadow: 0 0 22px var(--fond), 0 0 8px var(--fond); }
 body[data-style="sakura"] .ecran-titre .grand-titre .t2 { font-size: .5em; margin: .12em 0; color: var(--accent); }
-body[data-style="sakura"] .sceau-titre { border-radius: 50%; position: absolute; left: calc(50% + 3.4rem); top: 60%; transform: rotate(-8deg); }
-body[data-style="sakura"] .tableau-depart { background: color-mix(in srgb, var(--papier) 82%, transparent); border-radius: 999px; padding: .5rem 1.6rem; backdrop-filter: blur(3px); }
+body[data-style="sakura"] .sceau-titre { position: absolute; left: calc(50% + 3.2rem); top: 58%; }
+body[data-style="sakura"] .tableau-depart { background: color-mix(in srgb, var(--papier) 85%, transparent); border-radius: 999px; padding: .5rem 1.6rem; backdrop-filter: blur(3px); }
 body[data-style="sakura"] .tableau-depart, body[data-style="sakura"] .tableau-valeur { color: var(--encre); }
-/* carte : chaque chapitre est une branche ; une lettre finie, une fleur ; la lettre en cours, un bouton qui gonfle */
-body[data-style="sakura"] .ligne-chapitre { --ligne-chapitre: var(--branche); border: 0; box-shadow: 0 1px 0 var(--ligne), 0 12px 30px -24px rgba(0,0,0,.5); }
+/* carte : une ligne fine, les lettres finies deviennent des fleurs, la lettre en cours est un bouton qui gonfle */
+body[data-style="sakura"] .ligne-chapitre { --ligne-chapitre: var(--accent); border: 1px solid var(--ligne); box-shadow: 0 12px 30px -26px rgba(0,0,0,.5); }
 body[data-style="sakura"] .chapitre-code { background: var(--accent); color: var(--papier); border-radius: 50%; transform: none; }
-body[data-style="sakura"] .station-carte::before { height: 5px; border: 0; top: 1.05rem; border-radius: 99px; background: var(--branche); }
-body[data-style="sakura"] .station-carte.fermee::before { background: color-mix(in srgb, var(--branche) 35%, transparent); }
-body[data-style="sakura"] .pastille { border: 0; background: #8fae6b; color: #fff; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; width: 1.7rem; height: 2.1rem; margin-top: .05rem; font-family: var(--police-ui); }
-body[data-style="sakura"] .station-carte.fermee .pastille { background: color-mix(in srgb, #8fae6b 45%, var(--papier)); color: transparent; width: 1.2rem; height: 1.5rem; margin-top: .35rem; }
-body[data-style="sakura"] .station-carte.actuelle .pastille { background: var(--bouton-fleur); animation: bourgeon 2s ease-in-out infinite; }
-@keyframes bourgeon { 50% { transform: scale(1.15); box-shadow: 0 0 0 7px color-mix(in srgb, var(--bouton-fleur) 25%, transparent); } }
+body[data-style="sakura"] .station-carte::before { height: 2px; border: 0; top: 1.1rem; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+body[data-style="sakura"] .station-carte.fermee::before { background: var(--ligne); }
+body[data-style="sakura"] .pastille { border: 1.5px solid color-mix(in srgb, var(--accent) 50%, transparent); background: var(--papier); color: var(--accent); width: 1.9rem; height: 1.9rem; margin-top: .15rem; font-family: var(--police-ui); }
+body[data-style="sakura"] .station-carte.fermee .pastille { border-color: var(--ligne); color: transparent; width: 1rem; height: 1rem; margin-top: .6rem; }
+body[data-style="sakura"] .station-carte.actuelle .pastille { background: var(--accent-doux); border-color: var(--accent); animation: bourgeon 2.4s ease-in-out infinite; }
+@keyframes bourgeon { 50% { transform: scale(1.12); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 15%, transparent); } }
 body[data-style="sakura"] .station-carte.finie .pastille {
-  width: 2.6rem; height: 2.6rem; margin-top: -.2rem; border-radius: 0; color: var(--encre); background: var(--petale); font-size: .8rem;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='14'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3Ccircle r='14'/%3E%3C/svg%3E") center / contain no-repeat;
-  background-image: radial-gradient(circle, var(--coeur-fleur) 0 14%, transparent 15%);
+  width: 2.5rem; height: 2.5rem; margin-top: -.2rem; border: 0; border-radius: 0; color: transparent; background: var(--petale);
+  background-image: radial-gradient(circle, var(--coeur-fleur) 0 13%, transparent 14%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 body[data-style="sakura"] .chapitre-nom { font-family: var(--police-titre); font-size: 1.35rem; }
 body[data-style="sakura"] .station-code { background: var(--accent); border-radius: 999px; font-family: var(--police-ui); }
-/* lettre : une carte postale de printemps */
+/* lettre : papier ligné, un liseré rose en tête */
 body[data-style="sakura"] .lettre {
-  background: var(--papier); border-radius: 18px; border: 1.5px solid var(--ligne);
-  background-image: linear-gradient(transparent calc(2.1em - 1px), color-mix(in srgb, var(--accent) 14%, transparent) 0); background-size: 100% 2.1em; background-position: 0 1.55em;
-}
-body[data-style="sakura"] .lettre::after {
-  content: ""; position: absolute; top: -14px; right: 18px; width: 54px; height: 54px; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23f4b2c2'%3E%3Cg id='p'%3E%3Cpath d='M0 0C-22-18-18-46 0-44l4 6 4-6C22-46 22-18 0 0z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(72)'/%3E%3Cuse href='%23p' transform='rotate(144)'/%3E%3Cuse href='%23p' transform='rotate(216)'/%3E%3Cuse href='%23p' transform='rotate(288)'/%3E%3C/g%3E%3Ccircle r='10' fill='%23d9667f'/%3E%3C/svg%3E") center / contain no-repeat;
-  transform: rotate(12deg);
+  background: var(--papier); border-radius: 16px; border: 1px solid var(--ligne); border-top: 4px solid var(--petale);
+  background-image: linear-gradient(transparent calc(2.1em - 1px), color-mix(in srgb, var(--accent) 10%, transparent) 0); background-size: 100% 2.1em; background-position: 0 1.55em;
 }
 body[data-style="sakura"] .lettre-titre { font-family: var(--police-titre); }
-body[data-style="sakura"] .enigme, body[data-style="sakura"] .fenetre { border-radius: 18px; }
-body[data-style="sakura"] .option, body[data-style="sakura"] .tuile, body[data-style="sakura"] .touche, body[data-style="sakura"] .segment { border-radius: 12px; }
+body[data-style="sakura"] :is(.enigme, .fenetre) { border-radius: 16px; }
+body[data-style="sakura"] :is(.option, .tuile, .touche, .segment) { border-radius: 12px; }
 body[data-style="sakura"] .tampon-reussite span { border-radius: 50%; }
 .carte-style[data-style="sakura"] { background: #fff4f5; color: #3d2a33; font-family: "K Manuscrit", serif; border-top: 6px solid #f4b2c2; }
 .carte-style[data-style="sakura"] .carte-style-kanji { font-family: "K Pinceau", serif; color: #c2456a; }
@@ -932,22 +876,27 @@ body[data-style="sakura"] .tampon-reussite span { border-radius: 50%; }
 }
 .nav-bouton .note-menu, .bouton.principal .note-menu, .bouton.danger .note-menu, .nav-maison .note-menu { color: inherit; }
 
-/* ------------------------------------------------------------------ vignettes de chapitre */
-.vignette { display: block; width: 100%; height: 100%; }
+/* ------------------------------------------------------------------ estampes de chapitre (domaine public, Met Open Access) */
+.vignette { display: block; width: 100%; height: 100%; object-fit: cover; }
+body[data-style="sakura"] .vignette { filter: sepia(.15) saturate(.92) hue-rotate(-10deg) brightness(1.03); }
+body[data-style="moderne"] .vignette { filter: saturate(1.12) contrast(1.05); }
+body:is([data-palette="ai"], [data-palette="yoru"], [data-palette="yozakura"]) .vignette { filter: brightness(.9) saturate(.95); }
 .ligne-chapitre .vignette-cadre {
-  height: 5.2rem; margin: -1rem -1rem .7rem; overflow: hidden; border-radius: var(--rayon) var(--rayon) 0 0;
+  height: 5.6rem; margin: -1rem -1rem .7rem; overflow: hidden; border-radius: var(--rayon) var(--rayon) 0 0;
   border-bottom: 1px solid var(--ligne);
 }
-.ligne-chapitre.fermee .vignette-cadre { filter: grayscale(1) blur(1.5px); opacity: .5; }
-body[data-style="moderne"] .ligne-chapitre .vignette-cadre { margin-left: -1rem; }
-.lettre-vignette { width: min(100%, 24rem); aspect-ratio: 320 / 140; margin: 0 auto 1.2rem; border-radius: var(--rayon); overflow: hidden;
+.ligne-chapitre.fermee .vignette-cadre { filter: grayscale(1) blur(2px); opacity: .45; }
+.lettre-vignette { width: min(100%, 30rem); margin: 0 auto 1.2rem; }
+.lettre-vignette .cadre-estampe { aspect-ratio: 16 / 7; border-radius: var(--rayon); overflow: hidden;
   border: 6px solid var(--papier); outline: 1px solid var(--ligne); box-shadow: 0 14px 30px -22px rgba(0,0,0,.7); }
-@media (max-width: 640px) { .ligne-chapitre .vignette-cadre { height: 4.2rem; } }
-.paysage-titre-cadre { position: absolute; left: 0; right: 0; top: 2vh; height: 52vh; z-index: 0; pointer-events: none; opacity: .42;
+.lettre-vignette figcaption { margin-top: .35rem; text-align: center; font-size: .8rem; color: var(--sur-fond-douce, var(--encre-douce)); }
+@media (max-width: 640px) { .ligne-chapitre .vignette-cadre { height: 4.4rem; } }
+.paysage-titre-cadre { position: absolute; left: 0; right: 0; top: 2vh; height: 52vh; z-index: 0; pointer-events: none; opacity: .5;
   -webkit-mask: linear-gradient(#000 55%, transparent), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   -webkit-mask-composite: source-in; mask: linear-gradient(#000 55%, transparent), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-composite: intersect; }
-.paysage-titre-cadre svg { width: 100%; height: 100%; display: block; }
-body[data-style="ancien"] .ecran-titre { position: relative; }
-body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="ancien"] .ecran-titre .titre-bas { z-index: 1; }
+.paysage-titre-cadre .vignette { object-position: 50% 35%; }
+body:is([data-style="ancien"],[data-style="sakura"]) .ecran-titre { position: relative; }
+body:is([data-style="ancien"],[data-style="sakura"]) .ecran-titre :is(.titre-composition, .titre-bas) { position: relative; z-index: 1; }
+body[data-palette="yozakura"] .paysage-titre-cadre { opacity: .35; }
 body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="ancien"] .ecran-titre .titre-bas { position: relative; z-index: 1; }

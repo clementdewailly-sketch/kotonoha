@@ -6,6 +6,7 @@ import { appliquerTheme, PALETTES, POLICES, STYLES } from "./decor.js";
 import { musiqueDemarrer, musiqueVolume, son, jouerSegments, MORCEAUX } from "./audio.js";
 import { rendreEnigme } from "./enigmes.js";
 import { libelle } from "./texte.js";
+import { ESTAMPES } from "./illustrations.js";
 import * as P from "./plateforme.js";
 import { aller, etatMaj } from "./main.js";
 
@@ -94,7 +95,9 @@ export function ecranReglages(app) {
     el("p", {}, "声 — HTS Voice « Mei » (MMDAgent, Nagoya Institute of Technology, CC BY 3.0), Open JTalk / pyopenjtalk."),
     el("p", {}, "文字 — Shippori Mincho, Yuji Syuku, Klee One, Zen Maru Gothic, Zen Kaku Gothic New, DotGothic16 (SIL Open Font License)."),
     el("p", {}, "俳句 — 松尾芭蕉, 与謝蕪村, 小林一茶 ; いろは ; さくらさくら (日本古謡)."),
-    el("p", {}, "音楽・絵 — Kotonoha.")));
+    el("p", {}, "絵 — estampes de l'époque d'Edo, domaine public : The Metropolitan Museum of Art, Open Access (CC0)."),
+    el("ul.credits-estampes", {}, Object.entries(ESTAMPES).map(([, e]) => el("li", {}, e.fr))),
+    el("p", {}, "音楽 — Kotonoha.")));
 
   app.append(ecran);
 }
