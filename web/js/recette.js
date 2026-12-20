@@ -8,47 +8,54 @@ import { el } from "./ui.js";
 const KANJI = /[\u4e00-\u9fff々]/;
 const TEINTES = ["var(--accent2)", "var(--accent)", "var(--or)", "#5c7a55", "#7a5c8a", "#3f7f86"];
 
-// 行きます → 行 + きます ; 面積 → 面 + 積
+// 面積 → 面 + 積 ; 行きます → 行 + き + ま + す : chaque caractère est un petit sceau qu'on peut annoter
 export function unites(s) {
-  const out = [];
-  for (const c of s) {
-    const k = KANJI.test(c);
-    const der = out[out.length - 1];
-    if (!k && der && !der.k) der.t += c;
-    else out.push({ t: c, k });
-  }
-  return out;
+  return [...s].map((c) => ({ t: c, k: KANJI.test(c) }));
 }
 
-export const aUneRecette = (m) => !!m && m.n !== "nombre" && unites(m.s).length >= 2 && unites(m.s).some((u) => u.k);
+export const aUneRecette = (m) => !!m && m.n !== "nombre" && m.s.length >= 2 && unites(m.s).some((u) => u.k);
 
 const premiereLigne = (n) => n?.trim().split(/\n/)[0] || "";
+const infoDe = (u) => (u.k ? E.kanji[u.t] : E.kana?.[u.t]);
 
-function piece(u, i, ouvrirKanji, classe) {
-  const note = u.k ? premiereLigne(E.kanji[u.t]?.note) : "";
-  const ok = u.k && E.kanji[u.t]?.ok;
-  const p = el(`span.r-piece.${classe}${u.k ? "" : ".kana"}${ok ? ".ok" : ""}`, { style: { "--i": i, "--c": TEINTES[i % TEINTES.length] } },
+function majPiece(p) {
+  const u = { t: p.dataset.c, k: p.dataset.kanji === "1" };
+  const info = infoDe(u);
+  p.classList.toggle("ok", !!info?.ok);
+  p.querySelector(".r-note").textContent = premiereLigne(info?.note) || "？";
+}
+
+// après une note écrite dans la fiche d'un kanji ou d'un kana : les petits sceaux se mettent à jour
+export function rafraichirRecettes() {
+  document.querySelectorAll(".r-petit[data-c]").forEach(majPiece);
+}
+
+function piece(u, i, { ouvrirKanji, ouvrirKana }) {
+  const p = el(`span.r-piece.r-petit${u.k ? "" : ".kana"}`,
+    { dataset: { c: u.t, kanji: u.k ? "1" : "0" }, role: "button", tabindex: "0", style: { "--i": i, "--c": TEINTES[i % TEINTES.length] } },
     el("span.r-k", { lang: "ja" }, u.t),
-    u.k ? el("span.r-note", {}, note || "？") : null);
-  if (u.k) {
-    p.setAttribute("role", "button");
-    p.tabIndex = 0;
-    p.addEventListener("click", (e) => { e.stopPropagation(); ouvrirKanji(u.t); });
-    p.addEventListener("keydown", (e) => { if (e.key === "Enter") ouvrirKanji(u.t); });
-  }
+    el("span.r-note", {}));
+  majPiece(p);
+  const ouvrir = () => (u.k ? ouvrirKanji : ouvrirKana)(u.t);
+  p.addEventListener("click", (e) => { e.stopPropagation(); ouvrir(); });
+  p.addEventListener("keydown", (e) => { if (e.key === "Enter") ouvrir(); });
   return p;
 }
 
-function hanko(id, m, us, ouvrirKanji) {
+function hanko(id, m, us, actions) {
   const n = us.length;
   const boite = el("div.recette.r-hanko", { style: { "--n": n } });
-  const sceau = el("span.r-sceau", {}, el(`span.r-sceau-jp${m.s.length > 3 ? ".long" : ""}`, { lang: "ja" }, m.s));
+  // toucher le grand sceau : écrire (ou corriger) la note du mot lui-même
+  const sceau = el("span.r-sceau", { role: "button", tabindex: "0", title: "Écrire ce que veut dire le mot",
+    onclick: (e) => { e.stopPropagation(); actions.ecrireMot(); } },
+  el(`span.r-sceau-jp${m.s.length > 3 ? ".long" : ""}`, { lang: "ja" }, m.s));
   const info = E.mots[id];
   boite.append(el("div.r-sceau-zone", {}, el("span.r-lumiere", { "aria-hidden": "true" }), sceau, info?.ok && info.note ? el("span.r-mot-note", {}, premiereLigne(info.note)) : null));
   const rang = el("div.r-petits");
+  const pas = n > 4 ? 2.6 : 3.4;
   us.forEach((u, i) => {
-    const p = piece(u, i, ouvrirKanji, "r-petit");
-    p.style.setProperty("--depart", `${((n - 1) / 2 - i) * 3.4}em`);
+    const p = piece(u, i, actions);
+    p.style.setProperty("--depart", `${((n - 1) / 2 - i) * pas}em`);
     p.style.setProperty("--rot", `${(i % 2 ? 4 : -5) + i}deg`);
     rang.append(p);
   });
@@ -56,15 +63,17 @@ function hanko(id, m, us, ouvrirKanji) {
   return boite;
 }
 
-export function recetteEl(id, ouvrirKanji) {
+// actions : { ouvrirKanji(k), ouvrirKana(k), ecrireMot() }
+export function recetteEl(id, actions) {
   const m = D.mots[id];
-  const r = hanko(id, m, unites(m.s), ouvrirKanji);
-  r.title = "Touche pour revoir le mélange";
-  r.addEventListener("click", () => {
+  const r = hanko(id, m, unites(m.s), actions);
+  const jouer = () => {
     r.classList.remove("joue");
     void r.offsetWidth;
     r.classList.add("joue");
-  });
-  requestAnimationFrame(() => r.classList.add("joue"));
+  };
+  // revoir l'animation : seulement avec ce bouton (le reste se touche pour écrire ses notes)
+  r.append(el("button.r-rejouer", { "aria-label": "Revoir l'animation", title: "Revoir l'animation", onclick: (e) => { e.stopPropagation(); jouer(); } }, "↻"));
+  requestAnimationFrame(jouer);
   return r;
 }

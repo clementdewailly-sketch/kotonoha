@@ -8,7 +8,7 @@ import { jouerMot, jouerPhrase, jouerKana, son } from "./audio.js";
 import { noteJuste as noteJusteMot } from "./verif.js";
 import { lireNombre } from "./nombres.js";
 import { verifierSucces } from "./succes.js";
-import { recetteEl, aUneRecette } from "./recette.js";
+import { recetteEl, aUneRecette, rafraichirRecettes } from "./recette.js";
 
 let surChangement = () => {};
 export function brancherChangement(f) {
@@ -138,7 +138,15 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   const kanjis = [...new Set([...m.s].filter((c) => KANJI_RE.test(c)))];
   if (aUneRecette(m)) {
     // le mot naît du mélange de ses caractères (avec tes notes sur chaque kanji)
-    const zone = el("div.zone-recette", {}, recetteEl(id, ficheKanji));
+    const zone = el("div.zone-recette", {}, recetteEl(id, {
+      ouvrirKanji: ficheKanji,
+      ouvrirKana: ficheKana,
+      ecrireMot: () => {
+        const z = corps.querySelector(".note-saisie");
+        z?.scrollIntoView({ behavior: "smooth", block: "center" });
+        z?.focus({ preventScroll: true });
+      },
+    }));
     const section = el("section", {}, el("h3", {}, libelle("漢字", "kanji")), zone);
     corps.append(section);
   } else if (kanjis.length) {
@@ -169,7 +177,7 @@ export function ficheKanji(k) {
   const d = D.kanji[k];
   const corps = el("div.fiche");
   corps.append(el("header.fiche-tete", {}, el("div.fiche-mot.kanji-grand", { lang: "ja" }, k)));
-  corps.append(blocNote(info, d ? d.h : [], { surSaisie: () => surChangement(k) }));
+  corps.append(blocNote(info, d ? d.h : [], { surSaisie: () => { surChangement(k); rafraichirRecettes(); } }));
   const mots = Object.keys(D.mots).filter((id) => D.mots[id].s.includes(k) && motVu(id));
   if (mots.length) corps.append(el("section", {}, el("h3", {}, libelle("ことば", "mots")), el("div.puces", {}, mots.map((id) => el("span.puce", {}, motEl(id))))));
   ouvrirFenetre(corps, { classe: "fenetre-fiche" });
@@ -181,7 +189,7 @@ export function ficheKana(k) {
   const corps = el("div.fiche");
   corps.append(el("header.fiche-tete", {}, el("div.fiche-mot.kana-grand", { lang: "ja" }, k),
     d?.a ? el("div.fiche-actions", {}, el("button.rond", { "aria-label": "きく (écouter)", onclick: () => jouerKana(k) }, "♪")) : null));
-  corps.append(blocNote(info, d ? d.h : [], { surSaisie: () => surChangement(k) }));
+  corps.append(blocNote(info, d ? d.h : [], { surSaisie: () => { surChangement(k); rafraichirRecettes(); } }));
   const mots = Object.keys(D.mots).filter((id) => motVu(id) && kanaDe(id).includes(k)).slice(0, 24);
   if (mots.length) corps.append(el("section", {}, el("h3", {}, libelle("ことば", "mots")), el("div.puces", {}, mots.map((id) => el("span.puce", {}, motEl(id))))));
   ouvrirFenetre(corps, { classe: "fenetre-fiche" });

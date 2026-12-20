@@ -1,5 +1,11 @@
 # Nouveautés
 
+## Nouveautés de la version 1.6.1
+
+- **Les sceaux se modifient tous** : après l'animation, chaque petit sceau ouvre sa fiche, kana compris
+  (行きます = 行 + き + ま + す), et ta note s'y met à jour dès que tu l'écris. Toucher le grand sceau
+  t'amène à la note du mot. L'animation ne se relance plus quand on touche le dessin : il y a le bouton ↻.
+
 ## Nouveautés de la version 1.6.0
 
 - **Les sceaux des mots** : dans la fiche d'un mot à plusieurs caractères (面積, 正方形, 行きます…), chaque

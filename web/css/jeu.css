@@ -961,6 +961,10 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
 .r-mot-note { font-size: .85em; color: var(--encre-douce); }
 /* はんこ : des sceaux pressés en un seul */
 .r-hanko { display: flex; flex-direction: column; align-items: center; gap: 1em; padding: .5em 0 .2em; }
+.recette { cursor: default; }
+.r-sceau { cursor: pointer; }
+.r-rejouer { position: absolute; top: 0; right: 0; width: 2em; height: 2em; border-radius: 50%; border: 1px solid var(--ligne);
+  background: var(--papier); color: var(--encre-douce); font: inherit; font-size: .95em; cursor: pointer; z-index: 3; }
 .r-sceau-zone { display: flex; flex-direction: column; align-items: center; gap: .35em; }
 .r-sceau { display: grid; place-items: center; min-width: 4.4em; min-height: 4.4em; padding: .4em .45em; border-radius: 8px;
   background: var(--accent); color: var(--papier); transform: rotate(-3deg);
