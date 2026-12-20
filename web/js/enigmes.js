@@ -1,5 +1,5 @@
 // Les énigmes : les questions de Hana. Chaque type a son interaction ; aucune ne traduit quoi que ce soit.
-import { D } from "./donnees.js";
+import { D, jeton, groupe } from "./donnees.js";
 import { E, sauver } from "./etat.js";
 import { el, svg, melanger, alea, vider, attendre } from "./ui.js";
 import { phraseEl, motEl, libelle } from "./texte.js";
@@ -378,7 +378,11 @@ function nombre(ctx) {
   const valider = el("button.bouton.principal", { onclick: () => {
     if (ctx.fini) return;
     const n = lireNombre(valeur);
-    if (n === e.a) ctx.reussir({ k: [ecrireNombre(n)] });
+    if (n === e.a) {
+      // la réponse s'affiche en mots : un seul (三), un groupe (#三百六十五), ou ses pièces une à une
+      const s = ecrireNombre(n), t = jeton(s);
+      ctx.reussir({ k: D.mots[t] || groupe(t) ? [t] : [...s] });
+    }
     else ctx.rater();
   } }, libelle("こたえる", "répondre"));
   ctx.indiceSuivant = () => {

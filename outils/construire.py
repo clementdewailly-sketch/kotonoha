@@ -64,7 +64,8 @@ def empreintes(sens):
 # ------------------------------------------------------------------ mots et phrases
 INDEX = {}  # surface -> [id]
 for cle, mot in M.MOTS.items():
-    INDEX.setdefault(mot["s"], []).append(cle)
+    if not (mot.get("compteur") and ":" in cle):  # 本:ほん, 日:にち… : pièces de groupes seulement
+        INDEX.setdefault(mot["s"], []).append(cle)
 NOMBRE_RE = re.compile(r"^[一二三四五六七八九十百千]+$")
 SIGNES_COMPTEURS = sorted(list(M.COMPTEURS) + ["日"], key=len, reverse=True)
 KANJI_NOMBRES = {c: i for i, c in enumerate("〇一二三四五六七八九")}
@@ -90,6 +91,104 @@ def valeur_nombre(s):
 ERREURS = []
 UTILISES = set()
 
+# ------------------------------------------------------------------ groupes (version 1.5)
+# 三百六十五日 → 三 百 六 十 五 日 : chaque pièce est un mot à part ; le groupe garde la lecture d'ensemble.
+GROUPES = {}  # surface -> {"s", "r", "p": [ids], "l": [lecture de chaque pièce]}
+SUFFIXES = sorted(M.PIECES, key=len, reverse=True)
+CHIFFRE_PIECE = {c: i for i, c in enumerate("〇一二三四五六七八九")}
+
+
+def pieces_nombre(s):
+    """Pièces d'un nombre écrit (三百六十五 → 三 百 六 十 五) et lecture de chacune (さん びゃく ろく じゅう ご)."""
+    if s == "ゼロ":
+        return ["ゼロ"], ["ゼロ"]
+    ids, lec = [], []
+    n = valeur_nombre(s)
+    for valeur, signe, base in ((1000, "千", "せん"), (100, "百", "ひゃく"), (10, "十", "じゅう")):
+        q, n = divmod(n, valeur)
+        if not q:
+            continue
+        if q > 1:
+            ids.append(M.mot_nombre(q))
+            lec.append({(1000, 3): "さん", (1000, 8): "はっ", (100, 6): "ろっ", (100, 8): "はっ"}.get(
+                (valeur, q), M.LECT_U[q]))
+        ids.append(M.mot_nombre(valeur))
+        lec.append({(1000, 3): "ぜん", (100, 3): "びゃく", (100, 6): "ぴゃく", (100, 8): "ぴゃく"}.get((valeur, q), base))
+    if n:
+        ids.append(M.mot_nombre(n))
+        lec.append(M.LECT_U[n])
+    assert "".join(lec) == M.lire_nombre(valeur_nombre(s)), s
+    return ids, lec
+
+
+def lire_prefixe(prefixe):
+    """Valeur d'un préfixe de compteur : None pour 何, -1 si ce n'est pas un nombre bien écrit."""
+    if prefixe == "何":
+        return None
+    if prefixe == "ゼロ":
+        return 0
+    if NOMBRE_RE.match(prefixe) and M.ecrire_nombre(valeur_nombre(prefixe)) == prefixe:
+        return valeur_nombre(prefixe)
+    return -1
+
+
+def lecture_groupe(tok, n, signe):
+    if tok in M.MOTS:
+        return M.MOTS[tok]["r"]
+    if signe in M.COMPTEURS or signe == "日":
+        return M.lecture_compteur(n, signe)
+    base = "なん" if n is None else "ゼロ" if n == 0 else M.lire_nombre(n)
+    if signe == "時":
+        return M.LECT_HEURE.get(n, base + "じ") if n else base + "じ"
+    if signe == "月":
+        return M.LECT_MOIS.get(n, base + "がつ") if n else base + "がつ"
+    return base + M.MOTS[M.PIECES[signe][0]]["r"]
+
+
+def decomposer(tok):
+    """(pièces, lecture de chaque pièce, lecture d'ensemble) si le jeton se sépare en mots, sinon None."""
+    if tok in M.GLUES or tok in PONCTUATION or tok[:1] in "%{":
+        return None
+    m = re.fullmatch(r"(.+)分の(.+)", tok)  # fractions : 三分の一 → 三 + 分の + 一
+    if m and lire_prefixe(m[1]) not in (None, -1) and lire_prefixe(m[2]) not in (None, -1):
+        a, la = pieces_nombre(m[1])
+        b, lb = pieces_nombre(m[2])
+        return a + ["分の"] + b, la + ["ぶんの"] + lb, "".join(la) + "ぶんの" + "".join(lb)
+    if tok.startswith("直角") and len(tok) > 2:  # 直角三角形 → 直角 + 三 + 角形
+        d = decomposer(tok[2:])
+        if d:
+            return ["直角"] + d[0], ["ちょっかく"] + d[1], "ちょっかく" + d[2]
+    for signe in SUFFIXES:
+        if not (tok.endswith(signe) and len(tok) > len(signe)):
+            continue
+        prefixe = tok[: -len(signe)]
+        n = lire_prefixe(prefixe)
+        if n == -1:
+            continue
+        ids, lec = (["何"], ["なん"]) if n is None else pieces_nombre(prefixe)
+        piece = M.PIECES[signe][0]
+        base = M.MOTS[piece]["r"]
+        tout = lecture_groupe(tok, n, signe)
+        # seules la dernière pièce du nombre et le compteur changent de son (いち+ふん → いっ+ぷん)
+        debut = "".join(lec[:-1])
+        reste = tout[len(debut):]
+        if not tout.startswith(debut) or len(reste) <= len(base):
+            ERREURS.append(f"lecture de groupe impossible à répartir : {tok} ({tout})")
+            return None
+        return ids + [piece], lec[:-1] + [reste[: -len(base)], reste[-len(base):]], tout
+    if NOMBRE_RE.match(tok) and len(tok) > 1 and lire_prefixe(tok) not in (None, -1):
+        ids, lec = pieces_nombre(tok)
+        if len(ids) > 1:
+            return ids, lec, "".join(lec)
+    return None
+
+
+def ids_de(t):
+    """Mots d'un jeton de phrase : un groupe « #… » en contient plusieurs, la ponctuation et les variables aucun."""
+    if t[0] == "#":
+        return GROUPES[t[1:]]["p"]
+    return [] if t[0] in "~$%" else [t]
+
 
 def resoudre(tok, ou):
     if tok in PONCTUATION:
@@ -101,6 +200,12 @@ def resoudre(tok, ou):
         if v not in VARIABLES:
             ERREURS.append(f"{ou} : variable inconnue {tok}")
         return "$" + v
+    d = decomposer(tok)
+    if d:
+        pieces, lectures, tout = d
+        GROUPES.setdefault(tok, {"s": tok, "r": tout, "p": pieces, "l": lectures})
+        UTILISES.update(pieces)
+        return "#" + tok
     if tok in M.MOTS:
         UTILISES.add(tok)
         return tok
@@ -234,6 +339,8 @@ VITESSE = 0.92
 
 def MOT(t):
     """Le mot d'un jeton (une suite de kana citée « %… » se comporte comme un mot sans fiche)."""
+    if t.startswith("#"):
+        return GROUPES[t[1:]]
     return {"s": t[1:], "r": t[1:]} if t.startswith("%") else M.MOTS[t]
 
 
@@ -253,7 +360,7 @@ def texte_tts(toks):
             ecrit.append(kata(t[1:]))
             attendu.append(t[1:])
             continue
-        mot = M.MOTS[t]
+        mot = MOT(t)
         ecrit.append(mot.get("tts", mot["s"]))
         attendu.append(mot.get("pron", mot["r"]))
     return "".join(ecrit), "".join(attendu)
@@ -273,7 +380,7 @@ def pron_attendue(toks):
     for t in toks:
         if t.startswith("~"):
             continue
-        mot = M.MOTS[t] if not t.startswith("%") else {"r": t[1:]}
+        mot = MOT(t)
         lec = mot.get("pron", mot["r"])
         if lec not in _pron_cache:
             _pron_cache[lec] = prononciation(kata(lec))
@@ -375,7 +482,7 @@ def audio_morceau(toks, ou):
 
 
 def audio_mot(cle):
-    mot = M.MOTS[cle]
+    mot = MOT(cle)
     texte = mot.get("tts", mot["s"])
     attendu = pron_attendue([cle])
     for essai in (texte, kata(mot.get("pron", mot["r"]))):
@@ -448,7 +555,9 @@ def main():
     jeux = ([f"{M.ecrire_nombre(n)}{u}" for u, m in (("分", 5), ("時間", 4), ("週間", 4), ("キロ", 5), ("年", 5))
              for n in range(1, m + 1)] + [f"{M.ecrire_nombre(n)}日" for n in range(1, 7)]
             + ["何秒", "何分", "何時間", "何日", "何グラム", "何か月", "何曜日", "あと", "まえ", "から", "すすむ", "と",
-               "一つ", "二つ", "上", "下", "右", "左", "へ", "いま", "何時", "半", "して", "ください", "わる", "かける"])
+               "一つ", "二つ", "上", "下", "右", "左", "へ", "いま", "何時", "半", "して", "ください", "わる", "かける"]
+            + [M.ecrire_nombre(n) for n in range(0, 21)] + ["百", "千"]
+            + [f"{M.ecrire_nombre(h)}時" for h in range(1, 13)])
     for t in jeux:
         resoudre(t, "mini-jeux")
 
@@ -484,25 +593,25 @@ def main():
         for m in ch["messages"]:
             textes = [l["t"] for l in m["lignes"] if "t" in l] + [m["titre"]]
             for p in textes:
-                for t in p["k"]:
-                    if not t[0] in "~$%" and t not in vus:
+                for t in [i for x in p["k"] for i in ids_de(x)]:
+                    if t not in vus:
                         vus.add(t)
                         premier[t] = m["id"]
             for e in m["enigmes"]:
                 for p in ([e["q"]] if "q" in e else []) + [o for o in e.get("opts", []) if "k" in o]:
-                    for t in p["k"]:
-                        if not t[0] in "~$%" and t not in vus:
+                    for t in [i for x in p["k"] for i in ids_de(x)]:
+                        if t not in vus:
                             inconnus.append((m["id"], t))
                             vus.add(t)
                             premier[t] = m["id"]
-                for t in e.get("tuiles", []):
-                    if not t[0] in "~$%" and t not in vus:
+                for t in [i for x in e.get("tuiles", []) for i in ids_de(x)]:
+                    if t not in vus:
                         inconnus.append((m["id"], t))
                         vus.add(t)
                         premier[t] = m["id"]
             for p in m["apres"]:
-                for t in p["k"]:
-                    if not t[0] in "~$%" and t not in vus:
+                for t in [i for x in p["k"] for i in ids_de(x)]:
+                    if t not in vus:
                         vus.add(t)
                         premier[t] = m["id"]
     print(f"Mots introduits dans les énigmes (à deviner par le contexte) : "
@@ -518,6 +627,8 @@ def main():
         for champ in ("img", "contraire", "groupe", "base"):
             if mot.get(champ):
                 d[champ] = mot[champ]
+        if mot.get("compteur"):
+            d["cp"] = 1
         if cle in defs:
             d["defn"] = defs[cle]
         if cle in premier:
@@ -537,7 +648,10 @@ def main():
         print("Kanji sans sens (contenu/kanji.py) :", "".join(sorted(manquants)))
 
     kana = {k: {"h": empreintes(v)} for k, v in KANA.items()}
-    donnees = {"version": 2, "chapitres": chapitres, "mots": mots, "kanji": kanji, "kana": kana, "tables": TABLES}
+    groupes = {s: {"s": g["s"], "r": g["r"], "p": g["p"],
+                   "ru": [ruby(M.MOTS[i]["s"], l) for i, l in zip(g["p"], g["l"])]} for s, g in GROUPES.items()}
+    donnees = {"version": 2, "chapitres": chapitres, "mots": mots, "groupes": groupes, "kanji": kanji, "kana": kana,
+               "tables": TABLES}
 
     if not args.rapide:
         print("Audio…")
@@ -546,6 +660,8 @@ def main():
             d["a"] = audio_mot(cle)
         for p in PHRASES:
             p["a"] = audio_phrase(p["k"])
+        for cle, g in groupes.items():
+            g["a"] = audio_mot("#" + cle)
         for k, d in kana.items():
             son = {"ゐ": "イ", "ゑ": "エ", "ヰ": "イ", "ヱ": "エ", "を": "オ", "ヲ": "オ", "ぢ": "ジ", "づ": "ズ",
                    "ヂ": "ジ", "ヅ": "ズ"}.get(k, kata(k))

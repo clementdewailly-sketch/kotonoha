@@ -45,8 +45,8 @@ function listeMots(zone) {
   const q = recherche.trim().toLowerCase();
   const ids = motsVus()
     .filter((id) => D.mots[id].n !== "ui" || E.mots[id].note)
-    // les nombres (三百六十五、六十分…) ont leur propre filtre pour ne pas noyer le carnet
-    .filter((id) => (filtre === "nombres") === (D.mots[id].n === "nombre"))
+    // les nombres ont leur propre filtre ; les compteurs (分、か月、本…) y sont aussi, en plus de la liste principale
+    .filter((id) => (filtre === "nombres" ? D.mots[id].n === "nombre" || D.mots[id].cp : D.mots[id].n !== "nombre"))
     .filter((id) => garde(E.mots[id]))
     .filter((id) => !q || D.mots[id].s.includes(q) || D.mots[id].r.includes(q) || (E.mots[id].note || "").toLowerCase().includes(q))
     .sort((a, b) => rangDe(a) - rangDe(b));

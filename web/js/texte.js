@@ -1,5 +1,5 @@
 // Affichage des phrases japonaises : chaque mot est cliquable, avec furigana et notes du joueur.
-import { D } from "./donnees.js";
+import { D, groupe } from "./donnees.js";
 import { E, infoMot, montrerNotesMenus } from "./etat.js";
 import { el, surAppuiLong } from "./ui.js";
 import { jouerPhrase, jouerNom, jouerMot, jouerKana } from "./audio.js";
@@ -19,13 +19,15 @@ export function afficherFurigana(id) {
   return !(E.mots[id] && E.mots[id].ok);
 }
 
-export function rubyMot(id, forcer) {
+// ru : furigana imposés (pièce d'un groupe : 一 lu いっ dans 一分), null pour aucun
+export function rubyMot(id, forcer, ru) {
   const m = D.mots[id];
   if (!m) return document.createTextNode(id);
-  if (!m.ru) return document.createTextNode(m.s);
+  const r = ru === undefined ? m.ru : ru;
+  if (!r) return document.createTextNode(m.s);
   const montrer = forcer ?? afficherFurigana(id);
   const frag = document.createDocumentFragment();
-  for (const [base, rt] of m.ru) {
+  for (const [base, rt] of r) {
     if (rt && montrer) frag.append(el("ruby", {}, base, el("rt", {}, rt)));
     else frag.append(base);
   }
@@ -38,8 +40,16 @@ function noteCourte(n) {
 }
 
 // Un mot. options : cliquable (ouvre la fiche au clic), sinon appui long / clic droit seulement
-export function motEl(tok, { cliquable = true, notes = true } = {}) {
+export function motEl(tok, { cliquable = true, notes = true, ru } = {}) {
   if (tok[0] === "~") return el("span.ponct", {}, tok.slice(1));
+  if (tok[0] === "#") {
+    // groupe : les mots restent collés (lecture d'ensemble), mais chacun a sa fiche et sa note
+    const g = groupe(tok);
+    if (!g) return el("span", {}, tok.slice(1));
+    const s = el("span.groupe-mots", { dataset: { g: tok.slice(1) } });
+    g.p.forEach((id, i) => s.append(motEl(id, { cliquable, notes, ru: g.ru[i] ?? null })));
+    return s;
+  }
   if (tok[0] === "%") {
     // suite de kana citée : chaque signe se fait entendre
     const s = el("span.kana-brut", { lang: "ja" });
@@ -58,7 +68,7 @@ export function motEl(tok, { cliquable = true, notes = true } = {}) {
       return s;
     }
     const id = E.vars[v];
-    return id && D.mots[id] ? motEl(id, { cliquable, notes }) : el("span.mot.vide", {}, "＿");
+    return id && (D.mots[id] || groupe(id)) ? motEl(id, { cliquable, notes }) : el("span.mot.vide", {}, "＿");
   }
   const m = D.mots[tok];
   if (!m) return el("span", {}, tok);
@@ -67,7 +77,8 @@ export function motEl(tok, { cliquable = true, notes = true } = {}) {
   const s = el("span.mot", { dataset: { id: tok }, tabindex: cliquable ? "0" : null, role: cliquable ? "button" : null });
   if (!note) s.classList.add("sans-note");
   if (info && info.ok) s.classList.add("valide");
-  s.append(el("span.jp", {}, rubyMot(tok)));
+  s._ru = ru;
+  s.append(el("span.jp", {}, rubyMot(tok, undefined, ru)));
   if (notes && note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(note)));
   if (cliquable) {
     s.addEventListener("click", (e) => { e.stopPropagation(); ouvrirFiche(tok); });
@@ -104,7 +115,7 @@ export function rafraichirMot(id) {
     s.classList.toggle("sans-note", !info.note);
     s.classList.toggle("valide", info.ok);
     const jp = s.querySelector(".jp");
-    if (jp) jp.replaceChildren(rubyMot(id));
+    if (jp) jp.replaceChildren(rubyMot(id, undefined, s._ru));
     s.querySelector(".note")?.remove();
     if (info.note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(info.note)));
   });

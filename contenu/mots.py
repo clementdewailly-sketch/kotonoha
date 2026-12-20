@@ -638,22 +638,26 @@ UNITES_SENS = {"本": ["doigts", "pattes", "jambes", "doigt", "patte", "jambe", 
                "羽": ["oiseaux", "oiseau"]}
 
 
+def lecture_compteur(n, signe):
+    """Lecture de « nombre + compteur », avec les changements de son (n=None : 何)."""
+    if signe == "日":
+        return "なんにち" if n is None else JOURS.get(n, ("ぜろ" if n == 0 else lire_nombre(n)) + "にち")
+    lecture, remplacements, _, _ = COMPTEURS[signe]
+    lec = ("なん" if n is None else "ゼロ" if n == 0 else lire_nombre(n)) + lecture
+    if signe == "さい" and n == 20:
+        lec = "はたち"
+    for a, b in remplacements:
+        if lec.endswith(a) and not (signe == "人" and n not in (1, 2, 4, None)):
+            lec = lec[: -len(a)] + b
+            break
+    return lec
+
+
 def compteur(n, signe):
     """Mot « nombre + compteur » (n=None : « 何 + compteur », la question). Renvoie son identifiant."""
-    if signe == "日":
-        s = ("何" if n is None else ecrire_nombre(n)) + "日"
-        lec = "なんにち" if n is None else JOURS.get(n, lire_nombre(n) + "にち")
-        fr1, frn = "jour", "jours"
-    else:
-        lecture, remplacements, fr1, frn = COMPTEURS[signe]
-        s = ("何" if n is None else ecrire_nombre(n)) + signe
-        lec = ("なん" if n is None else lire_nombre(n)) + lecture
-        if signe == "さい" and n == 20:
-            lec = "はたち"
-        for a, b in remplacements:
-            if lec.endswith(a) and not (signe == "人" and n not in (1, 2, 4, None)):
-                lec = lec[: -len(a)] + b
-                break
+    s = ("何" if n is None else ecrire_nombre(n)) + signe
+    lec = lecture_compteur(n, signe)
+    fr1, frn = ("jour", "jours") if signe == "日" else COMPTEURS[signe][2:4]
     if s in MOTS:
         return s
     if n is None:
@@ -889,3 +893,44 @@ for _cle, _defn in {
     "絶対値": "原点 から の 長さ です 。",
 }.items():
     MOTS[_cle]["defn"] = _defn
+
+
+# ---------------------------------------------------------------- compteurs et suffixes, mots à part (version 1.5)
+# 二か月 s'écrit 二 + か月 : chaque pièce est un mot du carnet ; le groupe garde la lecture complète (いっぷん…).
+# (signe: identifiant du mot, lecture seule, sens) — un mot existant de même lecture sert de pièce.
+PIECES = {
+    "分": ("分", None, None), "秒": ("秒", None, None), "時間": ("時間", None, None), "週間": ("週間", None, None),
+    "年": ("年", None, None), "円": ("円", None, None), "乗": ("乗", None, None),
+    "か月": ("か月", "かげつ", "mois; month; months; durée en mois; mois (durée)"),
+    "回": ("回", "かい", "fois; times; time; occurrence; reprise"),
+    "度": ("度", "ど", "degré; degrés; °; degree; degrees"),
+    "本": ("本:ほん", "ほん", "objet long; objets longs; long; doigt; doigts; patte; pattes; jambe; jambes; bâton; "
+                          "crayon; trait; côté; côtés; ligne; lignes; long objects; compteur des objets longs"),
+    "匹": ("匹", "ひき", "animal; animaux; bête; bêtes; petit animal; animals; compteur des animaux"),
+    "羽": ("羽", "わ", "oiseau; oiseaux; bird; birds; compteur des oiseaux"),
+    "さい": ("さい", "さい", "an; ans; âge; years old; ans d'âge; year old"),
+    "人": ("人:にん", "にん", "personne; personnes; people; gens; persons; compteur des personnes"),
+    "キロ": ("キロ", "キロ", "kilo; kilos; kg; kilogramme; kilogrammes; kilomètre; km"),
+    "グラム": ("グラム", "グラム", "gramme; grammes; g; gram"),
+    "メートル": ("メートル", "メートル", "mètre; mètres; m; meter; metre"),
+    "日": ("日:にち", "にち", "jour; jours; day; days; journée"),
+    "時": ("時", "じ", "heure; heures; h; o'clock; heure (horloge); hour"),
+    "月": ("月:がつ", "がつ", "mois; mois de l'année; month; e mois; ème mois; mois (nom)"),
+    "角形": ("角形", "かくけい", "-gone; gone; polygone; polygon; -gon; angles; côtés; à n côtés; à n angles"),
+    "分の": ("分の", "ぶんの", "sur; divisé par; fraction; over; partagé en; parts; / ; sur (fraction)"),
+}
+for _signe, (_id, _lec, _sens) in PIECES.items():
+    if _id in MOTS:
+        MOTS[_id]["compteur"] = True
+    else:
+        M(_signe, _lec, _sens, "suffixe", id=_id, groupe="かず", compteur=True)
+for _id, _defn in {
+    "角形": "三角形 は 角 が 三つ の かたち です 。 四角形 は 角 が 四つ の かたち です 。",
+    "乗": "三 の 二乗 は 三 かける 三 です 。",
+    "分の": "四分の一 は 一 わる 四 です 。",
+    "か月": "十二か月 は 一年 です 。",
+    "時": "七時 の あと は 八時 です 。",
+}.items():
+    MOTS[_id].setdefault("defn", _defn)
+# lectures irrégulières : ces mots restent d'un seul tenant
+GLUES = {ecrire_nombre(n) + "日" for n in JOURS if n != 1} | {"一人", "二人", "二十さい"}

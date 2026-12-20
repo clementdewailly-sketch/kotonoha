@@ -48,7 +48,9 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - name: Contenu cohérent (mots, énigmes)
-        run: python outils/construire.py --verifier
+        run: |
+          python outils/construire.py --verifier
+          python tests/test_groupes.py
       - name: Parcours complet du jeu
         run: |
           python -m http.server 8765 --directory web &

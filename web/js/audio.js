@@ -1,6 +1,6 @@
 // Voix (fichiers mp3 générés avec OpenJTalk, ou voix japonaise du système), bruitages et musique d'ambiance
 // synthétisés (aucun fichier : koto pour le style ancien, piano électrique doux pour le moderne).
-import { D } from "./donnees.js";
+import { D, motOuGroupe } from "./donnees.js";
 import { E } from "./etat.js";
 
 const lecteur = new Audio();
@@ -21,7 +21,7 @@ export async function jouerSegments(segments, texteSecours = "") {
     if (typeof s === "string" && s.startsWith("$")) {
       const v = s.slice(1);
       if (v === "name") [...(E.nom || "")].forEach((k) => D.kana[k]?.a && liste.push(D.kana[k].a));
-      else if (E.vars[v] && D.mots[E.vars[v]]) liste.push(D.mots[E.vars[v]].a);
+      else if (E.vars[v] && motOuGroupe(E.vars[v])) liste.push(motOuGroupe(E.vars[v]).a);
     } else if (s) liste.push(s);
   }
   if (reglages().voixSysteme || !liste.length) return parlerSysteme(texteSecours);
@@ -84,14 +84,14 @@ function parlerSysteme(texte) {
 }
 
 export function texteDe(p) {
-  return (p.k || []).map((t) => (t[0] === "~" ? t.slice(1) : t[0] === "%" ? t.slice(1) : t[0] === "$" ? (t === "$name" ? E.nom : D.mots[E.vars[t.slice(1)]]?.r || "") : D.mots[t]?.r || "")).join("");
+  return (p.k || []).map((t) => (t[0] === "~" ? t.slice(1) : t[0] === "%" ? t.slice(1) : t[0] === "$" ? (t === "$name" ? E.nom : motOuGroupe(E.vars[t.slice(1)] || "")?.r || "") : motOuGroupe(t)?.r || "")).join("");
 }
 
 export function jouerPhrase(p) {
   if (!p) return;
   if (p.a) return jouerSegments(p.a, texteDe(p));
   // phrase générée par un mini-jeu : on enchaîne les mots
-  return jouerSegments((p.k || []).filter((t) => t[0] !== "~").map((t) => (t[0] === "$" ? t : D.mots[t]?.a)), texteDe(p));
+  return jouerSegments((p.k || []).filter((t) => t[0] !== "~").map((t) => (t[0] === "$" ? t : motOuGroupe(t)?.a)), texteDe(p));
 }
 
 export function jouerMot(id) {

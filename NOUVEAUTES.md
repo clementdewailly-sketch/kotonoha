@@ -1,5 +1,21 @@
 # Nouveautés
 
+## Nouveautés de la version 1.5.0
+
+- **Les nombres et les compteurs deviennent des mots à part** : 二か月 n'est plus un mot à apprendre en entier,
+  c'est 二 + か月. Même chose pour les grands nombres (三百六十五 = 三 百 六 十 五), les heures et les mois
+  (四時 = 四 + 時, 九月 = 九 + 月), les polygones (五角形 = 五 + 角形, 直角三角形 = 直角 + 三 + 角形),
+  les puissances (二乗 = 二 + 乗) et les fractions (三分の一 = 三 + 分の + 一). Un compteur appris une fois
+  sert pour tous les nombres : le carnet passe d'environ 700 à 520 mots, sans rien perdre.
+- **Les groupes restent lisibles** : les mots d'un groupe restent collés, soulignés d'un trait fin, avec la
+  vraie lecture au-dessus (一分 いっぷん, 三百 さんびゃく, 六本 ろっぽん) et la voix lit le tout d'un souffle.
+  Chaque pièce garde sa fiche et ta note ; touchée seule, elle se fait entendre sous sa forme de base (ふん, ほん).
+- **Ce qui reste d'un seul tenant** : les lectures qu'on ne peut pas reconstruire (二日 ふつか, 一人 ひとり,
+  一つ ひとつ…) et les vrais mots composés (面積, 正方形, 円周率…).
+- **Sauvegardes** : rien n'est effacé. Une note posée sur un ancien mot passe au compteur s'il n'en avait
+  pas (« 2 mois » sur 二か月 devient « mois » sur か月, validée si elle est juste).
+- Le filtre かず du carnet montre les nombres et les compteurs.
+
 ## Nouveautés de la version 1.4.2
 
 - **Version Mac** : Kotonoha existe maintenant pour macOS 12 et plus récent (Mac à puce Apple), en image

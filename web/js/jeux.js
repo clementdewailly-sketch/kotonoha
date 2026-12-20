@@ -1,5 +1,5 @@
 // Mini-jeux générés (あそび) : formes, calcul, horloge, places, kana, mots. Rejouables à l'infini.
-import { D } from "./donnees.js";
+import { D, jeton, existeJeton } from "./donnees.js";
 import { E, sauver, messageFini } from "./etat.js";
 import { el, vider } from "./ui.js";
 import { libelle } from "./texte.js";
@@ -16,22 +16,13 @@ const melangerR = (r, t) => {
 };
 const P = (...k) => ({ k });
 
-let NOMBRES = null;
-function nombres() {
-  if (NOMBRES) return NOMBRES;
-  NOMBRES = {};
-  for (const [id, m] of Object.entries(D.mots)) {
-    const v = lireNombre(m.s);
-    if (v !== null && m.n === "nombre") NOMBRES[v] = id;
-  }
-  return NOMBRES;
-}
-const existe = (id) => !!D.mots[id];
+// nombres : un mot (三) ou un groupe de mots (#十二 = 十 + 二)
+const nb = (n) => jeton(ecrireNombre(n));
+const existe = existeJeton;
 
 // calcul : la réponse se compose au clavier de nombres
 function calcul(r) {
-  const N = nombres();
-  const petits = Object.keys(N).map(Number).filter((x) => x > 0 && x <= 20);
+  const petits = [...Array(20).keys()].map((x) => x + 1).filter((x) => existe(ecrireNombre(x)));
   const ops = ["たす", "ひく"];
   if (messageFini("k1_6")) ops.push("かける", "わる");
   for (let essai = 0; essai < 200; essai++) {
@@ -41,7 +32,7 @@ function calcul(r) {
     if (op === "わる") { if (a % b) continue; }
     const res = op === "たす" ? a + b : op === "ひく" ? a - b : op === "かける" ? a * b : a / b;
     if (res < 0 || res > 999) continue;
-    return { t: "nombre", q: P(N[a], op, N[b], "は", "何", "です", "か", "~。"), a: res };
+    return { t: "nombre", q: P(nb(a), op, nb(b), "は", "何", "です", "か", "~。"), a: res };
   }
   return { t: "nombre", q: P("一", "たす", "一", "は", "~？"), a: 2 };
 }
@@ -57,9 +48,9 @@ function unites(r) {
     const n = 1 + Math.floor(r() * max);
     const mot = ecrireNombre(n) + u;
     if (!existe(mot) || !existe(q)) continue;
-    return { t: "nombre", q: P(mot, "は", q, "です", "か", "~。"), a: n * facteur };
+    return { t: "nombre", q: P(jeton(mot), "は", jeton(q), "です", "か", "~。"), a: n * facteur };
   }
-  return { t: "nombre", q: P("一分", "は", "何秒", "です", "か", "~。"), a: 60 };
+  return { t: "nombre", q: P(jeton("一分"), "は", jeton("何秒"), "です", "か", "~。"), a: 60 };
 }
 
 // jours de la semaine : avancer de quelques jours
@@ -71,7 +62,7 @@ function jours(r) {
   const cible = (i + (apres ? n : -n) + 70) % 7;
   const mot = ecrireNombre(n) + "日";
   const opts = melangerR(r, [cible, ...melangerR(r, [0, 1, 2, 3, 4, 5, 6].filter((x) => x !== cible)).slice(0, 2)]);
-  return { t: "choix", q: P(JOURS[i], "の", existe(mot) ? mot : "三日", apres ? "あと" : "まえ", "は", "何曜日", "です", "か", "~。"),
+  return { t: "choix", q: P(JOURS[i], "の", jeton(existe(mot) ? mot : "三日"), apres ? "あと" : "まえ", "は", "何曜日", "です", "か", "~。"),
     opts: opts.map((x) => P(JOURS[x])), a: existe(mot) ? opts.indexOf(cible) : opts.indexOf((i + (apres ? 3 : -3) + 70) % 7) };
 }
 
@@ -82,7 +73,7 @@ function clavier(r) {
     let x = Math.floor(r() * 3), y = Math.floor(r() * 3);
     const depart = y * 3 + x + 1;
     const pas = 1 + Math.floor(r() * 2);
-    const q = [ecrireNombre(depart), "から"];
+    const q = [nb(depart), "から"];
     let ok = true;
     for (let k = 0; k < pas; k++) {
       const d = pick(r, Object.keys(DIRS));
@@ -96,13 +87,13 @@ function clavier(r) {
     const arrivee = y * 3 + x + 1;
     q.push("すすむ", "と", "何", "です", "か", "~。");
     const opts = melangerR(r, [arrivee, ...melangerR(r, [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((v) => v !== arrivee)).slice(0, 2)]);
-    return { t: "choix", q: P(...q), img: "pave", opts: opts.map((v) => P(ecrireNombre(v))), a: opts.indexOf(arrivee) };
+    return { t: "choix", q: P(...q), img: "pave", opts: opts.map((v) => P(nb(v))), a: opts.indexOf(arrivee) };
   }
   return clavier(r);
 }
 
 // heure : régler l'horloge ou la lire
-const HEURES = ["", "一時", "二時", "三時", "四時", "五時", "六時", "七時", "八時", "九時", "十時", "十一時", "十二時"];
+const HEURES = ["", "一時", "二時", "三時", "四時", "五時", "六時", "七時", "八時", "九時", "十時", "十一時", "十二時"].map((h) => (h ? `#${h}` : h));
 function horloge(r) {
   const h = 1 + Math.floor(r() * 12);
   const demi = r() < 0.4;
@@ -111,7 +102,7 @@ function horloge(r) {
   if (r() < 0.5) return { t: "horloge", q: P(...tok, "に", "して", "ください", "~。"), a: [h, m] };
   const autres = melangerR(r, [...Array(12).keys()].map((x) => x + 1).filter((x) => x !== h)).slice(0, 2);
   const opts = melangerR(r, [h, ...autres]);
-  return { t: "choix", q: P("いま", "何時", "です", "か", "~。"), img: `horloge:${h}:${m}`, opts: opts.map((x) => P(HEURES[x], ...(demi ? ["半"] : []), "です", "~。")), a: opts.indexOf(h) };
+  return { t: "choix", q: P("いま", jeton("何時"), "です", "か", "~。"), img: `horloge:${h}:${m}`, opts: opts.map((x) => P(HEURES[x], ...(demi ? ["半"] : []), "です", "~。")), a: opts.indexOf(h) };
 }
 
 function kanaConnus() {

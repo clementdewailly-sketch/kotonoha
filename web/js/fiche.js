@@ -1,5 +1,5 @@
 // Fiches : mot, kanji et kana. C'est ici que le joueur écrit ses notes et les vérifie.
-import { D, exemples, parId, NATURE, KANJI_RE, kanaDe } from "./donnees.js";
+import { D, exemples, parId, NATURE, KANJI_RE, kanaDe, motOuGroupe } from "./donnees.js";
 import { E, infoMot, infoKanji, infoKana, sauver, messageOuvert, motVu } from "./etat.js";
 import { el, ouvrirFenetre, vider } from "./ui.js";
 import { phraseEl, rubyMot, rafraichirMot, motEl, libelle } from "./texte.js";
@@ -111,7 +111,7 @@ export function ficheMot(id) {
       const cle = x.phrase.k.join("|");
       if (vus.has(cle) || vus.size >= 10) continue;
       vus.add(cle);
-      liste.append(el("li", {}, phraseEl(x.phrase, { notes: true }), el("small.source", {}, parId[x.msgId].msg.titre.k.map((t) => (t[0] === "~" ? t.slice(1) : D.mots[t]?.s || "")).join(""))));
+      liste.append(el("li", {}, phraseEl(x.phrase, { notes: true }), el("small.source", {}, parId[x.msgId].msg.titre.k.map((t) => (t[0] === "~" ? t.slice(1) : motOuGroupe(t)?.s || "")).join(""))));
     }
     corps.append(el("section", {}, el("h3", {}, libelle("用例", "exemples")), liste));
   }

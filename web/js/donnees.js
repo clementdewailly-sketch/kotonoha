@@ -15,7 +15,7 @@ export async function chargerDonnees() {
       parId[msg.id] = entree;
       const noter = (p, partie) => {
         if (!p || !p.k) return;
-        for (const t of new Set(p.k)) if (!"~$%".includes(t[0])) (phrasesParMot[t] ||= []).push({ msgId: msg.id, phrase: p, partie });
+        for (const t of new Set(p.k.flatMap(idsDe))) (phrasesParMot[t] ||= []).push({ msgId: msg.id, phrase: p, partie });
       };
       noter(msg.titre, "titre");
       msg.lignes.forEach((l) => noter(l.t, "lettre"));
@@ -36,9 +36,26 @@ export function exemples(id) {
   return phrasesParMot[id] || [];
 }
 
+// Groupes (version 1.5) : « #三百六十五日 » se lit d'un souffle mais se compose de mots à part (三 百 六 十 五 日).
+export const groupe = (t) => (t && t[0] === "#" ? D.groupes?.[t.slice(1)] || null : null);
+export const motOuGroupe = (t) => groupe(t) || D.mots[t];
+
+// Mots d'un jeton de phrase : aucun pour la ponctuation et les variables, plusieurs pour un groupe
+export function idsDe(t) {
+  if (!t || "~$%".includes(t[0])) return [];
+  const g = groupe(t);
+  return g ? g.p : [t];
+}
+
+// Jeton d'une écriture (mini-jeux) : le mot s'il existe, sinon son groupe
+export function jeton(s) {
+  return D.mots[s] ? s : D.groupes?.[s] ? "#" + s : s;
+}
+export const existeJeton = (s) => !!(D.mots[s] || D.groupes?.[s]);
+
 // Mots d'une phrase (sans ponctuation ni variables)
 export function motsDe(p) {
-  return p && p.k ? p.k.filter((t) => !"~$%".includes(t[0])) : [];
+  return p && p.k ? p.k.flatMap(idsDe) : [];
 }
 
 export function tousLesMotsDuMessage(msg) {
@@ -50,7 +67,7 @@ export function tousLesMotsDuMessage(msg) {
     ajouter(e.q);
     (e.opts || []).forEach(ajouter);
     (e.paires || []).forEach(([p]) => ajouter(p));
-    (e.tuiles || []).forEach((t) => !"~$%".includes(t[0]) && s.add(t));
+    (e.tuiles || []).flatMap(idsDe).forEach((t) => s.add(t));
   });
   msg.apres.forEach(ajouter);
   return s;

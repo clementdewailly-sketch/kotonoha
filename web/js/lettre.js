@@ -1,5 +1,5 @@
 // Une lettre de Hana : le texte, puis ses questions, puis sa réponse.
-import { D, parId, ordre, motsDe, tousLesMotsDuMessage } from "./donnees.js";
+import { D, parId, ordre, motsDe, tousLesMotsDuMessage, idsDe } from "./donnees.js";
 import { E, sauver, etatMessage, messageOuvert, messageFini, voirMots, chapitreFini } from "./etat.js";
 import { el, vider, attendre, reduitMouvement } from "./ui.js";
 import { phraseEl, libelle, motEl } from "./texte.js";
@@ -88,7 +88,7 @@ export function ecranLettre(app, id) {
 
   const afficherQuestion = (i, auto) => {
     const e = msg.enigmes[i];
-    voirMots([...motsDe(e.q), ...(e.opts || []).flatMap(motsDe), ...(e.tuiles || []).filter((t) => !"~$%".includes(t[0])), ...(e.paires || []).flatMap(([p]) => motsDe(p))]);
+    voirMots([...motsDe(e.q), ...(e.opts || []).flatMap(motsDe), ...(e.tuiles || []).flatMap(idsDe), ...(e.paires || []).flatMap(([p]) => motsDe(p))]);
     const bloc = rendreEnigme(e, {
       dejaResolue: !!st.resolues[i], auto, graine: `${id}-${i}`,
       surIndice: () => { st.indices++; },

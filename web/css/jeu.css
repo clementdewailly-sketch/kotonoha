@@ -218,6 +218,11 @@ body:is([data-style="ancien"],[data-style="sakura"]) #nav { box-shadow: 2px 0 0 
 body[data-palette="yoru"] .mot .note { color: var(--accent); }
 .mot.valide .note { font-style: normal; }
 .mot.nom { color: var(--accent); font-weight: 700; }
+/* groupe (三百六十五日, 一分…) : des mots à part, collés, sous une même lecture */
+.groupe-mots { display: inline-flex; align-items: flex-start; white-space: nowrap; margin: 0 .03em; border-radius: 4px;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)) no-repeat bottom / 100% 1px; }
+.tategaki .lettre-corps .groupe-mots { background-position: left; background-size: 1px 100%; }
+.groupe-mots > .mot { margin: 0; padding: 0 .015em; }
 .ponct { white-space: pre; }
 ruby rt { font-size: .45em; color: var(--encre-douce); font-family: var(--police-ui); letter-spacing: 0; }
 .ecoute {

@@ -29,7 +29,9 @@ async (opts) => {
     for (const tok of e.rep[0]) {
       const id = tok[0] === "$" && tok !== "$name" ? E.vars[tok.slice(1)] : tok;
       const tuiles = [...boite.querySelectorAll(".ordre-banque .tuile")];
-      const tuile = tuiles.find((x) => (tok === "$name" ? x.querySelector(".mot.nom") : x.querySelector(`.mot[data-id="${CSS.escape(id)}"]`)));
+      const tuile = tuiles.find((x) => (tok === "$name" ? x.querySelector(".mot.nom")
+        : id[0] === "#" ? x.querySelector(`:scope > .groupe-mots[data-g="${CSS.escape(id.slice(1))}"]`)
+        : x.querySelector(`:scope > .mot[data-id="${CSS.escape(id)}"]`)));
       if (!tuile) return `tuile introuvable ${tok}`;
       clic(tuile);
       await dormir(30);

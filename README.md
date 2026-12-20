@@ -13,7 +13,7 @@ la structure des kanji… jusqu'aux haïkus de Bashō, Buson et Issa. Chaque que
 
 | | |
 |---|---|
-| Contenu | 19 chapitres en deux parties (dont un secret), 99 lettres, 275 énigmes, ~700 mots, 250 kanji, ~1 600 sons (regroupés en 16 paquets). La 2e partie va jusqu'au niveau prépa : géométrie, équations, fonctions, mécanique, ondes, dérivées et intégrales, algèbre linéaire, électricité, nombres complexes |
+| Contenu | 19 chapitres en deux parties (dont un secret), 99 lettres, 275 énigmes, ~520 mots (les nombres et compteurs se combinent : 二 + か月), 250 kanji, ~1 600 sons (regroupés en 16 paquets). La 2e partie va jusqu'au niveau prépa : géométrie, équations, fonctions, mécanique, ondes, dérivées et intégrales, algèbre linéaire, électricité, nombres complexes |
 | Énigmes | composer un nombre en kanji, choisir, remettre des mots dans l'ordre, se déplacer sur un pavé, régler une horloge, écrire son nom en katakana, répondre librement à Hana, mini-jeux ; indices en japonais |
 | Carnet (ノート) | une note par mot, kanji et kana ; « たしかめる » dit si la note est juste sans donner la réponse (les sens acceptés ne sont stockés que sous forme d'empreintes) ; recherche dans ses notes ; export CSV pour Anki |
 | 五十音 | le tableau des kana se remplit au fil des mots rencontrés ; chaque signe se fait entendre |
@@ -69,6 +69,11 @@ tests/              parcours complet automatisé (Playwright) et test de l'appli
 Règle d'or : un mot nouveau se déduit de ce qu'on sait déjà (nombre, définition faite de mots connus, contraste,
 répétition) ; les figures illustrent après coup (`"apres": [("poly:5", "五角形 です 。")]`), elles ne font pas deviner.
 La construction affiche la liste des mots qui apparaissent pour la première fois dans une question.
+
+Nombres et compteurs : on les écrit d'un bloc dans les phrases (`三百六十五日`, `何か月`, `五角形`, `三分の一`) ;
+la construction les sépare en mots (`contenu/mots.py`, `PIECES`) et garde la lecture d'ensemble pour les
+furigana et la voix. Les lectures irrégulières restent d'un seul tenant (`GLUES`). `tests/test_groupes.py`
+vérifie qu'aucun nombre collé ne revient dans le carnet.
 
 ## Crédits
 
