@@ -254,5 +254,6 @@ for ligne in """
 面 face; visage; surface; face
 類 sorte; genre; type; kind
 駅 gare; station
+問 question; problème; demander; exercice
 """.strip().splitlines():
     KANJI[ligne[0]] = [s.strip() for s in ligne[2:].split(";") if s.strip()]

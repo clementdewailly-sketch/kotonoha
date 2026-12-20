@@ -38,6 +38,8 @@ export function exemples(id) {
 
 // Groupes (version 1.5) : « #三百六十五日 » se lit d'un souffle mais se compose de mots à part (三 百 六 十 五 日).
 export const groupe = (t) => (t && t[0] === "#" ? D.groupes?.[t.slice(1)] || null : null);
+// lettres repères (le contenu les nomme : mini-jeux, succès) ; undefined si absent
+export const repere = (nom) => D.reperes?.[nom];
 export const motOuGroupe = (t) => groupe(t) || D.mots[t];
 
 // Mots d'un jeton de phrase : aucun pour la ponctuation et les variables, plusieurs pour un groupe

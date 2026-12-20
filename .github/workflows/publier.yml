@@ -135,7 +135,7 @@ jobs:
       - name: Construire l'application (.app)
         run: >
           python -m PyInstaller --noconfirm --windowed --name Kotonoha
-          --icon assets/kotonoha.png --osx-bundle-identifier io.github.clementdewailly.kotonoha
+          --icon assets/kotonoha-mac.png --osx-bundle-identifier io.github.clementdewailly.kotonoha
           --add-data "web:web" --add-data "NOUVEAUTES.md:."
           --collect-all webview --collect-data certifi
           main.py

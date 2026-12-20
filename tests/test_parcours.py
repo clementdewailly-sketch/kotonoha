@@ -38,6 +38,7 @@ async def main():
         page.on("console", lambda m: erreurs.append(f"console: {m.text}") if m.type == "error" and "favicon" not in m.text else None)
         await page.goto(args.url)
         await page.wait_for_function("window.__kotonoha && window.__kotonoha.D()")
+        await page.evaluate("() => { window.__kotonohaTest = true; }")  # pas d'attente après chaque tampon
         palette = args.palette or {"ancien": "washi", "sakura": "haru", "moderne": "eki"}[args.style]
         await page.evaluate(f"""() => {{ const E = window.__kotonoha.E(); E.introVue = true;
             E.reglages.style = '{args.style}'; E.reglages.palette = '{palette}'; E.reglages.musique = 0; E.reglages.sons = 0; E.reglages.voix = 0; }}""")
@@ -45,7 +46,7 @@ async def main():
         ids = await page.evaluate("() => window.__kotonoha.D().chapitres.flatMap(c => c.messages.map(m => m.id))")
         chapitre_vu = set()
         for mid in ids:
-            await page.evaluate(f"() => window.__kotonoha.aller('lettre', '{mid}')")
+            await page.evaluate(f"() => {{ document.querySelector('.ecran-fin')?.remove(); window.__kotonoha.aller('lettre', '{mid}'); }}")
             await page.wait_for_timeout(250)
             ouvert = await page.evaluate("() => !!document.querySelector('.ecran-lettre')")
             if not ouvert:
@@ -63,12 +64,12 @@ async def main():
                     print(f"ÉCHEC {mid} : {r}")
                     await page.screenshot(path="/tmp/echec.png", full_page=True)
                     sys.exit(1)
-                await page.wait_for_timeout(950)
+                await page.wait_for_timeout(260)
             else:
                 print(f"ÉCHEC : lettre {mid} non terminée")
                 await page.screenshot(path="/tmp/echec.png", full_page=True)
                 sys.exit(1)
-            if cap and mid in ("k2_g", "k5_g", "k6_g", "p11_4", "p13_3", "p16_4", "p17_5", "p18_2", "p19_4"):
+            if cap and mid in ("k1_07", "k1_15", "k5_11", "k6_13", "k9_13", "p11_13", "p13_08", "p16_08", "p17_09", "p18_09", "p19_07"):
                 await page.screenshot(path=str(cap / f"{mid}-fin.png"), full_page=False)
             if mid == args.jusqua:
                 break
@@ -91,7 +92,7 @@ async def main():
                     print(f"ÉCHEC mini-jeu {i} : {r}")
                     await page.screenshot(path="/tmp/echec.png", full_page=True)
                     sys.exit(1)
-                await page.wait_for_timeout(1100)
+                await page.wait_for_timeout(300)
             serie = await page.evaluate("() => +document.querySelector('.compteur-serie span').textContent")
             if serie < 5:
                 print(f"ÉCHEC mini-jeu {i} : série {serie} / 5")

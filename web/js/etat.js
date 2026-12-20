@@ -1,9 +1,8 @@
 // État de la partie, réglages et sauvegarde automatique.
 import * as P from "./plateforme.js";
 import { D, ordre, parId, kanaDe } from "./donnees.js";
-import { noteJuste } from "./verif.js";
 
-export const VERSION_SAUVEGARDE = 2;
+export const VERSION_SAUVEGARDE = 3;
 
 export const REGLAGES_DEFAUT = {
   style: "ancien", palette: "washi", police: "auto", tategaki: "auto", furigana: "memo", notesSous: true,
@@ -29,48 +28,25 @@ export let E = nouvelEtat();
 export async function chargerEtat() {
   const s = await P.charger();
   if (s && s.v) E = migrer(s);
+  // 2.0 : les autres parties datent des anciennes lettres, elles sont vidées aussi
+  if (E.nouvelleAventure) await P.sauverEmplacements({});
   marquerJour();
   return E;
 }
 
 function migrer(s) {
   const base = nouvelEtat();
-  const r = { ...base, ...s, reglages: { ...base.reglages, ...(s.reglages || {}) }, stats: { ...base.stats, ...(s.stats || {}) } };
-  // Les lettres ont été réécrites (version 1.1) : la progression des anciennes lettres repart du début,
-  // les notes sur les mots, kanji et kana sont gardées.
-  const anciennes = Object.keys(r.messages).filter((id) => !parId[id]);
-  if (anciennes.length) {
-    anciennes.forEach((id) => delete r.messages[id]);
-    r.lettresReecrites = true;
+  // Version 2.0 : les lettres ont été entièrement refaites (progression pas à pas). Les anciennes parties
+  // repartent de zéro ; seuls les réglages (style, sons, taille…) sont gardés.
+  if ((s.v || 1) < 3) {
+    return { ...base, reglages: { ...base.reglages, ...(s.reglages || {}) }, emplacement: s.emplacement || 1,
+      introVue: !!s.introVue, nouvelleAventure: true };
   }
-  if ((s.v || 1) < 2 && s.reglages && s.reglages.musique === 0.35) r.reglages.musique = REGLAGES_DEFAUT.musique;
-  if (!s.reglages || !s.reglages.sousTitres) r.reglages.sousTitres = r.reglages.aideFr === false ? "memoseul" : "memo";
-  if (!r.groupes15) migrerGroupes(r);
+  const r = { ...base, ...s, reglages: { ...base.reglages, ...(s.reglages || {}) }, stats: { ...base.stats, ...(s.stats || {}) } };
+  // une lettre qui n'existe plus est oubliée (les notes sur les mots, kanji et kana restent)
+  for (const id of Object.keys(r.messages)) if (!parId[id]) delete r.messages[id];
   r.v = VERSION_SAUVEGARDE;
   return r;
-}
-
-// Version 1.5 : 二か月, 三百六十五… ne sont plus des mots mais des groupes de mots (二 + か月).
-// Rien n'est effacé ; une note posée sur l'ancien mot passe au compteur (« 2 mois » → か月 « mois ») s'il n'en a pas.
-const NOMBRE_FR = /^(?:\d+(?:[.,]\d+)?|(?:zéro|zero|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|cents|mille|et|combien de|combien d'|combien|quel nombre de|how many)(?!\p{L})|-)\s*/iu;
-function migrerGroupes(r) {
-  r.groupes15 = true;
-  if (!D?.groupes) return;
-  for (const [v, val] of Object.entries(r.vars || {})) if (val && !D.mots[val] && D.groupes[val]) r.vars[v] = "#" + val;
-  for (const [id, info] of Object.entries(r.mots)) {
-    const g = D.mots[id] ? null : D.groupes[id];
-    if (!g || !info) continue;
-    for (const p of g.p) if (info.vu) (r.mots[p] ||= { vu: 0, note: "", ok: false, essais: 0 }).vu ||= info.vu;
-    const dernier = g.p[g.p.length - 1], cible = D.mots[dernier];
-    if (!info.note || !cible || cible.n === "nombre") continue;
-    let reste = info.note.trim();
-    for (let i = 0; i < 6 && NOMBRE_FR.test(reste); i++) reste = reste.replace(NOMBRE_FR, "");
-    reste = reste.trim();
-    const m = (r.mots[dernier] ||= { vu: 0, note: "", ok: false, essais: 0 });
-    if (!reste || m.note) continue;
-    m.note = reste;
-    m.ok = noteJuste(reste, cible.h);
-  }
 }
 
 export function remplacerEtat(s) {
@@ -187,7 +163,7 @@ export function etatMessage(id) {
 }
 
 export function chapitreFini(chap) {
-  return chap.messages.every((m) => messageFini(m.id));
+  return !!chap && chap.messages.every((m) => messageFini(m.id));
 }
 
 // ------------------------------------------------------------------ mots

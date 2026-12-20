@@ -288,7 +288,8 @@ export function image(spec, classe = "") {
   const parts = [];
   let precedent = "";
   for (const p of spec.split("+")) {
-    if (p.includes(":") || ["semaine", "merci", "excuse", "coeur"].includes(p)) {
+    // un nom seul (« pave », « grenouille ») est une image à part entière, sauf s'il suit « type:… »
+    if (p.includes(":") || !precedent || ["semaine", "merci", "excuse", "coeur"].includes(p)) {
       precedent = p.split(":")[0];
       parts.push(p);
     } else parts.push(`${precedent}:${p}`);

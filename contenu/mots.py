@@ -934,3 +934,11 @@ for _id, _defn in {
     MOTS[_id].setdefault("defn", _defn)
 # lectures irrégulières : ces mots restent d'un seul tenant
 GLUES = {ecrire_nombre(n) + "日" for n in JOURS if n != 1} | {"一人", "二人", "二十さい"}
+
+# ---------------------------------------------------------------- version 2.0 : logique et problèmes
+M("問", "もん", "question; problème; exercice; énigme; problem; question mark; 問", "nom")
+M("○", "まる", "vrai; juste; correct; oui; bon; bonne réponse; true; right; ○; rond", "expr", contraire="×")
+M("×", "ばつ", "faux; incorrect; non; mauvais; erreur; false; wrong; ×; croix", "expr", contraire="○")
+M("ではありません", "ではありません", "n'est pas; ne sont pas; ce n'est pas; pas; is not; are not; négation; "
+  "ne… pas", "expr")
+M("ケロケロ", "ケロケロ", "croâ; croa croa; coâ; ribbit; cri de la grenouille", "expr")

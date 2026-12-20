@@ -88,7 +88,7 @@ export function ecranLettre(app, id) {
 
   const afficherQuestion = (i, auto) => {
     const e = msg.enigmes[i];
-    voirMots([...motsDe(e.q), ...(e.opts || []).flatMap(motsDe), ...(e.tuiles || []).flatMap(idsDe), ...(e.paires || []).flatMap(([p]) => motsDe(p))]);
+    voirMots([...motsDe(e.q), ...(e.opts || []).flatMap(motsDe), ...(e.affs || []).flatMap(motsDe), ...(e.tuiles || []).flatMap(idsDe), ...(e.paires || []).flatMap(([p]) => motsDe(p))]);
     const bloc = rendreEnigme(e, {
       dejaResolue: !!st.resolues[i], auto, graine: `${id}-${i}`,
       surIndice: () => { st.indices++; },

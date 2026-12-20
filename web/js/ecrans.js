@@ -60,9 +60,9 @@ export function ecranCarte(app) {
       const ouv = messageOuvert(m.id);
       const fini = messageFini(m.id);
       const actuel = m.id === courant;
-      const s = el(`li.station-carte${fini ? ".finie" : ""}${actuel ? ".actuelle" : ""}${ouv ? "" : ".fermee"}`);
+      const s = el(`li.station-carte${fini ? ".finie" : ""}${actuel ? ".actuelle" : ""}${ouv ? "" : ".fermee"}${m.probleme ? ".probleme" : ""}`);
       const b = el("button.station-bouton", { disabled: !ouv, onclick: () => aller("lettre", m.id), "aria-label": `${CHIFFRES[ci + 1] || ""}-${mi + 1}` },
-        el("span.pastille", {}, fini ? "✓" : String(mi + 1)),
+        el("span.pastille", { lang: "ja" }, fini ? "✓" : m.probleme ? "問" : String(mi + 1)),
         el("span.station-nom", { lang: "ja" }, ouv ? texteDe(m.titre) : "・・"));
       s.append(b);
       stations.append(s);

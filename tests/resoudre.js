@@ -86,6 +86,12 @@ async (opts) => {
     if (texte === "ゼロ") clic(touches.find((b) => b.textContent === "ゼロ"));
     else for (const k of texte) clic(touches.find((b) => b.textContent === k));
     valider();
+  } else if (t === "vrai_faux") {
+    const lignes = [...boite.querySelectorAll(".vf-ligne")];
+    for (let i = 0; i < e.a.length; i++) { clic(lignes[i].querySelector(e.a[i] ? ".maru" : ".batsu")); await dormir(20); }
+  } else if (t === "cases") {
+    const tuiles = [...boite.querySelectorAll(".cases-tuiles .tuile")];
+    for (const tok of e.reps[0]) { clic(tuiles[e.tuiles.indexOf(tok)]); await dormir(20); }
   } else if (t === "jeu") {
     return "jeu"; // les manches sont des énigmes à part entière, résolues au tour suivant
   } else return `type inconnu ${t}`;
