@@ -163,7 +163,7 @@ export function etatMessage(id) {
 }
 
 export function chapitreFini(chap) {
-  return chap.messages.every((m) => messageFini(m.id));
+  return !!chap && chap.messages.every((m) => messageFini(m.id));
 }
 
 // ------------------------------------------------------------------ mots

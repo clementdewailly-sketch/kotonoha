@@ -12,8 +12,11 @@ from .c07_kanji import C7
 from .c08_tegami import C8
 from .c09_uta import C9
 from .c10_iroha import C10
+from .c11_sankaku import C11
+from .c12_houteishiki import C12
+from .c13_kansuu import C13
 
-CHAPITRES = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10]
+CHAPITRES = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C11, C12, C13, C10]
 
 # Lecture récitée du poème iroha (prononciation traditionnelle), pour l'audio uniquement
 IROHA_LECTURE = ("いろはにおえど ちりぬるを わがよたれぞ つねならん ういのおくやま きょうこえて "

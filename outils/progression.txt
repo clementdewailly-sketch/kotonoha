@@ -180,6 +180,43 @@ k9_13       1 nouveaux, phrases ≤  7 : でしょう
 k9_14       1 nouveaux, phrases ≤  7 : さくら
 k9_15       3 nouveaux, phrases ≤  8 : きて 見 まって
 k9_16       1 nouveaux, phrases ≤ 10 : 行きます
+p11_01      1 nouveaux, phrases ≤ 10 : 和
+p11_02      1 nouveaux, phrases ≤  9 : いつも
+p11_03      0 nouveaux, phrases ≤  8 : 
+p11_04   問 0 nouveaux, phrases ≤  0 : 
+p11_05      2 nouveaux, phrases ≤  9 : 半径 この
+p11_06      1 nouveaux, phrases ≤  7 : 直径
+p11_07      4 nouveaux, phrases ≤  8 : 長さ 長い まわり 円周
+p11_08   問 0 nouveaux, phrases ≤  0 : 
+p11_09      2 nouveaux, phrases ≤  8 : 約 円周率
+p11_10      1 nouveaux, phrases ≤  8 : 乗
+p11_11      1 nouveaux, phrases ≤  8 : 斜辺
+p11_12   問 0 nouveaux, phrases ≤  0 : 
+p11_13      2 nouveaux, phrases ≤ 12 : ピタゴラス 定理
+p11_14      0 nouveaux, phrases ≤ 10 : 
+p11_15   問 0 nouveaux, phrases ≤  6 : 
+p12_01      1 nouveaux, phrases ≤ 10 : x
+p12_02      2 nouveaux, phrases ≤ 10 : 方程式 解
+p12_03   問 0 nouveaux, phrases ≤  0 : 
+p12_04      1 nouveaux, phrases ≤  6 : 平方根
+p12_05      1 nouveaux, phrases ≤  7 : マイナス
+p12_06      0 nouveaux, phrases ≤ 12 : 
+p12_07   問 0 nouveaux, phrases ≤  0 : 
+p12_08      1 nouveaux, phrases ≤  6 : 分の
+p12_09      0 nouveaux, phrases ≤  6 : 
+p12_10   問 0 nouveaux, phrases ≤  8 : 
+p13_01      2 nouveaux, phrases ≤ 10 : 座標 y
+p13_02      1 nouveaux, phrases ≤  8 : 原点
+p13_03   問 0 nouveaux, phrases ≤  0 : 
+p13_04      1 nouveaux, phrases ≤  9 : とき
+p13_05      1 nouveaux, phrases ≤ 11 : 関数
+p13_06      2 nouveaux, phrases ≤ 10 : グラフ かきます
+p13_07   問 0 nouveaux, phrases ≤  0 : 
+p13_08      2 nouveaux, phrases ≤ 11 : 増えます 傾き
+p13_09      1 nouveaux, phrases ≤  8 : 減ります
+p13_10      2 nouveaux, phrases ≤ 10 : 最大 最小
+p13_11   問 0 nouveaux, phrases ≤  0 : 
+p13_12      2 nouveaux, phrases ≤  7 : 高さ ずつ
 k10_1       1 nouveaux, phrases ≤  4 : いろは
 
 Aucune entorse.

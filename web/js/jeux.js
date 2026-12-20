@@ -24,7 +24,8 @@ const existe = existeJeton;
 function calcul(r) {
   const petits = [...Array(20).keys()].map((x) => x + 1).filter((x) => existe(ecrireNombre(x)));
   const ops = ["たす", "ひく"];
-  if (messageFini(repere("multiplication"))) ops.push("かける", "わる");
+  if (messageFini(repere("multiplication"))) ops.push("かける");
+  if (messageFini(repere("division"))) ops.push("わる");
   for (let essai = 0; essai < 200; essai++) {
     const op = pick(r, ops);
     let a = pick(r, petits), b = pick(r, petits.filter((x) => x <= 12));
@@ -47,7 +48,7 @@ function unites(r) {
     const [u, q, facteur, max] = pick(r, UNITES);
     const n = 1 + Math.floor(r() * max);
     const mot = ecrireNombre(n) + u;
-    if (!existe(mot) || !existe(q)) continue;
+    if (!existe(mot) || !existe(q) || !E.mots[u]?.vu) continue; // seulement les unités déjà rencontrées
     return { t: "nombre", q: P(jeton(mot), "は", jeton(q), "です", "か", "~。"), a: n * facteur };
   }
   return { t: "nombre", q: P(jeton("一分"), "は", jeton("何秒"), "です", "か", "~。"), a: 60 };
@@ -62,7 +63,7 @@ function jours(r) {
   const cible = (i + (apres ? n : -n) + 70) % 7;
   const mot = ecrireNombre(n) + "日";
   const opts = melangerR(r, [cible, ...melangerR(r, [0, 1, 2, 3, 4, 5, 6].filter((x) => x !== cible)).slice(0, 2)]);
-  return { t: "choix", q: P(JOURS[i], "の", jeton(existe(mot) ? mot : "三日"), apres ? "あと" : "まえ", "は", "何曜日", "です", "か", "~。"),
+  return { t: "choix", q: P(JOURS[i], "の", jeton(existe(mot) ? mot : "三日"), apres ? "あと" : "まえ", "は", "何", "です", "か", "~。"),
     opts: opts.map((x) => P(JOURS[x])), a: existe(mot) ? opts.indexOf(cible) : opts.indexOf((i + (apres ? 3 : -3) + 70) % 7) };
 }
 
@@ -99,10 +100,10 @@ function horloge(r) {
   const demi = r() < 0.4;
   const m = demi ? 30 : 0;
   const tok = demi ? [HEURES[h], "半"] : [HEURES[h]];
-  if (r() < 0.5) return { t: "horloge", q: P(...tok, "に", "して", "ください", "~。"), a: [h, m] };
+  if (r() < 0.5) return { t: "horloge", q: P(...tok, "です", "~。"), a: [h, m] };
   const autres = melangerR(r, [...Array(12).keys()].map((x) => x + 1).filter((x) => x !== h)).slice(0, 2);
   const opts = melangerR(r, [h, ...autres]);
-  return { t: "choix", q: P("いま", jeton("何時"), "です", "か", "~。"), img: `horloge:${h}:${m}`, opts: opts.map((x) => P(HEURES[x], ...(demi ? ["半"] : []), "です", "~。")), a: opts.indexOf(h) };
+  return { t: "choix", q: P(jeton("何時"), "です", "か", "~。"), img: `horloge:${h}:${m}`, opts: opts.map((x) => P(HEURES[x], ...(demi ? ["半"] : []), "です", "~。")), a: opts.indexOf(h) };
 }
 
 function kanaConnus() {
