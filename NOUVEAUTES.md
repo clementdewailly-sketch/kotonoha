@@ -1,5 +1,11 @@
 # Nouveautés
 
+## Nouveautés de la version 1.6.3
+
+- **Des sceaux pour tous les mots à plusieurs kanji** : 二日, 三日, 七日… (lectures irrégulières) ont
+  maintenant leur animation, comme les nombres : la fiche de 三百六十五 fait naître le nombre de ses petits
+  blocs 三 百 六 十 五, chacun avec ta note.
+
 ## Nouveautés de la version 1.6.2
 
 - **Les sceaux reconnaissent tes mots** : un kanji que tu as déjà noté comme mot (円 « cercle », 時, 長…)

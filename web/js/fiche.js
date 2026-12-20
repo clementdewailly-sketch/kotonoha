@@ -8,7 +8,7 @@ import { jouerMot, jouerPhrase, jouerKana, son } from "./audio.js";
 import { noteJuste as noteJusteMot } from "./verif.js";
 import { lireNombre } from "./nombres.js";
 import { verifierSucces } from "./succes.js";
-import { recetteEl, aUneRecette, rafraichirRecettes } from "./recette.js";
+import { recetteEl, recetteNombre, aUneRecette, rafraichirRecettes } from "./recette.js";
 
 let surChangement = () => {};
 export function brancherChangement(f) {
@@ -63,6 +63,13 @@ function blocNote(info, empreintes, { titre, apresValidation, surSaisie, juste: 
   return el("section.bloc-note", {}, titre ? el("h3", {}, titre) : null, zone, el("div.ligne-verif", {}, bouton, resultat));
 }
 
+// toucher le grand sceau : aller à la case de la note, en haut de la fiche
+function ecrireDans(corps) {
+  const z = corps.querySelector(".note-saisie");
+  z?.scrollIntoView({ behavior: "smooth", block: "center" });
+  z?.focus({ preventScroll: true });
+}
+
 // Traduction d'un bloc de nombres : juste si elle donne la bonne valeur (« 11 », « 365 », « 1 000 »)
 const valeurNote = (n) => {
   const t = n.trim().split(/\n/)[0].replace(/[\s\u00a0\u202f.,']/g, "");
@@ -84,16 +91,11 @@ export function ficheNombre(bloc, ids, rus) {
   corps.append(blocNote(info, [], {
     juste: (n) => valeurNote(n) === valeur,
     placeholder: "Ce nombre en entier…",
-    surSaisie: () => { rafraichirBlocs(); surChangement(bloc); },
+    surSaisie: () => { rafraichirBlocs(); surChangement(bloc); rafraichirRecettes(); },
   }));
-  const tuiles = el("div.tuiles-pieces");
-  ids.forEach((id, k) => {
-    const i = E.mots[id];
-    tuiles.append(el(`button.tuile-piece${i?.ok ? ".valide" : ""}`, { dataset: { id }, onclick: () => ficheMot(id) },
-      el("span.tuile-k", { lang: "ja" }, D.mots[id].s),
-      el("span.tuile-note", {}, i?.note?.trim().split(/\n/)[0] || "？")));
-  });
-  corps.append(el("section", {}, el("h3", {}, libelle("ひとつずつ", "un bloc à la fois")), tuiles));
+  // le nombre naît de ses petits blocs (三 百 六 十 五), chacun avec ta note et sa fiche
+  corps.append(el("section", {}, el("h3", {}, libelle("ひとつずつ", "un bloc à la fois")),
+    el("div.zone-recette", {}, recetteNombre(bloc, ids, { ouvrirMot: (id) => ficheMot(id), ecrireMot: () => ecrireDans(corps) }))));
   ouvrirFenetre(corps, { classe: "fenetre-fiche" });
   ecouter();
 }
@@ -142,11 +144,7 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
       ouvrirKanji: ficheKanji,
       ouvrirKana: ficheKana,
       ouvrirMot: (c) => ficheMot(c),
-      ecrireMot: () => {
-        const z = corps.querySelector(".note-saisie");
-        z?.scrollIntoView({ behavior: "smooth", block: "center" });
-        z?.focus({ preventScroll: true });
-      },
+      ecrireMot: () => ecrireDans(corps),
     }));
     const section = el("section", {}, el("h3", {}, libelle("漢字", "kanji")), zone);
     corps.append(section);

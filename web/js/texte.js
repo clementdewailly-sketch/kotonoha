@@ -78,13 +78,6 @@ function majBloc(b) {
 
 export function rafraichirBlocs() {
   document.querySelectorAll(".bloc-nombre").forEach(majBloc);
-  // les petits blocs de la fiche d'un nombre
-  document.querySelectorAll(".tuile-piece[data-id]").forEach((t) => {
-    const info = E.mots[t.dataset.id];
-    t.classList.toggle("valide", !!info?.ok);
-    const n = t.querySelector(".tuile-note");
-    if (n) n.textContent = premiereLigne(info?.note) || "？";
-  });
 }
 
 export function motEl(tok, { cliquable = true, notes = true, ru, inerte = false } = {}) {

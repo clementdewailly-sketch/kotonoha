@@ -239,14 +239,6 @@ body[data-palette="yoru"] .mot .note { color: var(--accent); }
 /* fiche d'un nombre */
 .fiche-nombre { display: flex; gap: .12em; justify-content: center; }
 .piece-titre { padding: 0 .06em; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); }
-.tuiles-pieces { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
-.tuile-piece { display: flex; flex-direction: column; align-items: center; gap: .15em; min-width: 3.4em; padding: .45em .6em .4em;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--papier, #fff) 70%, transparent);
-  color: inherit; font: inherit; cursor: pointer; }
-.tuile-piece .tuile-k { font-size: 1.7em; line-height: 1.1; }
-.tuile-piece .tuile-note { font-size: .82em; font-style: italic; opacity: .8; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tuile-piece.valide .tuile-note { font-style: normal; opacity: 1; }
-.tuile-piece.valide { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 .ponct { white-space: pre; }
 ruby rt { font-size: .45em; color: var(--encre-douce); font-family: var(--police-ui); letter-spacing: 0; }
 .ecoute {
