@@ -16,7 +16,15 @@ export function unites(s) {
 export const aUneRecette = (m) => !!m && m.n !== "nombre" && m.s.length >= 2 && unites(m.s).some((u) => u.k);
 
 const premiereLigne = (n) => n?.trim().split(/\n/)[0] || "";
-const infoDe = (u) => (u.k ? E.kanji[u.t] : E.kana?.[u.t]);
+// la note d'un caractère : celle de sa fiche (kanji ou kana), sinon celle du mot du même nom déjà rencontré
+// (円 noté « cercle » comme mot compte aussi pour le kanji 円)
+const motSeul = (c) => (D.mots[c] && E.mots[c]?.note ? c : null);
+const infoDe = (u) => {
+  const propre = u.k ? E.kanji[u.t] : E.kana?.[u.t];
+  if (propre?.note) return propre;
+  const m = motSeul(u.t);
+  return m ? E.mots[m] : propre;
+};
 
 function majPiece(p) {
   const u = { t: p.dataset.c, k: p.dataset.kanji === "1" };
@@ -30,13 +38,18 @@ export function rafraichirRecettes() {
   document.querySelectorAll(".r-petit[data-c]").forEach(majPiece);
 }
 
-function piece(u, i, { ouvrirKanji, ouvrirKana }) {
+function piece(u, i, actions) {
   const p = el(`span.r-piece.r-petit${u.k ? "" : ".kana"}`,
     { dataset: { c: u.t, kanji: u.k ? "1" : "0" }, role: "button", tabindex: "0", style: { "--i": i, "--c": TEINTES[i % TEINTES.length] } },
     el("span.r-k", { lang: "ja" }, u.t),
     el("span.r-note", {}));
   majPiece(p);
-  const ouvrir = () => (u.k ? ouvrirKanji : ouvrirKana)(u.t);
+  // la fiche qui porte la note affichée : celle du caractère, ou celle du mot du même nom
+  const ouvrir = () => {
+    const propre = u.k ? E.kanji[u.t] : E.kana?.[u.t];
+    if (!propre?.note && motSeul(u.t)) actions.ouvrirMot(u.t);
+    else (u.k ? actions.ouvrirKanji : actions.ouvrirKana)(u.t);
+  };
   p.addEventListener("click", (e) => { e.stopPropagation(); ouvrir(); });
   p.addEventListener("keydown", (e) => { if (e.key === "Enter") ouvrir(); });
   return p;

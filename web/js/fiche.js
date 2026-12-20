@@ -128,7 +128,7 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
     revele.append(puces);
     if (anime) revele.classList.add("apparait");
   };
-  corps.append(blocNote(info, m.h, { apresValidation: majRevele, surSaisie: () => { rafraichirMot(id); surChangement(id); } }));
+  corps.append(blocNote(info, m.h, { apresValidation: majRevele, surSaisie: () => { rafraichirMot(id); surChangement(id); rafraichirRecettes(); } }));
   corps.append(revele);
   majRevele(false);
 
@@ -141,6 +141,7 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
     const zone = el("div.zone-recette", {}, recetteEl(id, {
       ouvrirKanji: ficheKanji,
       ouvrirKana: ficheKana,
+      ouvrirMot: (c) => ficheMot(c),
       ecrireMot: () => {
         const z = corps.querySelector(".note-saisie");
         z?.scrollIntoView({ behavior: "smooth", block: "center" });

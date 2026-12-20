@@ -1,5 +1,10 @@
 # Nouveautés
 
+## Nouveautés de la version 1.6.2
+
+- **Les sceaux reconnaissent tes mots** : un kanji que tu as déjà noté comme mot (円 « cercle », 時, 長…)
+  montre cette note sur son petit sceau au lieu de ？, et le toucher ouvre la fiche de ce mot.
+
 ## Nouveautés de la version 1.6.1
 
 - **Les sceaux se modifient tous** : après l'animation, chaque petit sceau ouvre sa fiche, kana compris
