@@ -685,8 +685,8 @@ def main():
     # mots dont les mini-jeux ont besoin (même s'ils n'apparaissent dans aucune lettre)
     jeux = ([f"{M.ecrire_nombre(n)}{u}" for u, m in (("分", 5), ("時間", 4), ("週間", 4), ("キロ", 5), ("年", 5))
              for n in range(1, m + 1)] + [f"{M.ecrire_nombre(n)}日" for n in range(1, 7)]
-            + ["何秒", "何分", "何時間", "何日", "何グラム", "何か月", "何曜日", "あと", "まえ", "から", "すすむ", "と",
-               "一つ", "二つ", "上", "下", "右", "左", "へ", "いま", "何時", "半", "して", "ください", "わる", "かける"]
+            + ["何秒", "何分", "何時間", "何日", "何グラム", "何か月", "何", "あと", "まえ", "から", "すすむ", "と",
+               "一つ", "二つ", "上", "下", "右", "左", "へ", "何時", "半", "わる", "かける"]
             + [M.ecrire_nombre(n) for n in range(0, 21)] + ["百", "千"]
             + [f"{M.ecrire_nombre(h)}時" for h in range(1, 13)])
     for t in jeux:
