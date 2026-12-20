@@ -11,6 +11,7 @@ Même principe que Cuivre Studio :
 import hashlib
 import json
 import re
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -40,12 +41,24 @@ def est_installee() -> bool:
     return bool(getattr(sys, "frozen", False)) and sys.platform in ("win32", "darwin")
 
 
+def contexte_tls() -> ssl.SSLContext:
+    """Certificats racines pour vérifier GitHub. Le Python embarqué dans l'app Mac ne trouve pas ceux du
+    système (sans eux, toute vérification de mise à jour échouait) : on fournit ceux de certifi."""
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(cafile=certifi.where())
+    except (ImportError, OSError):
+        pass
+    return ctx
+
+
 def _ouvrir(url: str, delai=20):
     if not url.startswith("https://"):
         raise ValueError("adresse non sécurisée")
     req = urllib.request.Request(url, headers={"User-Agent": f"Kotonoha/{__version__}",
                                                "Accept": "application/vnd.github+json"})
-    rep = urllib.request.urlopen(req, timeout=delai)
+    rep = urllib.request.urlopen(req, timeout=delai, context=contexte_tls())
     hote = urlparse(rep.geturl()).hostname or ""
     if urlparse(rep.geturl()).scheme != "https" or hote not in HOTES | {"api.github.com"}:
         rep.close()

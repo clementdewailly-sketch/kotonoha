@@ -67,6 +67,13 @@ def auto_test() -> int:
             not mise_a_jour.RE_WINDOWS.match("Kotonoha-Setup-1.2.3.exe") or \
             not mise_a_jour.RE_MAC.match("Kotonoha-1.2.3-mac.zip"):
         return 8
+    # sans certificats racines, l'app ne peut pas joindre GitHub : aucune mise à jour ne serait détectée
+    try:
+        import certifi
+        if not Path(certifi.where()).is_file() or not mise_a_jour.contexte_tls().cert_store_stats().get("x509_ca"):
+            return 11
+    except ImportError:
+        return 11
 
     from kotonoha import serveur
     srv, port = serveur.demarrer(web)

@@ -26,6 +26,10 @@ Le jeu utilise Microsoft Edge WebView2, déjà présent sur Windows 10 et 11 à 
 Elles se font depuis le jeu (bandeau 更新), sur Windows comme sur Mac. Le jeu vérifie l'empreinte SHA-256 de
 chaque fichier avant de l'installer, et rien ne s'installe sans ton accord.
 
+Sur Mac, les versions 1.4.2 à 1.5.1 ne voyaient pas les mises à jour : installe la 1.5.2 (ou plus récente) une
+fois à la main depuis le `.dmg`, en remplaçant l'ancienne dans Applications. Garde l'app dans **Applications**
+(pas lancée depuis le `.dmg` ni depuis Téléchargements), sinon macOS l'empêche de se remplacer elle-même.
+
 ## Confidentialité
 
 Aucune statistique ni télémétrie. Le jeu ne contacte que GitHub, pour les mises à jour.

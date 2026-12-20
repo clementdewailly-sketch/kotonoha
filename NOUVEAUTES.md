@@ -1,5 +1,12 @@
 # Nouveautés
 
+## Nouveautés de la version 1.5.2
+
+- **Mac : les mises à jour sont enfin détectées.** L'app Mac ne trouvait pas les certificats de sécurité du
+  système et ne pouvait donc pas interroger GitHub ; elle embarque maintenant les siens. Si tu as une version
+  Mac plus ancienne (1.4.2 à 1.5.1), installe cette version une fois à la main depuis le `.dmg` : les suivantes
+  arriveront toutes seules.
+
 ## Nouveautés de la version 1.5.1
 
 - **Les nombres se traduisent en bloc** : dans 十一, 十 et 一 gardent chacun leur note, mais le nombre entier

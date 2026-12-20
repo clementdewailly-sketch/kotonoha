@@ -79,7 +79,7 @@ jobs:
         run: >
           python -m PyInstaller --noconfirm --windowed --name Kotonoha
           --icon assets/kotonoha.ico --add-data "web;web" --add-data "NOUVEAUTES.md;."
-          --collect-all webview --collect-all pythonnet --collect-all clr_loader
+          --collect-all webview --collect-data certifi --collect-all pythonnet --collect-all clr_loader
           main.py
 
       - name: Test de démarrage de l'application construite
@@ -135,7 +135,7 @@ jobs:
           python -m PyInstaller --noconfirm --windowed --name Kotonoha
           --icon assets/kotonoha.png --osx-bundle-identifier io.github.clementdewailly.kotonoha
           --add-data "web:web" --add-data "NOUVEAUTES.md:."
-          --collect-all webview
+          --collect-all webview --collect-data certifi
           main.py
 
       - name: Réglages de l'app (version, serveur local, signature ad hoc)
