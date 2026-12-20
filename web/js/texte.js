@@ -42,56 +42,52 @@ function noteCourte(n) {
 // Un mot. options : cliquable (ouvre la fiche au clic), sinon appui long / clic droit seulement
 const estChiffre = (id) => D.mots[id]?.n === "nombre" && "〇一二三四五六七八九十百千".includes(D.mots[id].s);
 
+// Un nombre (三百六十五) est un seul mot à toucher : ses petits blocs (三｜百｜六｜十｜五) se voient,
+// mais on ouvre la fiche du nombre entier, où chaque bloc a sa propre fiche.
 function blocNombre(ids, rus, { cliquable, notes }) {
   const bloc = ids.map((id) => D.mots[id].s).join("");
   const haut = el("span.bloc-haut");
-  ids.forEach((id, k) => haut.append(motEl(id, { cliquable, notes: false, ru: rus[k] ?? null, bloc })));
-  const b = el("span.bloc-nombre", { dataset: { bloc } }, haut);
+  ids.forEach((id, k) => haut.append(motEl(id, { inerte: true, notes: false, ru: rus[k] ?? null })));
+  const b = el("span.bloc-nombre", { dataset: { bloc }, tabindex: cliquable ? "0" : null, role: cliquable ? "button" : null }, haut);
+  const ouvrir = () => ouvrirFiche(ids[0], { nombre: bloc, ids, ru: rus });
+  if (cliquable) {
+    b.addEventListener("click", (e) => { e.stopPropagation(); ouvrir(); });
+    b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrir(); } });
+  } else surAppuiLong(b, ouvrir);
   b._notes = notes;
   majBloc(b);
   return b;
 }
+
+const premiereLigne = (n) => n?.trim().split(/\n/)[0] || "";
 
 function majBloc(b) {
   const bloc = b.dataset.bloc;
   const info = E.blocs?.[bloc];
   b.querySelector(":scope > .note")?.remove();
   b.classList.toggle("trouve", !!info?.ok);
+  b.classList.toggle("sans-note", !info?.ok && ![...b.querySelectorAll(".mot")].some((m) => E.mots[m.dataset.id]?.note));
   if (!b._notes || !E.reglages.notesSous) return;
   if (info?.ok && info.note) b.append(el("span.note.groupee", {}, noteCourte(info.note)));
   else {
-    // pas encore trouvé : les notes des pièces, bout à bout, en italique (10 1)
-    const morceaux = [...b.querySelectorAll(".mot")].map((m) => E.mots[m.dataset.id]?.note?.trim().split(/\n/)[0] || "");
+    // pas encore trouvé : les notes des petits blocs, bout à bout, en italique (10 1)
+    const morceaux = [...b.querySelectorAll(".mot")].map((m) => premiereLigne(E.mots[m.dataset.id]?.note));
     if (morceaux.some(Boolean)) b.append(el("span.note.degroupee", {}, noteCourte(morceaux.map((x) => x || "?").join(" "))));
   }
 }
 
 export function rafraichirBlocs() {
   document.querySelectorAll(".bloc-nombre").forEach(majBloc);
+  // les petits blocs de la fiche d'un nombre
+  document.querySelectorAll(".tuile-piece[data-id]").forEach((t) => {
+    const info = E.mots[t.dataset.id];
+    t.classList.toggle("valide", !!info?.ok);
+    const n = t.querySelector(".tuile-note");
+    if (n) n.textContent = premiereLigne(info?.note) || "？";
+  });
 }
 
-// L'indice de la fiche : le nombre décomposé en somme, 三百六十五 = 三×百 + 六×十 + 五 = 3 × 100 + 6 × 10 + 5
-export function sommeBloc(bloc) {
-  const note = (c) => E.mots[c]?.note?.trim().split(/\n/)[0] || "？";
-  const termes = [];
-  let chiffre = null;
-  for (const c of bloc) {
-    if ("十百千".includes(c)) {
-      termes.push(chiffre ? [chiffre, c] : [c]);
-      chiffre = null;
-    } else {
-      if (chiffre) termes.push([chiffre]);
-      chiffre = c;
-    }
-  }
-  if (chiffre) termes.push([chiffre]);
-  return {
-    jp: termes.map((t) => t.join("×")).join(" + "),
-    fr: termes.map((t) => t.map(note).join(" × ")).join(" + "),
-  };
-}
-
-export function motEl(tok, { cliquable = true, notes = true, ru, bloc } = {}) {
+export function motEl(tok, { cliquable = true, notes = true, ru, inerte = false } = {}) {
   if (tok[0] === "~") return el("span.ponct", {}, tok.slice(1));
   if (tok[0] === "#") {
     // groupe : les mots restent collés (lecture d'ensemble), mais chacun a sa fiche et sa note
@@ -138,17 +134,18 @@ export function motEl(tok, { cliquable = true, notes = true, ru, bloc } = {}) {
   if (!m) return el("span", {}, tok);
   const info = E.mots[tok];
   const note = info && info.note ? info.note : "";
-  const s = el("span.mot", { dataset: { id: tok }, tabindex: cliquable ? "0" : null, role: cliquable ? "button" : null });
+  const s = el("span.mot", { dataset: { id: tok }, tabindex: cliquable && !inerte ? "0" : null, role: cliquable && !inerte ? "button" : null });
+  if (inerte) s.classList.add("piece-bloc");
   if (!note) s.classList.add("sans-note");
   if (info && info.ok) s.classList.add("valide");
   s._ru = ru;
   s.append(el("span.jp", {}, rubyMot(tok, undefined, ru)));
   if (notes && note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(note)));
-  const opts = bloc ? { bloc } : undefined;
+  if (inerte) return s;
   if (cliquable) {
-    s.addEventListener("click", (e) => { e.stopPropagation(); ouvrirFiche(tok, opts); });
-    s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirFiche(tok, opts); } });
-  } else surAppuiLong(s, () => ouvrirFiche(tok, opts));
+    s.addEventListener("click", (e) => { e.stopPropagation(); ouvrirFiche(tok); });
+    s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirFiche(tok); } });
+  } else surAppuiLong(s, () => ouvrirFiche(tok));
   return s;
 }
 
@@ -182,7 +179,7 @@ export function rafraichirMot(id) {
     const jp = s.querySelector(".jp");
     if (jp) jp.replaceChildren(rubyMot(id, undefined, s._ru));
     s.querySelector(".note")?.remove();
-    if (info.note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(info.note)));
+    if (info.note && E.reglages.notesSous && !s.classList.contains("piece-bloc")) s.append(el("span.note", {}, noteCourte(info.note)));
   });
   document.querySelectorAll(`.libelle[data-id="${CSS.escape(id)}"]`).forEach((s) => sousTitre(s, id));
   rafraichirBlocs();

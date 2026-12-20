@@ -15,6 +15,7 @@ import { ecranReglages } from "./reglages.js";
 import { ecranSauvegardes } from "./sauvegardes.js";
 import { arreterVoix, musiqueDemarrer, musiqueVolume, prechargerSons } from "./audio.js";
 import { verifierSucces } from "./succes.js";
+import { APERCU } from "./apercu.js";
 
 const ECRANS = {
   titre: ecranTitre, carte: ecranCarte, lettre: ecranLettre, carnet: ecranCarnet, kana: ecranKana,
@@ -126,6 +127,7 @@ async function demarrer() {
   sauver();
   prechargerSons();
   void musiqueDemarrer;
+  if (APERCU) import("./essais.js").then((m) => m.boutonEssais());
 }
 
 window.addEventListener("keydown", (e) => {

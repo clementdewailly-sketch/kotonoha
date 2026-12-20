@@ -2,12 +2,14 @@
 import { D, exemples, parId, NATURE, KANJI_RE, kanaDe, motOuGroupe } from "./donnees.js";
 import { E, infoMot, infoBloc, infoKanji, infoKana, sauver, messageOuvert, motVu } from "./etat.js";
 import { el, ouvrirFenetre, vider } from "./ui.js";
-import { phraseEl, rubyMot, rafraichirMot, rafraichirBlocs, motEl, libelle, sommeBloc } from "./texte.js";
+import { phraseEl, rubyMot, rafraichirMot, rafraichirBlocs, motEl, libelle } from "./texte.js";
 import { image } from "./images.js";
 import { jouerMot, jouerPhrase, jouerKana, son } from "./audio.js";
 import { noteJuste as noteJusteMot } from "./verif.js";
 import { lireNombre } from "./nombres.js";
 import { verifierSucces } from "./succes.js";
+import { recetteEl, aUneRecette, STYLES_RECETTE } from "./recette.js";
+import { APERCU } from "./apercu.js";
 
 let surChangement = () => {};
 export function brancherChangement(f) {
@@ -68,30 +70,38 @@ const valeurNote = (n) => {
   return /^-?\d+$/.test(t) ? Number(t) : null;
 };
 
-function sectionBloc(bloc) {
+// Fiche d'un nombre : sa traduction entière à deviner, puis ses petits blocs, chacun avec sa fiche
+export function ficheNombre(bloc, ids, rus) {
   const info = infoBloc(bloc);
   const valeur = lireNombre(bloc);
-  const somme = el("div.somme-bloc");
-  const majSomme = () => {
-    const { jp, fr } = sommeBloc(bloc);
-    somme.replaceChildren(el("span.somme-jp", { lang: "ja" }, jp), el("span.somme-fr", {}, "＝ " + fr));
-  };
-  majSomme();
-  const section = el("section.bloc-nombre-fiche", {},
-    el("div.fiche-bloc", { lang: "ja" }, bloc),
-    somme,
-    blocNote(info, [], {
-      juste: (n) => valeurNote(n) === valeur,
-      placeholder: "Ce nombre en entier (en chiffres)…",
-      focus: false,
-      surSaisie: () => { rafraichirBlocs(); surChangement(bloc); },
-    }));
-  section._maj = majSomme;
-  return section;
+  const g = D.groupes?.[bloc];
+  if (g) [ids, rus] = [g.p, g.ru];
+  const corps = el("div.fiche");
+  const titre = el("div.fiche-mot.fiche-nombre", { lang: "ja" });
+  ids.forEach((id, k) => titre.append(el("span.piece-titre", {}, rubyMot(id, undefined, rus?.[k] ?? null))));
+  const ecouter = () => jouerPhrase({ k: g ? ["#" + bloc] : ids });
+  corps.append(el("header.fiche-tete", {}, titre,
+    el("div.fiche-actions", {}, el("button.rond", { "aria-label": "きく (écouter)", onclick: ecouter }, "♪"))));
+  corps.append(blocNote(info, [], {
+    juste: (n) => valeurNote(n) === valeur,
+    placeholder: "Ce nombre en entier…",
+    surSaisie: () => { rafraichirBlocs(); surChangement(bloc); },
+  }));
+  const tuiles = el("div.tuiles-pieces");
+  ids.forEach((id, k) => {
+    const i = E.mots[id];
+    tuiles.append(el(`button.tuile-piece${i?.ok ? ".valide" : ""}`, { dataset: { id }, onclick: () => ficheMot(id) },
+      el("span.tuile-k", { lang: "ja" }, D.mots[id].s),
+      el("span.tuile-note", {}, i?.note?.trim().split(/\n/)[0] || "？")));
+  });
+  corps.append(el("section", {}, el("h3", {}, libelle("ひとつずつ", "un bloc à la fois")), tuiles));
+  ouvrirFenetre(corps, { classe: "fenetre-fiche" });
+  ecouter();
 }
 
-// bloc : le nombre (十一) quand on ouvre la fiche d'une de ses pièces
-export function ficheMot(id, { bloc } = {}) {
+// nombre : le bloc (十一) quand on touche un nombre dans une phrase
+export function ficheMot(id, { nombre, ids, ru } = {}) {
+  if (nombre && lireNombre(nombre) !== null) return ficheNombre(nombre, ids, ru);
   const m = D.mots[id];
   if (!m) return;
   const info = infoMot(id);
@@ -119,17 +129,34 @@ export function ficheMot(id, { bloc } = {}) {
     revele.append(puces);
     if (anime) revele.classList.add("apparait");
   };
-  const sectionB = bloc && lireNombre(bloc) !== null ? sectionBloc(bloc) : null;
-  corps.append(blocNote(info, m.h, { apresValidation: majRevele, surSaisie: () => { rafraichirMot(id); surChangement(id); sectionB?._maj?.(); } }));
+  corps.append(blocNote(info, m.h, { apresValidation: majRevele, surSaisie: () => { rafraichirMot(id); surChangement(id); } }));
   corps.append(revele);
   majRevele(false);
-  if (sectionB) corps.append(sectionB);
 
   if (E.debloque.dictionnaire && m.defn) {
     corps.append(el("section.dico", {}, el("h3", {}, libelle("じしょ", "dictionnaire")), phraseEl(m.defn)));
   }
   const kanjis = [...new Set([...m.s].filter((c) => KANJI_RE.test(c)))];
-  if (kanjis.length) {
+  if (aUneRecette(m)) {
+    // le mot naît du mélange de ses caractères (avec tes notes sur chaque kanji)
+    const zone = el("div.zone-recette");
+    const dessiner = () => zone.replaceChildren(recetteEl(id, E.reglages.recette || "nijimi", ficheKanji));
+    dessiner();
+    const section = el("section", {}, el("h3", {}, libelle("漢字", "kanji")), zone);
+    if (APERCU) {
+      const choix = el("div.choix-recette");
+      for (const [cle, nom] of Object.entries(STYLES_RECETTE)) {
+        const b = el(`button${(E.reglages.recette || "nijimi") === cle ? ".actif" : ""}`, { lang: "ja", onclick: () => {
+          E.reglages.recette = cle; sauver();
+          choix.querySelectorAll("button").forEach((x) => x.classList.toggle("actif", x === b));
+          dessiner();
+        } }, nom);
+        choix.append(b);
+      }
+      section.append(choix);
+    }
+    corps.append(section);
+  } else if (kanjis.length) {
     corps.append(el("section", {}, el("h3", {}, libelle("漢字", "kanji")),
       el("div.puces", {}, kanjis.map((k) => {
         const ik = E.kanji[k];

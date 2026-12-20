@@ -224,17 +224,29 @@ body[data-palette="yoru"] .mot .note { color: var(--accent); }
 .tategaki .lettre-corps .groupe-mots { background-position: left; background-size: 1px 100%; }
 .groupe-mots > .mot { margin: 0; padding: 0 .015em; }
 /* bloc de nombres (十一) : une seule traduction dessous ; en italique (10 1) tant qu'elle n'est pas trouvée */
-.bloc-nombre { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; }
-.bloc-haut { display: inline-flex; align-items: flex-start; }
-.bloc-haut > .mot { margin: 0; padding: 0 .015em; }
+.bloc-nombre { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; cursor: pointer;
+  border-radius: 4px; margin: 0 .03em; }
+.bloc-nombre:hover .bloc-haut, .bloc-nombre:focus-visible .bloc-haut { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+/* les petits blocs se devinent : de fines cases côte à côte, sous une seule lecture */
+.bloc-haut { display: inline-flex; align-items: flex-start; gap: .07em; border-radius: 4px; }
+.bloc-haut > .mot { margin: 0; padding: 0 .02em; cursor: inherit; border-radius: 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent); }
+.bloc-haut > .mot.sans-note .jp { border-block-end-color: transparent; }
+.bloc-nombre.sans-note .bloc-haut { border-block-end: 2px dotted color-mix(in srgb, var(--accent) 55%, transparent); }
+.bloc-nombre.trouve .bloc-haut > .mot { box-shadow: none; }
 .bloc-nombre > .note.groupee { font-style: normal; }
-.bloc-nombre.trouve .mot.sans-note .jp { border-block-end-color: transparent; }
 .tategaki .bloc-nombre > .note { max-width: none; max-height: 6em; }
-.bloc-nombre-fiche { margin-top: 1.2em; padding-top: .9em; border-top: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
-.fiche-bloc { font-size: 1.9em; letter-spacing: .08em; text-align: center; }
-.somme-bloc { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em .8em; margin: .3em 0 .6em; opacity: .85; }
-.somme-jp { font-size: 1.15em; }
-.somme-fr { font-style: italic; }
+/* fiche d'un nombre */
+.fiche-nombre { display: flex; gap: .12em; justify-content: center; }
+.piece-titre { padding: 0 .06em; border-radius: 6px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); }
+.tuiles-pieces { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
+.tuile-piece { display: flex; flex-direction: column; align-items: center; gap: .15em; min-width: 3.4em; padding: .45em .6em .4em;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--papier, #fff) 70%, transparent);
+  color: inherit; font: inherit; cursor: pointer; }
+.tuile-piece .tuile-k { font-size: 1.7em; line-height: 1.1; }
+.tuile-piece .tuile-note { font-size: .82em; font-style: italic; opacity: .8; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tuile-piece.valide .tuile-note { font-style: normal; opacity: 1; }
+.tuile-piece.valide { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 .ponct { white-space: pre; }
 ruby rt { font-size: .45em; color: var(--encre-douce); font-family: var(--police-ui); letter-spacing: 0; }
 .ecoute {
@@ -925,3 +937,92 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
 .post-scriptum .figure-apres figcaption { font-size: .95rem; }
 /* écriture verticale : les lettres latines des formules (x, y, i, e) restent debout */
 .tategaki .mot:is([data-id="x"], [data-id="y"], [data-id="i"], [data-id="e"], [data-id="π"]) { text-orientation: upright; }
+
+/* ------------------------------------------------------------------ recette d'un mot (fiche) */
+.recette { position: relative; margin: .3em auto 0; max-width: 100%; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.r-piece { display: flex; flex-direction: column; align-items: center; gap: .1em; cursor: pointer; }
+.r-piece.kana { cursor: default; }
+.r-etiquette.kana .r-k { font-size: 1.25em; opacity: .85; }
+.r-k { font-size: 1.9em; line-height: 1.15; white-space: nowrap; }
+.r-note { font-size: .8em; font-style: italic; opacity: .78; max-width: 6.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-piece.ok .r-note { font-style: normal; opacity: 1; }
+.r-mot { display: flex; flex-direction: column; align-items: center; gap: .1em; pointer-events: none; }
+.r-mot-jp { font-size: 2.1em; line-height: 1.1; letter-spacing: .04em; color: var(--encre); white-space: nowrap;
+  text-shadow: 0 0 .25em var(--papier), 0 0 .5em var(--papier); }
+.r-mot-note { font-size: .85em; color: var(--encre-douce); }
+
+/* にじみ : des lavis qui se chevauchent */
+.r-nijimi { width: 21em; }
+.r-tache { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: var(--d); height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 46% 42%, color-mix(in srgb, var(--c) 40%, transparent), color-mix(in srgb, var(--c) 24%, transparent) 52%, transparent 71%);
+  mix-blend-mode: multiply; pointer-events: none; }
+.r-etiquette { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); transform: translate(-50%, -50%); }
+.r-nijimi .r-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.recette.joue .r-tache { animation: r-tache 1.5s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * .12s) both; }
+.recette.joue .r-etiquette { animation: r-etiquette 1.5s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * .12s) both; }
+.r-nijimi.joue .r-centre { animation: r-naissance 1s ease-out 1.15s both; }
+@keyframes r-tache { from { transform: translate(var(--ox), var(--oy)) scale(.55); opacity: 0; } }
+@keyframes r-etiquette { from { transform: translate(calc(-50% + var(--ox, 0em)), calc(-50% + var(--oy, 0em))); opacity: 0; } }
+@keyframes r-naissance { from { opacity: 0; filter: blur(7px); transform: translate(-50%, -50%) scale(.82); } }
+
+/* しずく : des gouttes qui coulent dans un bol */
+.r-filets { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.r-filets path { fill: none; stroke: var(--c); stroke-width: .14; stroke-linecap: round; opacity: .5; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.r-goutte { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -32%); }
+.r-goutte .r-k { display: grid; place-items: center; width: 1.65em; height: 1.65em; padding: .1em;
+  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--c) 22%, var(--papier)), color-mix(in srgb, var(--c) 42%, var(--papier)));
+  box-shadow: 0 .06em .18em color-mix(in srgb, var(--c) 35%, transparent); }
+.r-goutte.kana .r-k { width: auto; height: auto; padding: .1em .3em; font-size: 1.4em; border-radius: .6em; background: color-mix(in srgb, var(--ligne) 45%, var(--papier)); }
+.r-bol { position: absolute; left: var(--x); top: var(--y); width: 10em; height: 4.4em; margin: -2.2em 0 0 -5em; border-radius: 50%;
+  background: var(--melange); filter: blur(9px) saturate(.85); opacity: .42; pointer-events: none; }
+.r-dans-bol { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+.r-shizuku.joue .r-goutte { animation: r-goutte .7s cubic-bezier(.3, 1.4, .5, 1) calc(var(--i) * .15s) both; }
+.r-shizuku.joue .r-filets path { animation: r-filet .9s ease-in calc(.55s + var(--i) * .15s) both; }
+.r-shizuku.joue .r-bol { animation: r-bol 1s ease-out 1.25s both; }
+.r-shizuku.joue .r-dans-bol { animation: r-naissance .9s ease-out 1.7s both; }
+@keyframes r-goutte { from { transform: translate(-50%, -110%); opacity: 0; } }
+@keyframes r-filet { from { stroke-dashoffset: 1; } }
+@keyframes r-bol { from { transform: scale(.25); opacity: 0; } }
+
+/* はんこ : des sceaux pressés en un seul */
+.r-hanko { display: flex; flex-direction: column; align-items: center; gap: 1em; padding: .5em 0 .2em; }
+.r-sceau-zone { display: flex; flex-direction: column; align-items: center; gap: .35em; }
+.r-sceau { display: grid; place-items: center; min-width: 4.4em; min-height: 4.4em; padding: .4em .45em; border-radius: 8px;
+  background: var(--accent); color: var(--papier); transform: rotate(-3deg);
+  box-shadow: inset 0 0 0 .2em var(--accent), inset 0 0 0 .3em color-mix(in srgb, var(--papier) 80%, transparent);
+  background-image: radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--papier) 18%, transparent) 0 .08em, transparent .1em),
+    radial-gradient(circle at 70% 75%, color-mix(in srgb, var(--papier) 14%, transparent) 0 .1em, transparent .12em); }
+.r-sceau-jp { writing-mode: vertical-rl; font-size: 1.7em; line-height: 1.05; letter-spacing: .06em; font-weight: 600; }
+.r-sceau-jp.long { writing-mode: horizontal-tb; font-size: 1.3em; }
+.r-petits { display: flex; gap: .8em; justify-content: center; flex-wrap: wrap; }
+.r-petit .r-k { display: grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .08em; font-size: 1.55em; color: var(--c);
+  border: .08em solid var(--c); border-radius: 5px; transform: rotate(var(--rot));
+  background: color-mix(in srgb, var(--c) 9%, var(--papier)); }
+.r-petit.kana .r-k { border-style: dashed; color: var(--encre-douce); border-color: var(--ligne); transform: none; }
+.r-hanko.joue .r-petit { animation: r-presse 2.3s cubic-bezier(.4, 0, .2, 1) both; }
+.r-hanko.joue .r-sceau { animation: r-tampon 2.3s cubic-bezier(.3, 1.3, .5, 1) both; }
+.r-hanko.joue .r-sceau-zone .r-mot-note { animation: r-apparait 2.3s ease both; }
+@keyframes r-presse {
+  0% { transform: translate(0, -5.9em) scale(1.35); opacity: 0; }
+  12% { transform: translate(0, -5.9em) scale(1.35); opacity: 1; }
+  40% { transform: translate(var(--depart), -5.9em) scale(1.1); opacity: 1; }
+  48% { transform: translate(var(--depart), -5.9em) scale(.9); opacity: 0; }
+  72% { transform: translate(0, -1em); opacity: 0; }
+  100% { transform: none; opacity: 1; } }
+@keyframes r-tampon {
+  0%, 42% { transform: rotate(-3deg) scale(1.5); opacity: 0; }
+  52% { transform: rotate(-3deg) scale(.94); opacity: 1; }
+  60%, 100% { transform: rotate(-3deg) scale(1); opacity: 1; } }
+@keyframes r-apparait { 0%, 60% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .recette.joue * { animation: none !important; } }
+
+/* aperçu : choisir la façon de montrer la recette */
+.choix-recette { display: flex; gap: .4em; justify-content: center; margin-top: .6em; }
+.choix-recette button { font: inherit; font-size: .85em; padding: .25em .7em; border-radius: 1em; border: 1px solid var(--ligne);
+  background: transparent; color: inherit; cursor: pointer; }
+.choix-recette button.actif { background: var(--accent); border-color: var(--accent); color: var(--papier); }
+.bouton-essais { position: fixed; right: 4.2em; top: .7em; z-index: 50; padding: .45em .9em; border-radius: 1.2em;
+  border: 0; background: var(--accent); color: var(--papier); font: inherit; box-shadow: 0 .2em .6em rgba(0, 0, 0, .25); cursor: pointer; }
+.aide-essais { font-size: .9em; opacity: .8; }

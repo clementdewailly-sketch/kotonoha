@@ -205,6 +205,11 @@ def resoudre(tok, ou):
         pieces, lectures, tout = d
         GROUPES.setdefault(tok, {"s": tok, "r": tout, "p": pieces, "l": lectures})
         UTILISES.update(pieces)
+        # chaque nombre d'au moins deux blocs (三百六十五 dans 三百六十五日) a aussi sa fiche, sa lecture et sa voix
+        for nombre in re.findall(r"[一二三四五六七八九十百千]{2,}", "".join(M.MOTS[p]["s"] for p in pieces)):
+            if nombre not in GROUPES and lire_prefixe(nombre) not in (None, -1):
+                ids, lec = pieces_nombre(nombre)
+                GROUPES[nombre] = {"s": nombre, "r": "".join(lec), "p": ids, "l": lec}
         return "#" + tok
     if tok in M.MOTS:
         UTILISES.add(tok)
@@ -264,6 +269,7 @@ def enigme(e, ou):
             e["vals"] = [resoudre(v, ou) if v in INDEX or v in M.MOTS else v for v in e["vals"]]
     if e["t"] == "ordre":
         reps = [[resoudre(t, ou) for t in r.split() if t not in PONCTUATION] for r in e["rep"]]
+        reps = calculs_equivalents(reps)
         tuiles = []
         for r in reps:
             for t in set(r):
@@ -274,6 +280,32 @@ def enigme(e, ou):
     if e["t"] == "apparier":
         e["paires"] = [[phrase(p, ou), img] for p, img in e["paires"]]
     return e
+
+
+COMMUTATIFS, OPERATIONS = {"たす", "かける"}, {"たす", "かける", "ひく", "わる"}
+
+
+def calculs_equivalents(reps):
+    """Un calcul s'écrit dans plusieurs sens : 二 たす 三 は 五 = 三 たす 二 は 五 = 五 は 二 たす 三…
+    (たす et かける s'échangent ; ひく et わる non, mais l'égalité se lit dans les deux sens)."""
+    vues = [list(r) for r in reps]
+    for r in reps:
+        if "は" not in r or not OPERATIONS & set(r):
+            continue
+        i = r.index("は")
+        gauche, droite = r[:i], r[i + 1:]
+        cotes = []
+        for cote in (gauche, droite):
+            formes = [cote]
+            if len(cote) == 3 and cote[1] in COMMUTATIFS:
+                formes.append([cote[2], cote[1], cote[0]])
+            cotes.append(formes)
+        for g in cotes[0]:
+            for d in cotes[1]:
+                for forme in (g + ["は"] + d, d + ["は"] + g):
+                    if forme not in vues:
+                        vues.append(forme)
+    return vues
 
 
 def construire_chapitres():
