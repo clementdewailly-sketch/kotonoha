@@ -8,8 +8,7 @@ import { jouerMot, jouerPhrase, jouerKana, son } from "./audio.js";
 import { noteJuste as noteJusteMot } from "./verif.js";
 import { lireNombre } from "./nombres.js";
 import { verifierSucces } from "./succes.js";
-import { recetteEl, aUneRecette, STYLES_RECETTE } from "./recette.js";
-import { APERCU } from "./apercu.js";
+import { recetteEl, aUneRecette } from "./recette.js";
 
 let surChangement = () => {};
 export function brancherChangement(f) {
@@ -139,22 +138,8 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   const kanjis = [...new Set([...m.s].filter((c) => KANJI_RE.test(c)))];
   if (aUneRecette(m)) {
     // le mot naît du mélange de ses caractères (avec tes notes sur chaque kanji)
-    const zone = el("div.zone-recette");
-    const dessiner = () => zone.replaceChildren(recetteEl(id, E.reglages.recette || "nijimi", ficheKanji));
-    dessiner();
+    const zone = el("div.zone-recette", {}, recetteEl(id, ficheKanji));
     const section = el("section", {}, el("h3", {}, libelle("漢字", "kanji")), zone);
-    if (APERCU) {
-      const choix = el("div.choix-recette");
-      for (const [cle, nom] of Object.entries(STYLES_RECETTE)) {
-        const b = el(`button${(E.reglages.recette || "nijimi") === cle ? ".actif" : ""}`, { lang: "ja", onclick: () => {
-          E.reglages.recette = cle; sauver();
-          choix.querySelectorAll("button").forEach((x) => x.classList.toggle("actif", x === b));
-          dessiner();
-        } }, nom);
-        choix.append(b);
-      }
-      section.append(choix);
-    }
     corps.append(section);
   } else if (kanjis.length) {
     corps.append(el("section", {}, el("h3", {}, libelle("漢字", "kanji")),

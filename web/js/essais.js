@@ -24,7 +24,7 @@ function ouvrir() {
   const corps = el("div.fiche",
     {},
     el("h3", {}, "Mots à plusieurs kanji"),
-    el("p.aide-essais", {}, "Ouvre un mot : la recette est en bas de sa fiche. Les boutons にじみ / しずく / はんこ changent l'affichage ; touche le dessin pour revoir l'animation."),
+    el("p.aide-essais", {}, "Ouvre un mot : ses sceaux sont en bas de sa fiche ; touche le dessin pour revoir l'animation."),
     el("div.puces", {}, MOTS.filter((m) => D.mots[m]).map((m) => el("button.puce", { lang: "ja", onclick: () => ficheMot(m) }, m))),
     el("h3", {}, "Nombres (un seul mot, fiche en petits blocs)"),
     el("div.puces", {}, NOMBRES.map((n) => el("button.puce", { lang: "ja", onclick: () => ficheMot([...n][0], { nombre: n, ids: [...n] }) }, n))));
