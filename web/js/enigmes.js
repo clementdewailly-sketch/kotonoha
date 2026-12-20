@@ -122,6 +122,99 @@ function choix(ctx) {
   zone.append(grille);
 }
 
+// ------------------------------------------------------------------ vrai ou faux : ○ ou × pour chaque affirmation
+function vraiFaux(ctx) {
+  const { e, zone } = ctx;
+  const faites = new Set(ctx.fini ? e.a.map((_, i) => i) : []);
+  const lignes = e.affs.map((p, i) => {
+    const ligne = el("div.vf-ligne", {}, el("div.vf-phrase", {}, phraseEl(p, { ecoute: false })));
+    const boutons = el("div.vf-boutons");
+    for (const [signe, vrai] of [["○", true], ["×", false]]) {
+      const b = el(`button.vf-bouton${vrai ? ".maru" : ".batsu"}`, { lang: "ja", "aria-label": signe, onclick: () => {
+        if (ctx.fini || faites.has(i)) return;
+        if (vrai === e.a[i]) {
+          faites.add(i);
+          b.classList.add("choisi");
+          ligne.classList.add("juste");
+          son("clic");
+          if (faites.size === e.a.length) ctx.reussir();
+        } else {
+          ligne.classList.remove("secoue");
+          void ligne.offsetWidth;
+          ligne.classList.add("secoue");
+          ctx.rater();
+        }
+      } }, signe);
+      if (faites.has(i) && vrai === e.a[i]) b.classList.add("choisi");
+      boutons.append(b);
+    }
+    ligne.append(boutons);
+    if (faites.has(i)) ligne.classList.add("juste");
+    return ligne;
+  });
+  ctx.indiceSuivant = () => {
+    const i = e.a.findIndex((_, k) => !faites.has(k));
+    if (i >= 0) lignes[i].querySelector(e.a[i] ? ".maru" : ".batsu").classList.add("pulse");
+  };
+  zone.append(el("div.vrai-faux", {}, lignes));
+}
+
+// ------------------------------------------------------------------ cases à remplir (symboles, opérateurs)
+function cases(ctx) {
+  const { e, zone, boite } = ctx;
+  const nb = e.reps[0].length;
+  let rempli = ctx.fini ? [...e.reps[0]] : Array(nb).fill(null);
+  // la question est affichée une seule fois : dans la zone, avec ses cases
+  boite.querySelector(".question")?.remove();
+  const phrase = el("div.cases-phrase");
+  const tuilesEl = el("div.cases-tuiles");
+  const dessiner = () => {
+    vider(phrase);
+    const rendu = phraseEl(e.q, { notes: true });
+    let k = 0;
+    rendu.querySelectorAll(".ponct").forEach((p) => {
+      if (p.textContent.trim() !== "＿") return;
+      const n = k++;
+      const t = rempli[n];
+      const c = el(`button.case-vide${t ? ".pleine" : ""}`, { "aria-label": "＿", onclick: () => {
+        if (ctx.fini || !rempli[n]) return;
+        rempli[n] = null;
+        dessiner();
+      } }, t ? motEl(t, { cliquable: false }) : "　");
+      p.replaceWith(c);
+    });
+    phrase.append(el("span.marque-question", { "aria-hidden": "true" }, "問"), rendu);
+  };
+  const essayer = () => {
+    if (rempli.some((t) => !t)) return;
+    if (e.reps.some((r) => r.join("|") === rempli.join("|"))) {
+      ctx.reussir();
+      return;
+    }
+    ctx.rater();
+    setTimeout(() => { if (!ctx.fini) { rempli = Array(nb).fill(null); dessiner(); } }, 650);
+  };
+  e.tuiles.forEach((t) => tuilesEl.append(el("button.tuile", { onclick: () => {
+    if (ctx.fini) return;
+    const n = rempli.indexOf(null);
+    if (n < 0) return;
+    rempli[n] = t;
+    son("clic");
+    dessiner();
+    essayer();
+  } }, motEl(t, { cliquable: false }))));
+  ctx.indiceSuivant = () => {
+    const bon = e.reps[0];
+    const n = rempli.findIndex((t, k) => t !== bon[k]);
+    if (n < 0) return;
+    rempli = rempli.map((t, k) => (k < n ? t : k === n ? bon[n] : null));
+    dessiner();
+    essayer();
+  };
+  dessiner();
+  zone.append(phrase, tuilesEl);
+}
+
 // ------------------------------------------------------------------ toucher une forme
 function disposer(n, graine) {
   const r = alea(graine);
@@ -371,9 +464,12 @@ function nombre(ctx) {
     son("clic");
     maj();
   } }, signe);
+  // seulement les signes déjà rencontrés (et ceux de la réponse) : le clavier grandit avec le joueur
+  const bon = ecrireNombre(e.a);
+  const connu = (k) => E.mots[k]?.vu || bon.includes(k);
   const pave = el("div.pave-nombres", {},
-    ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千"].map(touche),
-    touche("ゼロ"),
+    ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千"].filter(connu).map(touche),
+    connu("ゼロ") ? touche("ゼロ") : null,
     el("button.touche.effacer", { "aria-label": "⌫", onclick: () => { if (!ctx.fini) { valeur = valeur === "ゼロ" ? "" : valeur.slice(0, -1); maj(); } } }, "⌫"));
   const valider = el("button.bouton.principal", { onclick: () => {
     if (ctx.fini) return;
@@ -468,6 +564,7 @@ function jeu(ctx) {
   suivante();
 }
 
-const TYPES = { choix, libre: choix, toucher, ordre, placer, grille, horloge, apparier, nom, ecoute, jeu, nombre };
+const TYPES = { choix, libre: choix, toucher, ordre, placer, grille, horloge, apparier, nom, ecoute, jeu, nombre,
+  vrai_faux: vraiFaux, cases };
 
 export { attendre, arreterVoix };

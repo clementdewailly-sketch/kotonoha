@@ -120,9 +120,9 @@ async function demarrer() {
   else aller("titre");
   verifierSucces();
   majBoutonMusique = boutonMusique();
-  if (E.lettresReecrites) {
-    delete E.lettresReecrites;
-    setTimeout(() => toast("Kotonoha 1.1 : les lettres ont été réécrites pour une progression par déduction. Ton carnet, tes notes et tes kana sont conservés.", 9000), 800);
+  if (E.nouvelleAventure) {
+    delete E.nouvelleAventure;
+    setTimeout(() => toast("Kotonoha 2.0 : les lettres de Hana ont été entièrement refaites, pas à pas. Une nouvelle partie commence (tes réglages sont gardés).", 10000), 800);
   }
   sauver();
   prechargerSons();

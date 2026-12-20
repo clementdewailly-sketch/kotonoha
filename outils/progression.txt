@@ -1,0 +1,185 @@
+Progression : mots nouveaux de chaque lettre (問 = page de problèmes)
+
+k1_01       3 nouveaux, phrases ≤  3 : 一 二 三
+k1_02       2 nouveaux, phrases ≤  5 : 四 五
+k1_03       3 nouveaux, phrases ≤  8 : 六 七 八
+k1_04       2 nouveaux, phrases ≤ 10 : 九 十
+k1_05    問 0 nouveaux, phrases ≤  0 : 
+k1_06       1 nouveaux, phrases ≤  3 : は
+k1_07       2 nouveaux, phrases ≤  4 : ○ ×
+k1_08       1 nouveaux, phrases ≤  5 : たす
+k1_09       1 nouveaux, phrases ≤  5 : ひく
+k1_10    問 0 nouveaux, phrases ≤  0 : 
+k1_11       1 nouveaux, phrases ≤  5 : ゼロ
+k1_12       0 nouveaux, phrases ≤  5 : 
+k1_13       1 nouveaux, phrases ≤  5 : かける
+k1_14       2 nouveaux, phrases ≤  5 : 百 千
+k1_15    問 0 nouveaux, phrases ≤  0 : 
+k1_16       1 nouveaux, phrases ≤  5 : わる
+k1_17       1 nouveaux, phrases ≤  6 : です
+k1_18       1 nouveaux, phrases ≤  8 : か
+k1_19       2 nouveaux, phrases ≤  7 : はい いいえ
+k1_20    問 0 nouveaux, phrases ≤  0 : 
+k1_21       1 nouveaux, phrases ≤  7 : 何
+k1_22       2 nouveaux, phrases ≤  4 : 大きい 小さい
+k1_23       0 nouveaux, phrases ≤  6 : 
+k1_24       1 nouveaux, phrases ≤ 10 : と
+k1_25    問 0 nouveaux, phrases ≤  0 : 
+k1_26       1 nouveaux, phrases ≤  8 : 同じ
+k1_27       2 nouveaux, phrases ≤ 10 : が 一番
+k1_28       3 nouveaux, phrases ≤  4 : かず も ではありません
+k1_29    問 0 nouveaux, phrases ≤  0 : 
+k1_30       1 nouveaux, phrases ≤  8 : なまえ
+k1_31       2 nouveaux, phrases ≤  6 : わたし の
+k1_32       1 nouveaux, phrases ≤  7 : あなた
+k2_01       2 nouveaux, phrases ≤  6 : 秒 分
+k2_02       1 nouveaux, phrases ≤  6 : 時間
+k2_03       1 nouveaux, phrases ≤  6 : 日
+k2_04    問 0 nouveaux, phrases ≤  0 : 
+k2_05       3 nouveaux, phrases ≤  6 : 二日 三日 四日
+k2_06       3 nouveaux, phrases ≤  6 : 五日 六日 七日
+k2_07       1 nouveaux, phrases ≤  6 : 週間
+k2_08    問 0 nouveaux, phrases ≤  0 : 
+k2_09       1 nouveaux, phrases ≤  6 : 年
+k2_10       1 nouveaux, phrases ≤  6 : か月
+k2_11    問 0 nouveaux, phrases ≤  4 : 
+k2_12       4 nouveaux, phrases ≤  6 : 月曜日 火曜日 水曜日 木曜日
+k2_13       3 nouveaux, phrases ≤  9 : 金曜日 土曜日 日曜日
+k2_14       1 nouveaux, phrases ≤  6 : つぎ
+k2_15       1 nouveaux, phrases ≤  6 : まえ
+k2_16    問 0 nouveaux, phrases ≤  0 : 
+k2_17       1 nouveaux, phrases ≤  7 : あと
+k2_18       3 nouveaux, phrases ≤  6 : きょう あした あさって
+k2_19       2 nouveaux, phrases ≤  7 : きのう でした
+k2_20    問 0 nouveaux, phrases ≤  0 : 
+k2_21       1 nouveaux, phrases ≤  6 : 月
+k2_22       1 nouveaux, phrases ≤  7 : 時
+k2_23       1 nouveaux, phrases ≤  8 : 半
+k2_24       2 nouveaux, phrases ≤  9 : から まで
+k2_25    問 0 nouveaux, phrases ≤  0 : 
+k2_26       1 nouveaux, phrases ≤  7 : 時計
+k2_27       1 nouveaux, phrases ≤  4 : 度
+k2_28       1 nouveaux, phrases ≤  6 : 直角
+k2_29    問 0 nouveaux, phrases ≤  0 : 
+k2_30       1 nouveaux, phrases ≤  6 : に
+k2_31       2 nouveaux, phrases ≤  8 : 朝 夜
+k2_32       2 nouveaux, phrases ≤  6 : おきます ねます
+k2_33    問 0 nouveaux, phrases ≤  0 : 
+k2_34       2 nouveaux, phrases ≤  6 : さん こんにちは
+k3_01       2 nouveaux, phrases ≤  6 : あつい つめたい
+k3_02       3 nouveaux, phrases ≤  8 : 水 氷 水蒸気
+k3_03       1 nouveaux, phrases ≤  6 : なります
+k3_04    問 0 nouveaux, phrases ≤  0 : 
+k3_05       3 nouveaux, phrases ≤  6 : さむい 冬 夏
+k3_06       2 nouveaux, phrases ≤ 12 : 春 秋
+k3_07       1 nouveaux, phrases ≤  9 : 季節
+k3_08    問 0 nouveaux, phrases ≤  0 : 
+k3_09       4 nouveaux, phrases ≤  8 : 一つ 二つ 三つ 四つ
+k3_10       3 nouveaux, phrases ≤  6 : 五つ 六つ 七つ
+k3_11       4 nouveaux, phrases ≤  7 : 色 にじ 赤 オレンジ
+k3_12       3 nouveaux, phrases ≤  7 : 黄色 みどり 青
+k3_13    問 0 nouveaux, phrases ≤  0 : 
+k3_14       2 nouveaux, phrases ≤ 12 : あい むらさき
+k3_15       1 nouveaux, phrases ≤  8 : まぜる
+k3_16    問 0 nouveaux, phrases ≤  0 : 
+k3_17       2 nouveaux, phrases ≤  6 : グラム キロ
+k3_18       2 nouveaux, phrases ≤  6 : 重い 軽い
+k3_19       3 nouveaux, phrases ≤ 10 : どちら 鉄 綿
+k3_20    問 0 nouveaux, phrases ≤  0 : 
+k3_21       4 nouveaux, phrases ≤  8 : すき あたたかい ぐらい どの
+k4_01       3 nouveaux, phrases ≤  9 : 人 目 口
+k4_02       3 nouveaux, phrases ≤  8 : 手 指 本
+k4_03       1 nouveaux, phrases ≤  8 : 足
+k4_04    問 0 nouveaux, phrases ≤  0 : 
+k4_05       3 nouveaux, phrases ≤  6 : 犬 ワンワン なきます
+k4_06       4 nouveaux, phrases ≤ 10 : ニャー ねこ モー 牛
+k4_07       2 nouveaux, phrases ≤ 11 : ピヨピヨ とり
+k4_08    問 0 nouveaux, phrases ≤  0 : 
+k4_09       3 nouveaux, phrases ≤ 10 : 虫 くも へび
+k4_10       2 nouveaux, phrases ≤ 14 : 匹 羽
+k4_11       2 nouveaux, phrases ≤ 11 : ぜんぶ で
+k4_12    問 0 nouveaux, phrases ≤  0 : 
+k4_13       2 nouveaux, phrases ≤ 11 : つる かめ
+k4_14    問 0 nouveaux, phrases ≤  0 : 
+k4_15       1 nouveaux, phrases ≤  7 : さい
+k4_16       0 nouveaux, phrases ≤  6 : 
+k4_17       3 nouveaux, phrases ≤  6 : 点 線 角形
+k4_18       2 nouveaux, phrases ≤ 10 : 辺 角
+k4_19    問 0 nouveaux, phrases ≤  0 : 
+k5_01       2 nouveaux, phrases ≤  5 : りんご 円
+k5_02       2 nouveaux, phrases ≤  9 : パン コーヒー
+k5_03       1 nouveaux, phrases ≤  8 : 高い
+k5_04    問 0 nouveaux, phrases ≤  0 : 
+k5_05       2 nouveaux, phrases ≤  9 : を かいます
+k5_06       1 nouveaux, phrases ≤ 10 : おつり
+k5_07    問 0 nouveaux, phrases ≤  0 : 
+k5_08       1 nouveaux, phrases ≤ 11 : 正方形
+k5_09       3 nouveaux, phrases ≤  8 : 長方形 たて よこ
+k5_10    問 0 nouveaux, phrases ≤  0 : 
+k5_11       1 nouveaux, phrases ≤  8 : 面積
+k5_12       3 nouveaux, phrases ≤  8 : 半分 紙 おります
+k5_13    問 0 nouveaux, phrases ≤  0 : 
+k5_14       4 nouveaux, phrases ≤  6 : たべます のみます ミルク ケーキ
+k5_15       1 nouveaux, phrases ≤  8 : たべません
+k5_16    問 0 nouveaux, phrases ≤  0 : 
+k5_17       2 nouveaux, phrases ≤  8 : なにも だけ
+k6_01       2 nouveaux, phrases ≤  9 : 上 下
+k6_02       2 nouveaux, phrases ≤  6 : 右 左
+k6_03       1 nouveaux, phrases ≤  8 : まん中
+k6_04    問 0 nouveaux, phrases ≤  0 : 
+k6_05       2 nouveaux, phrases ≤  9 : へ すすむ
+k6_06       2 nouveaux, phrases ≤  5 : すすんで ください
+k6_07    問 0 nouveaux, phrases ≤  4 : 
+k6_08       4 nouveaux, phrases ≤  4 : 北 南 東 西
+k6_09       1 nouveaux, phrases ≤  6 : 反対
+k6_10       2 nouveaux, phrases ≤ 11 : 日 夕方
+k6_11       2 nouveaux, phrases ≤  6 : のぼります しずみます
+k6_12    問 0 nouveaux, phrases ≤  0 : 
+k6_13       2 nouveaux, phrases ≤  9 : すすみます まっすぐ
+k6_14       4 nouveaux, phrases ≤  8 : 山 富士山 メートル 日本
+k6_15       1 nouveaux, phrases ≤  7 : います
+k6_16    問 0 nouveaux, phrases ≤  0 : 
+k6_17       1 nouveaux, phrases ≤ 11 : 光
+k7_01       2 nouveaux, phrases ≤  6 : 火 けします
+k7_02       3 nouveaux, phrases ≤  6 : 木 土 大きく
+k7_03       2 nouveaux, phrases ≤  6 : 金 月
+k7_04    問 0 nouveaux, phrases ≤  0 : 
+k7_05       2 nouveaux, phrases ≤  8 : 漢字 どれ
+k7_06       2 nouveaux, phrases ≤  6 : 林 森
+k7_07       2 nouveaux, phrases ≤  6 : 休 明
+k7_08    問 0 nouveaux, phrases ≤  0 : 
+k7_09       2 nouveaux, phrases ≤  8 : 音 いくつ
+k7_10       2 nouveaux, phrases ≤  6 : ことば 日本語
+k7_11    問 0 nouveaux, phrases ≤  0 : 
+k7_12       1 nouveaux, phrases ≤  8 : 形
+k7_13       2 nouveaux, phrases ≤  8 : 葉 赤く
+k7_14       1 nouveaux, phrases ≤  6 : 言の葉
+k7_15       2 nouveaux, phrases ≤  7 : わかります すこし
+k7_16    問 0 nouveaux, phrases ≤  0 : 
+k8_01       2 nouveaux, phrases ≤  6 : おはよう いいます
+k8_02       1 nouveaux, phrases ≤  6 : 昼
+k8_03       2 nouveaux, phrases ≤  4 : こんばんは おやすみ
+k8_04    問 0 nouveaux, phrases ≤  0 : 
+k8_05       2 nouveaux, phrases ≤  6 : てがみ かいて
+k8_06       3 nouveaux, phrases ≤  7 : へんじ こと おしえて
+k8_07       2 nouveaux, phrases ≤  6 : ありがとう うれしい
+k8_08    問 0 nouveaux, phrases ≤  0 : 
+k9_01       2 nouveaux, phrases ≤  8 : うた 俳句
+k9_02       2 nouveaux, phrases ≤  6 : 蛙 ケロケロ
+k9_03       2 nouveaux, phrases ≤  7 : 古池 飛びこむ
+k9_04    問 0 nouveaux, phrases ≤  0 : 
+k9_05       2 nouveaux, phrases ≤  7 : や 芭蕉
+k9_06       2 nouveaux, phrases ≤  9 : 花 さきます
+k9_07       2 nouveaux, phrases ≤  6 : 菜の花 白い
+k9_08    問 0 nouveaux, phrases ≤  0 : 
+k9_09       1 nouveaux, phrases ≤ 11 : 蕪村
+k9_10       3 nouveaux, phrases ≤  5 : やせ蛙 まける な
+k9_11       3 nouveaux, phrases ≤  7 : これ 一茶 あり
+k9_12    問 0 nouveaux, phrases ≤  0 : 
+k9_13       1 nouveaux, phrases ≤  7 : でしょう
+k9_14       1 nouveaux, phrases ≤  7 : さくら
+k9_15       3 nouveaux, phrases ≤  8 : きて 見 まって
+k9_16       1 nouveaux, phrases ≤ 10 : 行きます
+k10_1       1 nouveaux, phrases ≤  4 : いろは
+
+Aucune entorse.

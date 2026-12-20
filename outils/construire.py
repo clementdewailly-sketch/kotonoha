@@ -27,6 +27,7 @@ from contenu import chapitres as C  # noqa: E402
 from contenu import mots as M  # noqa: E402
 from contenu.kana import KANA, TABLES  # noqa: E402
 from contenu.kanji import KANJI  # noqa: E402
+import progression  # noqa: E402  (outils/progression.py)
 
 WEB = RACINE / "web"
 PONCTUATION = set("。、？！「」（）＿：・…")
@@ -89,6 +90,7 @@ def valeur_nombre(s):
 
 
 ERREURS = []
+AVERTIR_CONTENU = []
 UTILISES = set()
 
 # ------------------------------------------------------------------ groupes (version 1.5)
@@ -279,7 +281,90 @@ def enigme(e, ou):
         e["rep"], e["tuiles"] = reps, tuiles
     if e["t"] == "apparier":
         e["paires"] = [[phrase(p, ou), img] for p, img in e["paires"]]
+    if e["t"] == "vrai_faux":
+        e["affs"] = [phrase(p, ou) for p in e["affs"]]
+        if not any(e["a"]) or all(e["a"]):
+            AVERTIR_CONTENU.append(f"{ou} : vrai/faux sans mélange de ○ et de ×")
+    if e["t"] == "cases":
+        nb = e["q"]["k"].count("~＿")
+        e["tuiles"] = [resoudre(t, ou) for t in e["tuiles"]]
+        if e.get("reps"):
+            reps = [[resoudre(t, ou) for t in r.split()] for r in e["reps"]]
+        else:
+            reps = cases_justes(e["q"]["k"], e["tuiles"], ou)
+        if not nb or not reps or any(len(r) != nb for r in reps):
+            ERREURS.append(f"{ou} : cases à remplir incohérentes ({nb} cases, réponses {reps})")
+        if any(t not in e["tuiles"] for r in reps for t in r):
+            ERREURS.append(f"{ou} : une réponse utilise une tuile absente")
+        e["reps"] = reps
     return e
+
+
+# ------------------------------------------------------------------ cases à remplir : réponses calculées
+VALEURS_OPS = {"たす": "+", "ひく": "-", "かける": "*", "わる": "/"}
+
+
+def valeur_jeton(t):
+    """Valeur numérique d'un jeton de calcul (一, 十二, #三百六十五, ゼロ), sinon None."""
+    s = t[1:] if t.startswith("#") else t
+    if s == "ゼロ":
+        return 0
+    if NOMBRE_RE.match(s):
+        return valeur_nombre(s)
+    return None
+
+
+def evaluer(toks):
+    """Évalue « 二 たす 三 かける 四 » (priorité habituelle, division exacte) ; None si ce n'est pas un calcul."""
+    from fractions import Fraction
+    vals, ops = [], []
+    for i, t in enumerate(toks):
+        if i % 2 == 0:
+            v = valeur_jeton(t)
+            if v is None:
+                return None
+            vals.append(Fraction(v))
+        else:
+            if t not in VALEURS_OPS:
+                return None
+            ops.append(VALEURS_OPS[t])
+    if len(vals) != len(ops) + 1:
+        return None
+    # d'abord × et ÷
+    pile_v, pile_o = [vals[0]], []
+    for o, v in zip(ops, vals[1:]):
+        if o in "*/":
+            if o == "/" and v == 0:
+                return None
+            pile_v[-1] = pile_v[-1] * v if o == "*" else pile_v[-1] / v
+        else:
+            pile_o.append(o)
+            pile_v.append(v)
+    r = pile_v[0]
+    for o, v in zip(pile_o, pile_v[1:]):
+        r = r + v if o == "+" else r - v
+    return r
+
+
+def cases_justes(qtoks, tuiles, ou):
+    """Tous les remplissages des cases qui rendent l'égalité « … は … » juste."""
+    import itertools
+    mots = [t for t in qtoks if not (t.startswith("~") and t != "~＿")]
+    while mots and mots[-1] in ("です",):
+        mots.pop()
+    if "は" not in mots:
+        ERREURS.append(f"{ou} : cases à remplir sans égalité « は »")
+        return []
+    nb = mots.count("~＿")
+    justes = []
+    for essai in itertools.product(sorted(set(tuiles), key=tuiles.index), repeat=nb):
+        it = iter(essai)
+        rempli = [next(it) if t == "~＿" else t for t in mots]
+        i = rempli.index("は")
+        g, d = evaluer(rempli[:i]), evaluer(rempli[i + 1:])
+        if g is not None and d is not None and g == d and g.denominator == 1 and g >= 0:
+            justes.append(list(essai))
+    return justes
 
 
 COMMUTATIFS, OPERATIONS = {"たす", "かける"}, {"たす", "かける", "ひく", "わる"}
@@ -308,6 +393,9 @@ def calculs_equivalents(reps):
     return vues
 
 
+REPERES = {}  # nom → id de lettre (le jeu s'en sert pour les mini-jeux et les succès)
+
+
 def construire_chapitres():
     sortie = []
     for ch in C.CHAPITRES:
@@ -332,7 +420,12 @@ def construire_chapitres():
                           for a in m.get("apres", [])],
                 **({"debloque": m["debloque"]} if "debloque" in m else {}),
                 **({"fin": True} if m.get("fin") else {}),
+                **({"probleme": True} if m.get("probleme") else {}),
             })
+            if m.get("repere"):
+                if m["repere"] in REPERES:
+                    ERREURS.append(f"repère en double : {m['repere']}")
+                REPERES[m["repere"]] = m["id"]
         sortie.append(c)
     return sortie
 
@@ -583,6 +676,12 @@ def main():
     args = ap.parse_args()
 
     chapitres = construire_chapitres()
+    sources = {m["id"]: m for ch in C.CHAPITRES for m in ch["messages"]}
+    entorses, rapport = progression.verifier(chapitres, GROUPES, sources, lambda i: M.MOTS[i]["s"] if i in M.MOTS else i,
+                                             M.ecrire_nombre)
+    progression.ecrire_rapport(rapport, entorses)
+    if entorses:
+        ERREURS.extend(["Progression (voir outils/progression.txt) :"] + entorses)
     # mots dont les mini-jeux ont besoin (même s'ils n'apparaissent dans aucune lettre)
     jeux = ([f"{M.ecrire_nombre(n)}{u}" for u, m in (("分", 5), ("時間", 4), ("週間", 4), ("キロ", 5), ("年", 5))
              for n in range(1, m + 1)] + [f"{M.ecrire_nombre(n)}日" for n in range(1, 7)]
@@ -612,6 +711,8 @@ def main():
         if mot.get("defn") and cle not in defs:
             defs[cle] = phrase(mot["defn"], f"définition de {cle}")
 
+    if AVERTIR_CONTENU:
+        print("\n".join(AVERTIR_CONTENU))
     if ERREURS:
         print("\n".join(ERREURS))
         sys.exit(1)
@@ -682,8 +783,8 @@ def main():
     kana = {k: {"h": empreintes(v)} for k, v in KANA.items()}
     groupes = {s: {"s": g["s"], "r": g["r"], "p": g["p"],
                    "ru": [ruby(M.MOTS[i]["s"], l) for i, l in zip(g["p"], g["l"])]} for s, g in GROUPES.items()}
-    donnees = {"version": 2, "chapitres": chapitres, "mots": mots, "groupes": groupes, "kanji": kanji, "kana": kana,
-               "tables": TABLES}
+    donnees = {"version": 3, "chapitres": chapitres, "mots": mots, "groupes": groupes, "kanji": kanji, "kana": kana,
+               "tables": TABLES, "reperes": REPERES}
 
     if not args.rapide:
         print("Audio…")

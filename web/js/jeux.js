@@ -1,5 +1,5 @@
 // Mini-jeux générés (あそび) : formes, calcul, horloge, places, kana, mots. Rejouables à l'infini.
-import { D, jeton, existeJeton } from "./donnees.js";
+import { D, jeton, existeJeton, repere } from "./donnees.js";
 import { E, sauver, messageFini } from "./etat.js";
 import { el, vider } from "./ui.js";
 import { libelle } from "./texte.js";
@@ -24,7 +24,7 @@ const existe = existeJeton;
 function calcul(r) {
   const petits = [...Array(20).keys()].map((x) => x + 1).filter((x) => existe(ecrireNombre(x)));
   const ops = ["たす", "ひく"];
-  if (messageFini("k1_6")) ops.push("かける", "わる");
+  if (messageFini(repere("multiplication"))) ops.push("かける", "わる");
   for (let essai = 0; essai < 200; essai++) {
     const op = pick(r, ops);
     let a = pick(r, petits), b = pick(r, petits.filter((x) => x <= 12));
@@ -125,11 +125,11 @@ export function genererManche(genre, r) {
 }
 
 export const JEUX = [
-  { id: "calcul", jp: "けいさん", fr: "Calcul", img: "pave", ouvert: () => messageFini("k1_4") },
-  { id: "unites", jp: "たんい", fr: "Unités", img: "horloge:12:15", ouvert: () => messageFini("k2_2") },
-  { id: "jours", jp: "曜日", fr: "Jours de la semaine", img: "semaine:mercredi", ouvert: () => messageFini("k2_3") },
-  { id: "horloge", jp: "とけい", fr: "L'heure", img: "horloge:3:30", ouvert: () => messageFini("k2_6") },
-  { id: "clavier", jp: "上下左右", fr: "Se déplacer", img: "pave:5", ouvert: () => messageFini("k6_2") },
+  { id: "calcul", jp: "けいさん", fr: "Calcul", img: "pave", ouvert: () => messageFini(repere("soustraction")) },
+  { id: "unites", jp: "たんい", fr: "Unités", img: "horloge:12:15", ouvert: () => messageFini(repere("unites")) },
+  { id: "jours", jp: "曜日", fr: "Jours de la semaine", img: "semaine:mercredi", ouvert: () => messageFini(repere("jours")) },
+  { id: "horloge", jp: "とけい", fr: "L'heure", img: "horloge:3:30", ouvert: () => messageFini(repere("heure")) },
+  { id: "clavier", jp: "上下左右", fr: "Se déplacer", img: "pave:5", ouvert: () => messageFini(repere("deplacement")) },
   { id: "kana", jp: "五十音", fr: "Écouter les kana", img: "mores:あいう", ouvert: () => kanaConnus().length >= 10 },
 ];
 

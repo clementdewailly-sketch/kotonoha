@@ -1014,3 +1014,30 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
 .bouton-essais { position: fixed; right: 4.2em; top: .7em; z-index: 50; padding: .45em .9em; border-radius: 1.2em;
   border: 0; background: var(--accent); color: var(--papier); font: inherit; box-shadow: 0 .2em .6em rgba(0, 0, 0, .25); cursor: pointer; }
 .aide-essais { font-size: .9em; opacity: .8; }
+
+/* ------------------------------------------------------------------ vrai ou faux (○ ×) */
+.vrai-faux { display: flex; flex-direction: column; gap: .55rem; }
+.vf-ligne { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .45rem .7rem;
+  border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--papier); transition: border-color .2s, background .2s; }
+.vf-ligne.juste { border-color: var(--c-vert); background: color-mix(in srgb, var(--c-vert) 10%, var(--papier)); }
+.vf-ligne.secoue { animation: secoue .4s; }
+.vf-phrase { font-size: 1.15rem; }
+.vf-boutons { display: flex; gap: .4rem; flex-shrink: 0; }
+.vf-bouton { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1.5px solid var(--ligne); background: var(--papier-2);
+  color: var(--encre); font-size: 1.35rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.vf-bouton.maru.choisi { border-color: var(--c-vert); background: color-mix(in srgb, var(--c-vert) 22%, var(--papier)); }
+.vf-bouton.batsu.choisi { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--papier)); }
+.vf-ligne.juste .vf-bouton:not(.choisi) { opacity: .3; }
+.vf-bouton.pulse, .case-vide.pulse { animation: pulse 1s ease-in-out 3; }
+
+/* ------------------------------------------------------------------ cases à remplir */
+.cases-phrase { font-size: 1.3rem; line-height: 2.4; text-align: center; margin: .3rem 0 .9rem; }
+.cases-phrase .marque-question { margin-right: .4rem; }
+.case-vide { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6rem; min-height: 2.2rem;
+  margin: 0 .2rem; padding: 0 .3rem; vertical-align: middle; border: 1.5px dashed var(--accent); border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--papier)); cursor: pointer; font: inherit; color: inherit; }
+.case-vide.pleine { border-style: solid; }
+.resolue .case-vide { border-color: var(--c-vert); background: color-mix(in srgb, var(--c-vert) 14%, var(--papier)); }
+.cases-tuiles { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+/* page de problèmes sur la carte : une pastille carrée « 問 » */
+.station-carte.probleme .pastille { border-radius: 6px; }
