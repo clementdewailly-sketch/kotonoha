@@ -112,7 +112,7 @@ function dessinerBranches(actif) {
   b = document.createElement("div");
   b.id = "branches";
   b.setAttribute("aria-hidden", "true");
-  b.innerHTML = `<svg class="branche-haut" viewBox="-14 0 250 140">${brin(7)}</svg><svg class="branche-bas" viewBox="-14 0 250 140">${brin(23)}</svg>`;
+  b.innerHTML = `<svg class="branche-haut" viewBox="-14 -12 280 168">${brin(7)}</svg><svg class="branche-bas" viewBox="-14 -12 280 168">${brin(23)}</svg>`;
   document.body.prepend(b);
 }
 

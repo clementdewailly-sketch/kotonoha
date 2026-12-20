@@ -1,5 +1,20 @@
 # Nouveautés
 
+## Nouveautés de la version 1.6.0
+
+- **Les sceaux des mots** : dans la fiche d'un mot à plusieurs caractères (面積, 正方形, 行きます…), chaque
+  kanji est un petit sceau portant ta propre note. Ils se rapprochent, un éclat de lumière les transforme en un
+  seul grand sceau, le mot, puis les petits sceaux reviennent se ranger dessous. Touche un petit sceau pour
+  ouvrir la fiche du kanji, et le dessin pour revoir l'animation.
+- **Un nombre est un seul mot** : 三百六十五 se touche d'un coup ; de fines cases montrent ses petits blocs.
+  Sa fiche demande le nombre entier, puis montre chaque bloc (三 百 六 十 五) avec ta note et sa propre fiche.
+- **Les calculs se lisent dans les deux sens** : 二 たす 三 は 五, 三 たす 二 は 五, 五 は 二 たす 三… sont
+  tous acceptés (pour たす et かける). Quelques phrases acceptent aussi un autre ordre naturel
+  (パン を わたし は たべます).
+- **Nouveau logo** : une lettre scellée de 言, sur fond indigo.
+- **Style sakura** : les petites branches de cerisier reviennent, redessinées, à l'arrière-plan des coins
+  de l'écran.
+
 ## Nouveautés de la version 1.5.2
 
 - **Mac : les mises à jour sont enfin détectées.** L'app Mac ne trouvait pas les certificats de sécurité du
