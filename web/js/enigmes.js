@@ -43,7 +43,8 @@ function reussir(ctx, rep) {
   ctx.boite.append(tampon);
   vider(ctx.retour).append(libelle("せいかい", "correct"));
   sauver();
-  setTimeout(() => ctx.options.surReussite && ctx.options.surReussite(rep), 750);
+  // le parcours automatique (tests/test_parcours.py) n'attend pas le tampon
+  setTimeout(() => ctx.options.surReussite && ctx.options.surReussite(rep), window.__kotonohaTest ? 40 : 750);
 }
 
 function rater(ctx) {

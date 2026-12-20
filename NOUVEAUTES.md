@@ -1,5 +1,22 @@
 # Nouveautés
 
+## Nouveautés de la version 2.0.0
+
+- **Toutes les lettres de Hana ont été réécrites, pas à pas**, sur le modèle de *Message From Aliens* :
+  au plus trois ou quatre mots nouveaux par lettre, jamais deux inconnus dans la même phrase, chaque mot
+  nouveau répété au moins trois fois, des phrases qui s'allongent doucement. Les mots de la langue (は, か,
+  ではありません, を, と…) arrivent d'abord par le calcul et la logique. On passe de 99 à 284 lettres.
+- **Des pages de problèmes (問)** toutes les trois ou quatre lettres, marquées d'un sceau carré sur la carte,
+  avec trois nouveaux types d'énigmes : **vrai ou faux** (○ / ×), **cases à remplir** (des tuiles à poser
+  dans la phrase) et **opérateurs à placer** (二 ＿ 三 は 六).
+- **Les haïkus arrivent par étapes** : chaque mot du poème (古池, 蛙, 菜の花, やせ蛙…) a sa propre lettre
+  avant, et la devinette de Hana ne contient plus que des mots connus.
+- **La seconde partie aussi** : chaque notion (半径, 直径, 円周率, 二乗, 傾き, 微分, 電圧…) a sa lettre, et
+  l'électricité avance une unité à la fois.
+- Le pavé de nombres ne montre que les touches déjà rencontrées ; les mini-jeux n'utilisent que des mots
+  appris (les unités se débloquent au fil des lettres, la division après sa lettre).
+- **Une nouvelle partie commence** : la progression est remise à zéro (tes réglages sont gardés).
+
 ## Nouveautés de la version 1.6.4
 
 - **Des sceaux pour tous les mots de plusieurs caractères** : les mots en kana (ありがとう, オレンジ…) ont

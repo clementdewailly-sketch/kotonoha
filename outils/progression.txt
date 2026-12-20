@@ -217,6 +217,72 @@ p13_09      1 nouveaux, phrases ≤  8 : 減ります
 p13_10      2 nouveaux, phrases ≤ 10 : 最大 最小
 p13_11   問 0 nouveaux, phrases ≤  0 : 
 p13_12      2 nouveaux, phrases ≤  7 : 高さ ずつ
+p14_01      1 nouveaux, phrases ≤  5 : 走ります
+p14_02      2 nouveaux, phrases ≤  8 : 速さ 秒速
+p14_03      1 nouveaux, phrases ≤  7 : 距離
+p14_04   問 0 nouveaux, phrases ≤  0 : 
+p14_05      2 nouveaux, phrases ≤  8 : 毎秒 加速度
+p14_06      2 nouveaux, phrases ≤  8 : 質量 力
+p14_07      1 nouveaux, phrases ≤  5 : ニュートン
+p14_08   問 0 nouveaux, phrases ≤  0 : 
+p14_09      2 nouveaux, phrases ≤  8 : おちます 重力
+p14_10      2 nouveaux, phrases ≤ 12 : 運動 エネルギー
+p14_11      1 nouveaux, phrases ≤ 10 : ジュール
+p14_12   問 0 nouveaux, phrases ≤  0 : 
+p15_01      1 nouveaux, phrases ≤  6 : 波
+p15_02      2 nouveaux, phrases ≤  7 : 回 周期
+p15_03      2 nouveaux, phrases ≤  7 : 振動数 ヘルツ
+p15_04   問 0 nouveaux, phrases ≤  0 : 
+p15_05      1 nouveaux, phrases ≤  8 : 波長
+p15_06      2 nouveaux, phrases ≤  7 : はやい とても
+p15_07      4 nouveaux, phrases ≤  8 : 稲妻 見えます 雷 聞こえます
+p15_08   問 0 nouveaux, phrases ≤  0 : 
+p15_09      3 nouveaux, phrases ≤  6 : 鏡 します 反射
+p15_10      1 nouveaux, phrases ≤  8 : 角度
+p15_11   問 0 nouveaux, phrases ≤  0 : 
+p16_01      2 nouveaux, phrases ≤  6 : 近づきます でも
+p16_02      1 nouveaux, phrases ≤ 12 : 極限
+p16_03   問 0 nouveaux, phrases ≤  0 : 
+p16_04      2 nouveaux, phrases ≤ 11 : する 微分
+p16_05      0 nouveaux, phrases ≤ 13 : 
+p16_06   問 0 nouveaux, phrases ≤  0 : 
+p16_07      1 nouveaux, phrases ≤ 15 : 接線
+p16_08      1 nouveaux, phrases ≤  9 : 積分
+p16_09   問 0 nouveaux, phrases ≤  0 : 
+p16_10      2 nouveaux, phrases ≤  8 : 位置 時刻
+p16_11   問 0 nouveaux, phrases ≤  0 : 
+p17_01      1 nouveaux, phrases ≤  8 : ベクトル
+p17_02      1 nouveaux, phrases ≤ 12 : 成分
+p17_03   問 0 nouveaux, phrases ≤  0 : 
+p17_04      0 nouveaux, phrases ≤ 12 : 
+p17_05      1 nouveaux, phrases ≤ 10 : 内積
+p17_06      1 nouveaux, phrases ≤ 13 : 垂直
+p17_07   問 0 nouveaux, phrases ≤  0 : 
+p17_08      1 nouveaux, phrases ≤  9 : 行列
+p17_09      2 nouveaux, phrases ≤ 10 : 行列式 平行四辺形
+p17_10      1 nouveaux, phrases ≤  9 : 固有値
+p17_11   問 0 nouveaux, phrases ≤  0 : 
+p18_01      1 nouveaux, phrases ≤  5 : 電気
+p18_02      2 nouveaux, phrases ≤  6 : 電圧 ボルト
+p18_03      2 nouveaux, phrases ≤  6 : 電流 アンペア
+p18_04   問 0 nouveaux, phrases ≤  0 : 
+p18_05      2 nouveaux, phrases ≤  8 : 抵抗 オーム
+p18_06      1 nouveaux, phrases ≤  6 : 法則
+p18_07   問 0 nouveaux, phrases ≤  0 : 
+p18_08      1 nouveaux, phrases ≤  9 : 直列
+p18_09      1 nouveaux, phrases ≤ 11 : 並列
+p18_10      2 nouveaux, phrases ≤  7 : 電力 ワット
+p18_11   問 0 nouveaux, phrases ≤  0 : 
+p19_01      2 nouveaux, phrases ≤ 10 : 実数 ありません
+p19_02      2 nouveaux, phrases ≤  7 : i 虚数
+p19_03   問 0 nouveaux, phrases ≤  0 : 
+p19_04      1 nouveaux, phrases ≤  7 : 複素数
+p19_05      1 nouveaux, phrases ≤ 10 : 絶対値
+p19_06   問 0 nouveaux, phrases ≤  0 : 
+p19_07      1 nouveaux, phrases ≤ 14 : 回転
+p19_08   問 0 nouveaux, phrases ≤  0 : 
+p19_09      3 nouveaux, phrases ≤  7 : π e オイラー
+p19_10      3 nouveaux, phrases ≤ 10 : 式 美しい ね
 k10_1       1 nouveaux, phrases ≤  4 : いろは
 
 Aucune entorse.
