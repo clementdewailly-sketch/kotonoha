@@ -1,5 +1,14 @@
 # Nouveautés
 
+## Nouveautés de la version 1.5.1
+
+- **Les nombres se traduisent en bloc** : dans 十一, 十 et 一 gardent chacun leur note, mais le nombre entier
+  a sa propre traduction à trouver. Tant qu'elle n'est pas trouvée, on voit dessous les notes des pièces en
+  italique (*10 1*) ; une fois « 11 » trouvé, seule la traduction du bloc reste. Les jours, mois, heures et
+  autres compteurs restent à part du nombre (十一 + か月).
+- **L'indice dans la fiche** : en touchant un chiffre du nombre, la fiche montre le nombre décomposé en somme
+  (三十五 = 三×十 + 五 = 3 × 10 + 5, avec tes propres notes) et la case pour écrire le nombre entier.
+
 ## Nouveautés de la version 1.5.0
 
 - **Les nombres et les compteurs deviennent des mots à part** : 二か月 n'est plus un mot à apprendre en entier,

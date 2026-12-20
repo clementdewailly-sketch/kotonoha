@@ -211,7 +211,7 @@ body:is([data-style="ancien"],[data-style="sakura"]) #nav { box-shadow: 2px 0 0 
 .mot.sans-note .jp { border-block-end: 2px dotted color-mix(in srgb, var(--accent) 55%, transparent); }
 .mot.valide .jp { color: var(--encre); }
 .mot.surligne { background: color-mix(in srgb, var(--or) 35%, transparent); animation: pulse 1s ease-in-out 3; }
-.mot .note {
+.mot .note, .bloc-nombre > .note {
   font-family: var(--police-fr); font-size: .48em; line-height: 1.1; color: var(--accent2); max-width: 7em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; margin-top: -.1em;
 }
@@ -223,6 +223,18 @@ body[data-palette="yoru"] .mot .note { color: var(--accent); }
   background: linear-gradient(color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 30%, transparent)) no-repeat bottom / 100% 1px; }
 .tategaki .lettre-corps .groupe-mots { background-position: left; background-size: 1px 100%; }
 .groupe-mots > .mot { margin: 0; padding: 0 .015em; }
+/* bloc de nombres (十一) : une seule traduction dessous ; en italique (10 1) tant qu'elle n'est pas trouvée */
+.bloc-nombre { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; }
+.bloc-haut { display: inline-flex; align-items: flex-start; }
+.bloc-haut > .mot { margin: 0; padding: 0 .015em; }
+.bloc-nombre > .note.groupee { font-style: normal; }
+.bloc-nombre.trouve .mot.sans-note .jp { border-block-end-color: transparent; }
+.tategaki .bloc-nombre > .note { max-width: none; max-height: 6em; }
+.bloc-nombre-fiche { margin-top: 1.2em; padding-top: .9em; border-top: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.fiche-bloc { font-size: 1.9em; letter-spacing: .08em; text-align: center; }
+.somme-bloc { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em .8em; margin: .3em 0 .6em; opacity: .85; }
+.somme-jp { font-size: 1.15em; }
+.somme-fr { font-style: italic; }
 .ponct { white-space: pre; }
 ruby rt { font-size: .45em; color: var(--encre-douce); font-family: var(--police-ui); letter-spacing: 0; }
 .ecoute {

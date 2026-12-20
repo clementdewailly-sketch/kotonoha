@@ -19,7 +19,7 @@ function nouvelEtat() {
   return {
     v: VERSION_SAUVEGARDE, cree: Date.now(), introVue: false, emplacement: 1,
     reglages: { ...REGLAGES_DEFAUT },
-    nom: "", vars: {}, messages: {}, mots: {}, kana: {}, kanji: {}, debloque: {}, succes: {},
+    nom: "", vars: {}, messages: {}, mots: {}, blocs: {}, kana: {}, kanji: {}, debloque: {}, succes: {},
     jeux: {}, stats: { temps: 0, bonnes: 0, fautes: 0, indices: 0, revisions: 0, jours: [], verifs: 0, verifsDuPremierCoup: 0 },
   };
 }
@@ -192,6 +192,11 @@ export function chapitreFini(chap) {
 // ------------------------------------------------------------------ mots
 export function infoMot(id) {
   return (E.mots[id] ||= { vu: 0, note: "", ok: false, essais: 0 });
+}
+
+// Blocs de nombres (十一, 三百六十五) : une traduction pour le bloc, à côté des notes de chaque pièce
+export function infoBloc(s) {
+  return ((E.blocs ||= {})[s] ||= { note: "", ok: false, essais: 0 });
 }
 
 export function motVu(id) {

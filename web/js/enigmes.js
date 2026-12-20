@@ -379,9 +379,12 @@ function nombre(ctx) {
     if (ctx.fini) return;
     const n = lireNombre(valeur);
     if (n === e.a) {
-      // la réponse s'affiche en mots : un seul (三), un groupe (#三百六十五), ou ses pièces une à une
-      const s = ecrireNombre(n), t = jeton(s);
-      ctx.reussir({ k: D.mots[t] || groupe(t) ? [t] : [...s] });
+      // la réponse s'affiche en mots : un seul (三) ou un groupe (#三百六十五)
+      const s = ecrireNombre(n);
+      // un nombre absent des lettres devient un groupe le temps de l'afficher (bloc 十一 avec sa traduction)
+      if (!D.mots[s] && !D.groupes[s] && [...s].every((c) => D.mots[c]))
+        D.groupes[s] = { s, p: [...s], ru: [...s].map((c) => D.mots[c].ru ?? null), r: "" };
+      ctx.reussir({ k: [jeton(s)] });
     }
     else ctx.rater();
   } }, libelle("こたえる", "répondre"));

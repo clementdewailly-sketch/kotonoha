@@ -8,8 +8,8 @@ let ouvrirFiche = () => {};
 export function brancherFiche(f) {
   ouvrirFiche = f;
 }
-export function fiche(id) {
-  ouvrirFiche(id);
+export function fiche(id, opts) {
+  ouvrirFiche(id, opts);
 }
 
 export function afficherFurigana(id) {
@@ -40,14 +40,78 @@ function noteCourte(n) {
 }
 
 // Un mot. options : cliquable (ouvre la fiche au clic), sinon appui long / clic droit seulement
-export function motEl(tok, { cliquable = true, notes = true, ru } = {}) {
+const estChiffre = (id) => D.mots[id]?.n === "nombre" && "〇一二三四五六七八九十百千".includes(D.mots[id].s);
+
+function blocNombre(ids, rus, { cliquable, notes }) {
+  const bloc = ids.map((id) => D.mots[id].s).join("");
+  const haut = el("span.bloc-haut");
+  ids.forEach((id, k) => haut.append(motEl(id, { cliquable, notes: false, ru: rus[k] ?? null, bloc })));
+  const b = el("span.bloc-nombre", { dataset: { bloc } }, haut);
+  b._notes = notes;
+  majBloc(b);
+  return b;
+}
+
+function majBloc(b) {
+  const bloc = b.dataset.bloc;
+  const info = E.blocs?.[bloc];
+  b.querySelector(":scope > .note")?.remove();
+  b.classList.toggle("trouve", !!info?.ok);
+  if (!b._notes || !E.reglages.notesSous) return;
+  if (info?.ok && info.note) b.append(el("span.note.groupee", {}, noteCourte(info.note)));
+  else {
+    // pas encore trouvé : les notes des pièces, bout à bout, en italique (10 1)
+    const morceaux = [...b.querySelectorAll(".mot")].map((m) => E.mots[m.dataset.id]?.note?.trim().split(/\n/)[0] || "");
+    if (morceaux.some(Boolean)) b.append(el("span.note.degroupee", {}, noteCourte(morceaux.map((x) => x || "?").join(" "))));
+  }
+}
+
+export function rafraichirBlocs() {
+  document.querySelectorAll(".bloc-nombre").forEach(majBloc);
+}
+
+// L'indice de la fiche : le nombre décomposé en somme, 三百六十五 = 三×百 + 六×十 + 五 = 3 × 100 + 6 × 10 + 5
+export function sommeBloc(bloc) {
+  const note = (c) => E.mots[c]?.note?.trim().split(/\n/)[0] || "？";
+  const termes = [];
+  let chiffre = null;
+  for (const c of bloc) {
+    if ("十百千".includes(c)) {
+      termes.push(chiffre ? [chiffre, c] : [c]);
+      chiffre = null;
+    } else {
+      if (chiffre) termes.push([chiffre]);
+      chiffre = c;
+    }
+  }
+  if (chiffre) termes.push([chiffre]);
+  return {
+    jp: termes.map((t) => t.join("×")).join(" + "),
+    fr: termes.map((t) => t.map(note).join(" × ")).join(" + "),
+  };
+}
+
+export function motEl(tok, { cliquable = true, notes = true, ru, bloc } = {}) {
   if (tok[0] === "~") return el("span.ponct", {}, tok.slice(1));
   if (tok[0] === "#") {
     // groupe : les mots restent collés (lecture d'ensemble), mais chacun a sa fiche et sa note
     const g = groupe(tok);
     if (!g) return el("span", {}, tok.slice(1));
     const s = el("span.groupe-mots", { dataset: { g: tok.slice(1) } });
-    g.p.forEach((id, i) => s.append(motEl(id, { cliquable, notes, ru: g.ru[i] ?? null })));
+    // les nombres qui se suivent (十 一) forment un bloc : une seule traduction dessous, « 11 », une fois trouvée
+    let i = 0;
+    while (i < g.p.length) {
+      let j = i;
+      while (j < g.p.length && estChiffre(g.p[j])) j++;
+      if (j - i >= 2) {
+        const ids = g.p.slice(i, j), rus = g.ru.slice(i, j);
+        s.append(blocNombre(ids, rus, { cliquable, notes }));
+        i = j;
+      } else {
+        s.append(motEl(g.p[i], { cliquable, notes, ru: g.ru[i] ?? null }));
+        i++;
+      }
+    }
     return s;
   }
   if (tok[0] === "%") {
@@ -80,10 +144,11 @@ export function motEl(tok, { cliquable = true, notes = true, ru } = {}) {
   s._ru = ru;
   s.append(el("span.jp", {}, rubyMot(tok, undefined, ru)));
   if (notes && note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(note)));
+  const opts = bloc ? { bloc } : undefined;
   if (cliquable) {
-    s.addEventListener("click", (e) => { e.stopPropagation(); ouvrirFiche(tok); });
-    s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirFiche(tok); } });
-  } else surAppuiLong(s, () => ouvrirFiche(tok));
+    s.addEventListener("click", (e) => { e.stopPropagation(); ouvrirFiche(tok, opts); });
+    s.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirFiche(tok, opts); } });
+  } else surAppuiLong(s, () => ouvrirFiche(tok, opts));
   return s;
 }
 
@@ -120,6 +185,7 @@ export function rafraichirMot(id) {
     if (info.note && E.reglages.notesSous) s.append(el("span.note", {}, noteCourte(info.note)));
   });
   document.querySelectorAll(`.libelle[data-id="${CSS.escape(id)}"]`).forEach((s) => sousTitre(s, id));
+  rafraichirBlocs();
 }
 
 // Libellé d'interface en japonais (annotable par appui long / clic droit) + aide française éventuelle

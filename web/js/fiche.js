@@ -1,11 +1,12 @@
 // Fiches : mot, kanji et kana. C'est ici que le joueur écrit ses notes et les vérifie.
 import { D, exemples, parId, NATURE, KANJI_RE, kanaDe, motOuGroupe } from "./donnees.js";
-import { E, infoMot, infoKanji, infoKana, sauver, messageOuvert, motVu } from "./etat.js";
+import { E, infoMot, infoBloc, infoKanji, infoKana, sauver, messageOuvert, motVu } from "./etat.js";
 import { el, ouvrirFenetre, vider } from "./ui.js";
-import { phraseEl, rubyMot, rafraichirMot, motEl, libelle } from "./texte.js";
+import { phraseEl, rubyMot, rafraichirMot, rafraichirBlocs, motEl, libelle, sommeBloc } from "./texte.js";
 import { image } from "./images.js";
 import { jouerMot, jouerPhrase, jouerKana, son } from "./audio.js";
-import { noteJuste } from "./verif.js";
+import { noteJuste as noteJusteMot } from "./verif.js";
+import { lireNombre } from "./nombres.js";
 import { verifierSucces } from "./succes.js";
 
 let surChangement = () => {};
@@ -13,8 +14,9 @@ export function brancherChangement(f) {
   surChangement = f;
 }
 
-function blocNote(info, empreintes, { titre, apresValidation, surSaisie }) {
-  const zone = el("textarea.note-saisie", { rows: 2, placeholder: "Ta note (en français) : ce que tu crois que ça veut dire…", "data-focus": "" });
+function blocNote(info, empreintes, { titre, apresValidation, surSaisie, juste: verifier, placeholder, focus = true }) {
+  const noteJuste = verifier || ((n) => noteJusteMot(n, empreintes));
+  const zone = el("textarea.note-saisie", { rows: 2, placeholder: placeholder || "Ta note (en français) : ce que tu crois que ça veut dire…", "data-focus": focus ? "" : null });
   zone.value = info.note || "";
   const resultat = el("div.verdict");
   const bouton = el("button.bouton.principal", {}, libelle("たしかめる", "vérifier"));
@@ -30,7 +32,7 @@ function blocNote(info, empreintes, { titre, apresValidation, surSaisie }) {
   let minuteur;
   zone.addEventListener("input", () => {
     info.note = zone.value;
-    if (info.ok && !noteJuste(info.note, empreintes)) info.ok = false;
+    if (info.ok && !noteJuste(info.note)) info.ok = false;
     clearTimeout(minuteur);
     minuteur = setTimeout(() => { sauver(); surSaisie && surSaisie(); majVerdict(false); }, 350);
   });
@@ -38,7 +40,7 @@ function blocNote(info, empreintes, { titre, apresValidation, surSaisie }) {
     if (!zone.value.trim()) { zone.focus(); return; }
     info.note = zone.value;
     E.stats.verifs++;
-    const juste = noteJuste(info.note, empreintes);
+    const juste = noteJuste(info.note);
     if (juste && !info.ok) {
       if (!info.essais) E.stats.verifsDuPremierCoup++;
       info.ok = true;
@@ -60,7 +62,36 @@ function blocNote(info, empreintes, { titre, apresValidation, surSaisie }) {
   return el("section.bloc-note", {}, titre ? el("h3", {}, titre) : null, zone, el("div.ligne-verif", {}, bouton, resultat));
 }
 
-export function ficheMot(id) {
+// Traduction d'un bloc de nombres : juste si elle donne la bonne valeur (« 11 », « 365 », « 1 000 »)
+const valeurNote = (n) => {
+  const t = n.trim().split(/\n/)[0].replace(/[\s\u00a0\u202f.,']/g, "");
+  return /^-?\d+$/.test(t) ? Number(t) : null;
+};
+
+function sectionBloc(bloc) {
+  const info = infoBloc(bloc);
+  const valeur = lireNombre(bloc);
+  const somme = el("div.somme-bloc");
+  const majSomme = () => {
+    const { jp, fr } = sommeBloc(bloc);
+    somme.replaceChildren(el("span.somme-jp", { lang: "ja" }, jp), el("span.somme-fr", {}, "＝ " + fr));
+  };
+  majSomme();
+  const section = el("section.bloc-nombre-fiche", {},
+    el("div.fiche-bloc", { lang: "ja" }, bloc),
+    somme,
+    blocNote(info, [], {
+      juste: (n) => valeurNote(n) === valeur,
+      placeholder: "Ce nombre en entier (en chiffres)…",
+      focus: false,
+      surSaisie: () => { rafraichirBlocs(); surChangement(bloc); },
+    }));
+  section._maj = majSomme;
+  return section;
+}
+
+// bloc : le nombre (十一) quand on ouvre la fiche d'une de ses pièces
+export function ficheMot(id, { bloc } = {}) {
   const m = D.mots[id];
   if (!m) return;
   const info = infoMot(id);
@@ -88,9 +119,11 @@ export function ficheMot(id) {
     revele.append(puces);
     if (anime) revele.classList.add("apparait");
   };
-  corps.append(blocNote(info, m.h, { apresValidation: majRevele, surSaisie: () => { rafraichirMot(id); surChangement(id); } }));
+  const sectionB = bloc && lireNombre(bloc) !== null ? sectionBloc(bloc) : null;
+  corps.append(blocNote(info, m.h, { apresValidation: majRevele, surSaisie: () => { rafraichirMot(id); surChangement(id); sectionB?._maj?.(); } }));
   corps.append(revele);
   majRevele(false);
+  if (sectionB) corps.append(sectionB);
 
   if (E.debloque.dictionnaire && m.defn) {
     corps.append(el("section.dico", {}, el("h3", {}, libelle("じしょ", "dictionnaire")), phraseEl(m.defn)));
