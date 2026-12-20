@@ -170,6 +170,7 @@ export function messageFini(id) {
 export function messageOuvert(id) {
   const e = parId[id];
   if (!e) return false;
+  if (messageFini(id)) return true; // une lettre déjà lue reste ouverte, même si une étape a été ajoutée avant elle
   if (e.chap.secret) return ordre.some((o) => o.msg.fin && messageFini(o.msg.id)) && (e.mi === 0 || messageFini(e.chap.messages[e.mi - 1].id));
   if (e.index === 0) return true;
   return messageFini(ordre[e.index - 1].msg.id);

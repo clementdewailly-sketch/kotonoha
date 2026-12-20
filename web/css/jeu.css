@@ -954,6 +954,7 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
 /* はんこ : des sceaux pressés en un seul */
 .r-hanko { display: flex; flex-direction: column; align-items: center; gap: 1em; padding: .5em 0 .2em; }
 .recette { cursor: default; }
+.recette.attente > :not(.r-rejouer) { visibility: hidden; }
 .r-sceau { cursor: pointer; }
 .r-rejouer { position: absolute; top: 0; right: 0; width: 2em; height: 2em; border-radius: 50%; border: 1px solid var(--ligne);
   background: var(--papier); color: var(--encre-douce); font: inherit; font-size: .95em; cursor: pointer; z-index: 3; }

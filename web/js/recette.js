@@ -13,8 +13,9 @@ export function unites(s) {
   return [...s].map((c) => ({ t: c, k: KANJI.test(c) }));
 }
 
-// tout mot de plusieurs caractères dont au moins un kanji (二日 et 三日 compris)
-export const aUneRecette = (m) => !!m && m.s.length >= 2 && unites(m.s).some((u) => u.k);
+// tout mot de plusieurs caractères japonais : kanji, hiragana ou katakana (面積, 二日, ありがとう, オレンジ…)
+const JAPONAIS = /^[\u3040-\u30ff\u4e00-\u9fff々ー]+$/;
+export const aUneRecette = (m) => !!m && [...m.s].length >= 2 && JAPONAIS.test(m.s);
 
 const premiereLigne = (n) => n?.trim().split(/\n/)[0] || "";
 
@@ -74,7 +75,15 @@ function animer(r) {
   };
   // revoir l'animation : seulement avec ce bouton (le reste se touche pour écrire ses notes)
   r.append(el("button.r-rejouer", { "aria-label": "Revoir l'animation", title: "Revoir l'animation", onclick: (e) => { e.stopPropagation(); jouer(); } }, "↻"));
-  requestAnimationFrame(jouer);
+  // l'animation part quand le dessin arrive à l'écran (souvent plus bas dans la fiche), pas avant
+  r.classList.add("attente");
+  const obs = new IntersectionObserver((entrees) => {
+    if (!entrees.some((e) => e.isIntersecting)) return;
+    obs.disconnect();
+    r.classList.remove("attente");
+    jouer();
+  }, { threshold: 0.6 });
+  requestAnimationFrame(() => obs.observe(r));
   return r;
 }
 

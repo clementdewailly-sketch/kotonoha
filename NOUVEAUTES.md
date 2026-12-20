@@ -1,5 +1,11 @@
 # Nouveautés
 
+## Nouveautés de la version 1.6.4
+
+- **Des sceaux pour tous les mots de plusieurs caractères** : les mots en kana (ありがとう, オレンジ…) ont
+  aussi les leurs, chaque kana ouvrant sa fiche. Les sceaux sont maintenant juste sous ta note dans la fiche,
+  et l'animation attend qu'ils soient à l'écran pour commencer.
+
 ## Nouveautés de la version 1.6.3
 
 - **Des sceaux pour tous les mots à plusieurs kanji** : 二日, 三日, 七日… (lectures irrégulières) ont

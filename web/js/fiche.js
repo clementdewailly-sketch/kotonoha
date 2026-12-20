@@ -134,9 +134,6 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   corps.append(revele);
   majRevele(false);
 
-  if (E.debloque.dictionnaire && m.defn) {
-    corps.append(el("section.dico", {}, el("h3", {}, libelle("じしょ", "dictionnaire")), phraseEl(m.defn)));
-  }
   const kanjis = [...new Set([...m.s].filter((c) => KANJI_RE.test(c)))];
   if (aUneRecette(m)) {
     // le mot naît du mélange de ses caractères (avec tes notes sur chaque kanji)
@@ -146,7 +143,7 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
       ouvrirMot: (c) => ficheMot(c),
       ecrireMot: () => ecrireDans(corps),
     }));
-    const section = el("section", {}, el("h3", {}, libelle("漢字", "kanji")), zone);
+    const section = el("section", {}, el("h3", {}, libelle("もじ", "les caractères")), zone);
     corps.append(section);
   } else if (kanjis.length) {
     corps.append(el("section", {}, el("h3", {}, libelle("漢字", "kanji")),
@@ -154,6 +151,9 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
         const ik = E.kanji[k];
         return el("button.puce.kanji", { onclick: () => ficheKanji(k) }, el("span.k", {}, k), ik?.note ? el("small", {}, ik.note.slice(0, 14)) : null, ik?.ok ? el("span.mini-sceau", {}, "正") : null);
       }))));
+  }
+  if (E.debloque.dictionnaire && m.defn) {
+    corps.append(el("section.dico", {}, el("h3", {}, libelle("じしょ", "dictionnaire")), phraseEl(m.defn)));
   }
   const ex = exemples(id).filter((x) => messageOuvert(x.msgId) && (E.messages[x.msgId]?.vu || E.messages[x.msgId]?.fini));
   if (ex.length) {
