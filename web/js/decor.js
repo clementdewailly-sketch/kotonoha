@@ -36,10 +36,85 @@ export function appliquerTheme() {
   b.classList.toggle("avec-aide-fr", !!r.aideFr);
   const st = getComputedStyle(b);
   teintes = { rose: st.getPropertyValue("--c-rose").trim() || "#f2b8c6", pluie: st.getPropertyValue("--encre-douce").trim() || "#789" };
+  dessinerBranches(r.style === "sakura");
   demarrerParticules();
 }
 
+// ------------------------------------------------------------------ style 桜 : petites branches de cerisier dans les coins
+// Branches effilées (pleines, plus fines vers le bout), fleurs à cinq pétales échancrés, boutons ; tirage fixe.
+function hasard(graine) {
+  let x = graine >>> 0;
+  return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
+}
 
+// une branche : courbe de Bézier (p0 p1 p2 p3) dont l'épaisseur passe de e0 à e1
+function rameau([p0, p1, p2, p3], e0, e1) {
+  const pt = (t) => {
+    const u = 1 - t;
+    return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+  };
+  const g = [], d = [], n = 24;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, [x, y] = pt(t), [x2, y2] = pt(Math.min(1, t + 0.01)), [x1, y1] = pt(Math.max(0, t - 0.01));
+    const l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / l, ny = (x2 - x1) / l;
+    const e = (e0 + (e1 - e0) * t) / 2 * (1 + 0.12 * Math.sin(t * 17));
+    g.push(`${(x + nx * e).toFixed(1)} ${(y + ny * e).toFixed(1)}`);
+    d.push(`${(x - nx * e).toFixed(1)} ${(y - ny * e).toFixed(1)}`);
+  }
+  return { d: `M${g.join(" L")} L${d.reverse().join(" L")} Z`, pt };
+}
+
+const PETALE = "M0 0 C -9 -5, -11 -17, -4.5 -21 L 0 -17.5 L 4.5 -21 C 11 -17, 9 -5, 0 0 Z";
+
+function fleur(x, y, taille, rot, r, grad) {
+  const s = taille / 21;
+  let p = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(${s.toFixed(2)})">`;
+  for (let i = 0; i < 5; i++) p += `<path d="${PETALE}" transform="rotate(${i * 72 + (r() - 0.5) * 8})" fill="url(#${grad})" stroke="var(--coeur-fleur)" stroke-opacity=".35" stroke-width=".8"/>`;
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, l = 6 + r() * 2;
+    p += `<line x1="0" y1="0" x2="${(Math.cos(a) * l).toFixed(1)}" y2="${(Math.sin(a) * l).toFixed(1)}" stroke="var(--coeur-fleur)" stroke-width=".7"/>`
+      + `<circle cx="${(Math.cos(a) * l).toFixed(1)}" cy="${(Math.sin(a) * l).toFixed(1)}" r="1.1" fill="var(--etamine)"/>`;
+  }
+  return p + `<circle r="2.6" fill="var(--coeur-fleur)"/></g>`;
+}
+
+const bouton = (x, y, rot, t) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})">
+  <ellipse rx="${(t * 0.42).toFixed(1)}" ry="${(t * 0.62).toFixed(1)}" cy="${(-t * 0.3).toFixed(1)}" fill="var(--bouton-fleur)"/>
+  <path d="M${(-t * 0.35).toFixed(1)} 0 Q 0 ${(t * 0.25).toFixed(1)} ${(t * 0.35).toFixed(1)} 0" fill="var(--branche)" opacity=".7"/></g>`;
+
+function brin(graine) {
+  const r = hasard(graine);
+  const principale = rameau([[-12, 22], [70, 20], [140, 52], [232, 70]], 13, 3);
+  const deux = rameau([[96, 32], [118, 60], [126, 86], [150, 112]], 6, 1.6);
+  const trois = rameau([[168, 60], [182, 42], [200, 30], [226, 22]], 4.5, 1.2);
+  let s = `<defs><radialGradient id="petale-${graine}" cx="0" cy="-6" r="20" gradientUnits="userSpaceOnUse">
+    <stop offset="0" style="stop-color: var(--petale-coeur)"/><stop offset=".55" style="stop-color: var(--petale)"/><stop offset="1" style="stop-color: var(--bouton-fleur)"/></radialGradient></defs>`;
+  s += [principale, deux, trois].map((b) => `<path d="${b.d}" fill="var(--branche)"/>`).join("");
+  // grappes de fleurs et boutons le long des branches
+  const places = [[principale, [0.3, 0.52, 0.7, 0.92]], [deux, [0.55, 0.98]], [trois, [0.6, 1]]];
+  for (const [b, ts] of places) {
+    for (const t of ts) {
+      const [x, y] = b.pt(t);
+      const n = 1 + Math.floor(r() * 2.6);
+      for (let k = 0; k < n; k++) {
+        const ox = (r() - 0.5) * 22, oy = (r() - 0.3) * 18;
+        s += r() < 0.22 ? bouton(x + ox, y + oy, (r() - 0.5) * 70, 9 + r() * 3) : fleur(x + ox, y + oy, 15 + r() * 7, r() * 72, r, `petale-${graine}`);
+      }
+    }
+  }
+  return s;
+}
+
+function dessinerBranches(actif) {
+  let b = document.getElementById("branches");
+  if (!actif) { b?.remove(); return; }
+  if (b) return;
+  b = document.createElement("div");
+  b.id = "branches";
+  b.setAttribute("aria-hidden", "true");
+  b.innerHTML = `<svg class="branche-haut" viewBox="-14 0 250 140">${brin(7)}</svg><svg class="branche-bas" viewBox="-14 0 250 140">${brin(23)}</svg>`;
+  document.body.prepend(b);
+}
 
 // ------------------------------------------------------------------ particules
 const canvas = () => document.getElementById("decor");

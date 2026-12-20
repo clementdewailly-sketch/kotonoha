@@ -817,6 +817,18 @@ body[data-style="sakura"][data-palette="hanaikada"] {
   background-image: linear-gradient(180deg, #f4e4e8 0, #e9f0ef 40vh, #dcebec 100%);
 }
 body[data-style="sakura"] { background-attachment: fixed; }
+body[data-style="sakura"][data-palette="haru"] { --branche: #5b4041; --petale-coeur: #fff3f5; --bouton-fleur: #e7899f; --etamine: #e7b25c; }
+body[data-style="sakura"][data-palette="yozakura"] { --branche: #4a3a4e; --petale-coeur: #fff5f8; --bouton-fleur: #d27a95; --etamine: #f0c97a; }
+body[data-style="sakura"][data-palette="hanaikada"] { --branche: #52423d; --petale-coeur: #fff6f7; --bouton-fleur: #e08ea4; --etamine: #dcae5e; }
+/* petites branches de cerisier dans deux coins */
+#branches { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+#branches svg { position: absolute; width: min(32vw, 330px); height: auto; opacity: .55; transition: opacity .6s; }
+body:is([data-ecran="titre"], [data-ecran="intro"]) #branches svg { opacity: .95; }
+#branches .branche-haut { top: -6px; right: -8px; transform: scaleX(-1); }
+#branches .branche-bas { bottom: -8px; left: 0; transform: scaleY(-1) rotate(-4deg); }
+@media (min-width: 900px) { #branches .branche-bas { left: 5.6rem; } }
+@media (max-width: 640px) { #branches svg { width: 56vw; opacity: .5; } #branches .branche-haut { display: none; } }
+body[data-style="sakura"][data-palette="yozakura"] #branches svg { filter: drop-shadow(0 0 8px rgba(246, 205, 217, .3)); }
 body[data-style="sakura"] #nav { box-shadow: 1px 0 0 var(--ligne); }
 body[data-style="sakura"] .nav-maison, body[data-style="sakura"] .nav-bouton.actif .nav-icone { border-radius: 50%; }
 body[data-style="sakura"] .bouton { border-radius: 999px; }
