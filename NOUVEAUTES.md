@@ -15,6 +15,10 @@
   l'électricité avance une unité à la fois.
 - Le pavé de nombres ne montre que les touches déjà rencontrées ; les mini-jeux n'utilisent que des mots
   appris (les unités se débloquent au fil des lettres, la division après sa lettre).
+- **Fenêtres et dessins** : la fiche d'un mot n'a plus de barre de défilement pendant l'animation des sceaux
+  (elle ne défile que si son contenu est vraiment long) ; le pavé de nombres s'affiche de nouveau dans les
+  lettres et sur la carte du jeu de calcul ; ○ et × sont parfaitement centrés ; le tampon 正解 se pose en bas
+  de l'énigme sans cacher de bouton ; l'icône Mac a les marges des autres applications.
 - **Une nouvelle partie commence** : la progression est remise à zéro (tes réglages sont gardés).
 
 ## Nouveautés de la version 1.6.4

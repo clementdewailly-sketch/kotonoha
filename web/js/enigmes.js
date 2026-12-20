@@ -127,6 +127,9 @@ function choix(ctx) {
 function vraiFaux(ctx) {
   const { e, zone } = ctx;
   const faites = new Set(ctx.fini ? e.a.map((_, i) => i) : []);
+  // ○ et × dessinés (pas des caractères) : bien centrés quelle que soit la police
+  const DESSIN_VF = ['<svg viewBox="0 0 20 20" width="1em" height="1em"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    '<svg viewBox="0 0 20 20" width="1em" height="1em"><path d="M4 4L16 16M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'];
   const lignes = e.affs.map((p, i) => {
     const ligne = el("div.vf-ligne", {}, el("div.vf-phrase", {}, phraseEl(p, { ecoute: false })));
     const boutons = el("div.vf-boutons");
@@ -145,7 +148,7 @@ function vraiFaux(ctx) {
           ligne.classList.add("secoue");
           ctx.rater();
         }
-      } }, signe);
+      } }, el("span.vf-signe", { "aria-hidden": "true", html: DESSIN_VF[vrai ? 0 : 1] }));
       if (faites.has(i) && vrai === e.a[i]) b.classList.add("choisi");
       boutons.append(b);
     }

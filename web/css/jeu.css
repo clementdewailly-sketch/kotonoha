@@ -181,6 +181,8 @@ body[data-palette="yoru"] .bouton.principal { color: #071018; }
   padding: .25rem .2rem; border-radius: var(--rayon); position: relative; min-width: 2.8rem; font-size: .72rem;
 }
 .nav-bouton .libelle .jp { white-space: nowrap; }
+/* pas de furigana dans le menu : tous les libellés gardent la même hauteur sous leur icône */
+.nav-bouton .libelle rt { display: none; }
 .nav-bouton .libelle .fr { display: none; }
 .nav-icone {
   font-family: var(--police-titre); font-size: 1.25rem; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: var(--rayon);
@@ -505,8 +507,10 @@ body[data-style="moderne"] .questions-tete .marque, body[data-style="moderne"] .
 .enigme-pied { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .6rem; min-height: 2.6rem; }
 .retour { font-size: 1.1rem; display: flex; align-items: center; gap: .3rem; }
 .retour .faux { color: var(--c-bleu); font-weight: 700; }
+/* le tampon 正解 se pose en bas à droite, dans le pied de l'énigme (là où il ne cache ni bouton ni réponse) */
+.enigme.resolue .enigme-pied { min-height: 4.8rem; }
 .tampon-reussite {
-  position: absolute; top: .5rem; right: .6rem; pointer-events: none; animation: tampon .45s cubic-bezier(.2, 1.6, .4, 1) both;
+  position: absolute; bottom: .7rem; right: .9rem; pointer-events: none; animation: tampon .45s cubic-bezier(.2, 1.6, .4, 1) both;
 }
 .tampon-reussite span {
   display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border: 3px solid var(--accent); color: var(--accent);
@@ -974,7 +978,7 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
 /* éclat : les petits sceaux se rejoignent dans la lumière, qui retombe sur le grand sceau */
 .r-sceau-zone { position: relative; }
 .r-lumiere { position: absolute; left: 50%; top: 2.5em; width: 11em; height: 11em; margin: -5.5em 0 0 -5.5em; border-radius: 50%;
-  pointer-events: none; opacity: 0; z-index: 2;
+  pointer-events: none; opacity: 0; z-index: 2; contain: paint;
   background: radial-gradient(circle, #fffdf6 0 30%, color-mix(in srgb, #fff6d8 88%, var(--or)) 40%, color-mix(in srgb, var(--or) 35%, transparent) 56%, transparent 71%); }
 .r-lumiere::after { content: ""; position: absolute; inset: -15%; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, color-mix(in srgb, #fff8e0 70%, transparent) 0 4deg, transparent 4deg 22deg);
@@ -1001,7 +1005,9 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
   0%, 12% { opacity: 0; transform: scale(.2); }
   28% { opacity: 1; transform: scale(1); }
   48% { opacity: 1; transform: scale(1.15); }
-  66%, 100% { opacity: 0; transform: scale(1.5); } }
+  66% { opacity: 0; transform: scale(1.25); }
+  /* éteinte, elle se replie : rien ne dépasse de la fiche (pas de barre de défilement pour rien) */
+  67%, 100% { opacity: 0; transform: scale(.2); } }
 @keyframes r-rayons { from { transform: rotate(0); } to { transform: rotate(70deg); } }
 @keyframes r-tampon {
   0%, 44% { transform: rotate(-3deg) scale(1.25); opacity: 0; }
@@ -1023,6 +1029,8 @@ body[data-style="ancien"] .ecran-titre .titre-composition, body[data-style="anci
 .vf-ligne.secoue { animation: secoue .4s; }
 .vf-phrase { font-size: 1.15rem; }
 .vf-boutons { display: flex; gap: .4rem; flex-shrink: 0; }
+.vf-signe { display: grid; place-items: center; line-height: 0; }
+.vf-signe svg { display: block; }
 .vf-bouton { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1.5px solid var(--ligne); background: var(--papier-2);
   color: var(--encre); font-size: 1.35rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
 .vf-bouton.maru.choisi { border-color: var(--c-vert); background: color-mix(in srgb, var(--c-vert) 22%, var(--papier)); }
