@@ -46,7 +46,7 @@ for ligne in """
 中 milieu; dedans; intérieur; middle; inside
 右 droite; right
 左 gauche; left
-本 livre; origine; book; origin; base
+本 livre; origine; book; origin; base; bâton; objet long; compteur; counter
 春 printemps; spring
 夏 été; summer
 秋 automne; autumn; fall
@@ -214,11 +214,11 @@ for ligne in """
 出 sortir; out; exit
 効 effet; efficace; effect
 動 bouger; mouvement; move
-和 japonais; harmonie; paix; japanese; harmony
+和 japonais; harmonie; paix; japanese; harmony; somme; total; addition; sum
 声 voix; voice
 変 changer; étrange; change
 学 apprendre; étude; study; learn
-式 style; cérémonie; forme; style
+式 style; cérémonie; forme; style; formule; équation; expression; formula
 抹 frotter; poudre; rub
 教 enseigner; teach
 文 phrase; écrit; texte; sentence; writing

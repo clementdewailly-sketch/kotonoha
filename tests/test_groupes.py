@@ -41,7 +41,7 @@ for s, g in d["groupes"].items():
     for p in g["p"]:
         if p not in d["mots"]:
             erreurs.append(f"groupe {s} : pièce absente {p}")
-    if "".join(d["mots"][p]["s"] for p in g["p"] if p in d["mots"]) != s:
+    if "".join(d["mots"][p]["s"] for p in g["p"] if p in d["mots"]) != g["s"]:
         erreurs.append(f"groupe {s} : les pièces ne recomposent pas l'écriture")
     lecture = "".join(
         "".join(rt or base for base, rt in ru) if ru else d["mots"][p]["r"] for p, ru in zip(g["p"], g["ru"]))

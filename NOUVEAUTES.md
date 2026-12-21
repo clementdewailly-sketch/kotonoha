@@ -1,5 +1,23 @@
 # Nouveautés
 
+## Nouveautés de la version 2.1.1
+
+Version corrective.
+
+- **Lectures** : 何 se lit なに devant が, を, に, から, たす… (何が, 何を) et reste なん devant です, の, と
+  ou un compteur ; 蛙 se lit かえる, et かわず seulement dans le haïku de Bashō ; 角 se lit かく (angle) ;
+  何羽 se lit なんわ. Les fiches indiquent les deux lectures quand il y en a deux.
+- **Phrases plus naturelles** : 一週間は七日です, どちら pour un choix entre deux, « quelle est la couleur du
+  colza ? », 光は音よりはやいです, et quelques affirmations vrai/faux reformulées.
+- **Sens des kanji** : 和 (somme), 式 (formule) et 本 (compteur) acceptent ces sens dans les notes.
+- **Vérificateur de notes** :
+  - une liste lancée au hasard (« chat, chien, arbre, eau ») n'est plus validée : une seule idée à la fois ;
+  - une négation (« pas un arbre ») ne valide plus le mot qu'elle nie ;
+  - les adjectifs au féminin (chaude, haute, lourde) et les verbes conjugués (augmente, se lève) sont acceptés ;
+  - les nombres s'écrivent aussi en toutes lettres (trois cent soixante-cinq, quatre-vingt-dix-sept, eleven).
+- **Sceaux, tampons et pastilles** : le signe est centré sur son encre, quelle que soit la police
+  (正, 言, 問, 花…).
+
 ## Nouveautés de la version 2.1.0
 
 - **Trois nouveaux styles**, dans せってい → 様式 :

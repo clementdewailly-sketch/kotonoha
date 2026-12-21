@@ -75,7 +75,7 @@ k3_06       2 nouveaux, phrases ≤ 12 : 春 秋
 k3_07       1 nouveaux, phrases ≤  9 : 季節
 k3_08    問 0 nouveaux, phrases ≤  0 : 
 k3_09       4 nouveaux, phrases ≤  8 : 一つ 二つ 三つ 四つ
-k3_10       3 nouveaux, phrases ≤  6 : 五つ 六つ 七つ
+k3_10       3 nouveaux, phrases ≤  4 : 五つ 六つ 七つ
 k3_11       4 nouveaux, phrases ≤  7 : 色 にじ 赤 オレンジ
 k3_12       3 nouveaux, phrases ≤  7 : 黄色 みどり 青
 k3_13    問 0 nouveaux, phrases ≤  0 : 
@@ -144,7 +144,7 @@ k7_01       2 nouveaux, phrases ≤  6 : 火 けします
 k7_02       3 nouveaux, phrases ≤  6 : 木 土 大きく
 k7_03       2 nouveaux, phrases ≤  6 : 金 月
 k7_04    問 0 nouveaux, phrases ≤  0 : 
-k7_05       2 nouveaux, phrases ≤  8 : 漢字 どれ
+k7_05       2 nouveaux, phrases ≤ 10 : 漢字 どれ
 k7_06       2 nouveaux, phrases ≤  6 : 林 森
 k7_07       2 nouveaux, phrases ≤  6 : 休 明
 k7_08    問 0 nouveaux, phrases ≤  0 : 
@@ -234,7 +234,7 @@ p15_02      2 nouveaux, phrases ≤  7 : 回 周期
 p15_03      2 nouveaux, phrases ≤  7 : 振動数 ヘルツ
 p15_04   問 0 nouveaux, phrases ≤  0 : 
 p15_05      1 nouveaux, phrases ≤  8 : 波長
-p15_06      2 nouveaux, phrases ≤  7 : はやい とても
+p15_06      2 nouveaux, phrases ≤  9 : はやい とても
 p15_07      4 nouveaux, phrases ≤  8 : 稲妻 見えます 雷 聞こえます
 p15_08   問 0 nouveaux, phrases ≤  0 : 
 p15_09      3 nouveaux, phrases ≤  6 : 鏡 します 反射

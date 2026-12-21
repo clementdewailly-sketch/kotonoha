@@ -16,6 +16,7 @@ import { ecranSauvegardes } from "./sauvegardes.js";
 import { arreterVoix, musiqueDemarrer, musiqueVolume, prechargerSons } from "./audio.js";
 import { verifierSucces } from "./succes.js";
 import { APERCU } from "./apercu.js";
+import { brancherCentrage } from "./centrage.js";
 
 const ECRANS = {
   titre: ecranTitre, carte: ecranCarte, lettre: ecranLettre, carnet: ecranCarnet, kana: ecranKana,
@@ -99,6 +100,7 @@ async function demarrer() {
   await chargerDonnees();
   await chargerEtat();
   appliquerTheme();
+  brancherCentrage();
   brancherFiche(ficheMot);
   document.fonts?.ready.then(() => document.body.classList.add("polices-pretes"));
 
