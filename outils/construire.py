@@ -62,6 +62,27 @@ def empreintes(sens):
     return sorted({fnv(normaliser(s)) for s in sens if normaliser(s)})
 
 
+def formes(sens, nature):
+    """Les formes qu'un joueur écrit naturellement : féminin des adjectifs (chaud → chaude),
+    verbes en -er conjugués (augmenter → augmente, augmentent, augmentez ; se lever → se lève)."""
+    res = list(sens)
+    for g in sens:
+        n = normaliser(g)
+        mots = n.split()
+        if nature == "adj" and len(mots) == 1 and len(n) > 2 and not n.endswith("e"):
+            for fin, fem in (("eux", "euse"), ("er", "ere"), ("if", "ive"), ("el", "elle"), ("on", "onne"), ("en", "enne")):
+                if n.endswith(fin):
+                    res.append(n[: -len(fin)] + fem)
+                    break
+            else:
+                res.append(n + "e")
+        if nature == "verbe" and 1 <= len(mots) <= 2 and n.endswith("er") and len(mots[-1]) > 4 and \
+                (len(mots) == 1 or mots[0] in ("se", "s'")):
+            base = n[:-2]
+            res += [base + "e", base + "ent", base + "ez", base + "ons"]
+    return res
+
+
 # ------------------------------------------------------------------ mots et phrases
 INDEX = {}  # surface -> [id]
 for cle, mot in M.MOTS.items():
@@ -197,6 +218,13 @@ def resoudre(tok, ou):
         return "~" + tok
     if tok.startswith("%"):  # suite de kana citée telle quelle (on compte ses sons, ce n'est pas un mot)
         return tok
+    if "@" in tok:  # lecture imposée à cette occurrence (蛙@かわず dans le haïku) : même mot, même fiche
+        mot, lec = tok.split("@", 1)
+        i = resoudre(mot, ou)
+        if i not in M.MOTS:
+            ERREURS.append(f"{ou} : lecture imposée sur un mot inconnu « {tok} »")
+            return i
+        return lecture_imposee(i, lec)
     if tok.startswith("{") and tok.endswith("}"):
         v = tok[1:-1]
         if v not in VARIABLES:
@@ -245,11 +273,23 @@ def resoudre(tok, ou):
     return tok
 
 
+def lecture_imposee(i, lec):
+    cle = f"{i}@{lec}"
+    GROUPES.setdefault(cle, {"s": M.MOTS[i]["s"], "r": lec, "p": [i], "l": [lec]})
+    UTILISES.add(i)
+    return "#" + cle
+
+
+# 何 se lit なに devant ces mots (何が, 何を, 何に, 何から, 何たす…), なん ailleurs (何です, 何の, 何と, 何本)
+NANI_DEVANT = {"が", "を", "に", "へ", "も", "から", "まで", "たす", "ひく", "かける", "わる", "~？", "~。", None}
+
 PHRASES = []  # toutes les phrases (pour l'audio)
 
 
 def phrase(texte, ou):
     toks = [resoudre(t, ou) for t in texte.split()]
+    toks = [lecture_imposee(t, "なに") if t == "何" and (toks[j + 1] if j + 1 < len(toks) else None) in NANI_DEVANT
+            else t for j, t in enumerate(toks)]
     p = {"k": toks}
     PHRASES.append(p)
     return p
@@ -758,11 +798,11 @@ def main():
     mots = {}
     for cle in sorted(UTILISES):
         mot = M.MOTS[cle]
-        d = {"s": mot["s"], "r": mot["r"], "n": mot["n"], "h": empreintes(mot["sens"])}
+        d = {"s": mot["s"], "r": mot["r"], "n": mot["n"], "h": empreintes(formes(mot["sens"], mot["n"]))}
         ru = ruby(mot["s"], mot["r"])
         if ru:
             d["ru"] = ru
-        for champ in ("img", "contraire", "groupe", "base"):
+        for champ in ("img", "contraire", "groupe", "base", "lu"):
             if mot.get(champ):
                 d[champ] = mot[champ]
         if mot.get("compteur"):

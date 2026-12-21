@@ -37,7 +37,7 @@ M("か", "か", "?; question; est-ce que; marqueur de question; interrogation; p
   "interrogatif", "part")
 M("はい", "はい", "oui; yes; d'accord", "expr", contraire="いいえ")
 M("いいえ", "いいえ", "non; no", "expr", contraire="はい")
-M("何", "なん", "quoi; que; what; quel; quelle; combien; qu'est-ce", "ques")
+M("何", "なん", "quoi; que; what; quel; quelle; combien; qu'est-ce", "ques", lu="なに・なん")
 M("ならべて", "ならべて", "ranger; range; rangez; aligner; aligne; ordonner; mettre en ordre; classer; "
   "trier; arrange; put in order; ordre", "verbe", base="ならべる")
 M("ください", "ください", "s'il vous plaît; s'il te plaît; svp; stp; please; veuillez; donne-moi", "expr")
@@ -99,7 +99,7 @@ M("四角", "しかく", "carré; carre; square; rectangle; quadrilatère", "nom
   groupe="かたち", defn="四つ の 角 が あります 。")
 M("三角", "さんかく", "triangle; triangulaire", "nom", img="forme:triangle/ink", groupe="かたち",
   defn="三つ の 角 が あります 。")
-M("を", "を", "COD; objet; complément d'objet; complément d'objet direct; particule d'objet; object; "
+M("を", "を", "COD; objet; complément; complément d'objet; complément d'objet direct; particule d'objet; object; "
   "o; wo; particule COD", "part", pron="お")
 M("おして", "おして", "appuyer; appuie; appuyez; presser; pousser; cliquer; clique; toucher; touche; "
   "press; push; tap; click", "verbe", base="おす")
@@ -271,7 +271,7 @@ M("わかりません", "わかりません", "ne pas comprendre; je ne comprend
 M("俳句", "はいく", "haïku; haiku; poème; poème court", "nom", defn="五 、 七 、 五 の ことば です 。")
 M("古池", "ふるいけ", "vieil étang; vieille mare; étang; mare; old pond; pond", "nom", img="icone:pond")
 M("や", "や", "ah; oh; ô; césure; mot de césure; kireji; cutting word; !", "part")
-M("蛙", "かわず", "grenouille; crapaud; frog; grenouilles", "nom", img="icone:frog", groupe="どうぶつ")
+M("蛙", "かえる", "grenouille; crapaud; frog; grenouilles", "nom", lu="かえる（俳句：かわず）", img="icone:frog", groupe="どうぶつ")
 M("飛びこむ", "とびこむ", "sauter dans; saute dans; plonger; plonge; se jeter; jump in; dive; sauter", "verbe")
 M("音", "おと", "son; bruit; sound; noise", "nom")
 M("芭蕉", "ばしょう", "Bashō; Basho; Matsuo Bashō; poète", "propre")
@@ -306,7 +306,7 @@ for s, r, sens in [("かず", "かず", "nombre; nombres; chiffres; number"),
                    ("ようび", "ようび", "jour de la semaine; jours; weekday"),
                    ("てんき", "てんき", "météo; temps; weather"),
                    ("きせつ", "きせつ", "saison; saisons; season"),
-                   ("角", "かど", "coin; angle; angles; corner")]:
+                   ("角", "かく", "angle; angles; coin; coins; corner")]:
     if s not in MOTS:
         M(s, r, sens, "nom")
 M("空", "そら", "ciel; sky", "nom", groupe="しぜん")
@@ -491,7 +491,7 @@ M("だけ", "だけ", "seulement; uniquement; que; only; just", "part")
 M("光", "ひかり", "lumière; light", "nom", groupe="しぜん")
 M("まん中", "まんなか", "milieu; centre; center; middle", "nom", groupe="ばしょ")
 M("富士山", "ふじさん", "Fuji; mont Fuji; Fujisan; Fuji-san", "propre")
-M("高い", "たかい", "haut; grand; élevé; cher; high; tall; expensive", "adj")
+M("高い", "たかい", "haut; grand; élevé; élevée; cher; high; tall; expensive", "adj")
 M("けします", "けします", "éteindre; effacer; éteint; extinguish; put out; erase", "verbe", base="けす")
 M("大きく", "おおきく", "grand; grandir; en grand; big; bigger", "adj", base="大きい")
 M("林", "はやし", "bois; bosquet; petit bois; grove; woods", "nom", groupe="しぜん")
@@ -622,7 +622,7 @@ COMPTEURS = {
                   ("じゅうほん", "じゅっぽん"), ("ひゃくほん", "ひゃっぽん"), ("なんほん", "なんぼん")], "objet long", "objets longs"),
     "匹": ("ひき", [("いちひき", "いっぴき"), ("さんひき", "さんびき"), ("ろくひき", "ろっぴき"), ("はちひき", "はっぴき"),
                   ("じゅうひき", "じゅっぴき"), ("なんひき", "なんびき")], "animal", "animaux"),
-    "羽": ("わ", [("さんわ", "さんば"), ("なんわ", "なんば")], "oiseau", "oiseaux"),
+    "羽": ("わ", [("さんわ", "さんば")], "oiseau", "oiseaux"),
     "円": ("えん", [("よんえん", "よえん")], "yen", "yens"),
     "さい": ("さい", [("いちさい", "いっさい"), ("はちさい", "はっさい"), ("じゅうさい", "じゅっさい")], "an", "ans"),
     "人": ("にん", [("いちにん", "ひとり"), ("ににん", "ふたり"), ("よんにん", "よにん")], "personne", "personnes"),
@@ -728,7 +728,7 @@ M("場所", "ばしょ", "endroit; lieu; place; position", "nom")
 
 # ---------------------------------------------------------------- 2e partie : jusqu'au niveau prépa
 # géométrie
-M("和", "わ", "somme; total; sum", "nom", groupe="かず")
+M("和", "わ", "somme; total; addition; résultat de l'addition; sum", "nom", groupe="かず")
 M("半径", "はんけい", "rayon; radius", "nom", **G)
 M("直径", "ちょっけい", "diamètre; diameter", "nom", **G)
 M("円周", "えんしゅう", "circonférence; périmètre du cercle; circumference", "nom", **G)
@@ -799,7 +799,7 @@ M("鏡", "かがみ", "miroir; mirror", "nom", **O)
 M("角度", "かくど", "angle; mesure d'angle; angle in degrees", "nom", **G)
 # analyse
 A = dict(groupe="びぶん")
-M("近づきます", "ちかづきます", "s'approcher; tendre vers; approach; tend to", "verbe", base="近づく")
+M("近づきます", "ちかづきます", "s'approcher; se rapprocher; approcher; tendre vers; tend vers; approach; tend to", "verbe", base="近づく")
 M("極限", "きょくげん", "limite; limit", "nom", **A)
 M("微分", "びぶん", "dérivée; dériver; dérivation; derivative; differentiate", "nom", **A)
 M("積分", "せきぶん", "intégrale; intégrer; intégration; integral", "nom", **A)

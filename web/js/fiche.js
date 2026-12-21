@@ -5,7 +5,7 @@ import { el, ouvrirFenetre, vider } from "./ui.js";
 import { phraseEl, rubyMot, rafraichirMot, rafraichirBlocs, motEl, libelle } from "./texte.js";
 import { image } from "./images.js";
 import { jouerMot, jouerPhrase, jouerKana, son } from "./audio.js";
-import { noteJuste as noteJusteMot } from "./verif.js";
+import { verdictNote, valeurNombre } from "./verif.js";
 import { lireNombre } from "./nombres.js";
 import { verifierSucces } from "./succes.js";
 import { recetteEl, recetteNombre, aUneRecette, rafraichirRecettes } from "./recette.js";
@@ -16,7 +16,9 @@ export function brancherChangement(f) {
 }
 
 function blocNote(info, empreintes, { titre, apresValidation, surSaisie, juste: verifier, placeholder, focus = true }) {
-  const noteJuste = verifier || ((n) => noteJusteMot(n, empreintes));
+  const verdict = verifier ? (n) => ({ juste: verifier(n) }) : (n) => verdictNote(n, empreintes);
+  const noteJuste = (n) => verdict(n).juste;
+  let liste = false; // dernier essai refusé parce que la note est une liste de mots au hasard
   const zone = el("textarea.note-saisie", { rows: 2, placeholder: placeholder || "Ta note (en français) : ce que tu crois que ça veut dire…", "data-focus": focus ? "" : null });
   zone.value = info.note || "";
   const resultat = el("div.verdict");
@@ -28,6 +30,7 @@ function blocNote(info, empreintes, { titre, apresValidation, surSaisie, juste: 
       apresValidation && apresValidation(anime);
     } else if (info.essais) {
       resultat.append(el("span.rate", {}, "×"), el("span.essais", {}, libelle("ちがいます", "pas encore")), el("small.compte", {}, `${info.essais}`));
+      if (liste) resultat.append(el("small.conseil", {}, libelle("ひとつだけ", "une seule idée à la fois")));
     }
   };
   let minuteur;
@@ -41,7 +44,8 @@ function blocNote(info, empreintes, { titre, apresValidation, surSaisie, juste: 
     if (!zone.value.trim()) { zone.focus(); return; }
     info.note = zone.value;
     E.stats.verifs++;
-    const juste = noteJuste(info.note);
+    const v = verdict(info.note), juste = v.juste;
+    liste = !!v.liste;
     if (juste && !info.ok) {
       if (!info.essais) E.stats.verifsDuPremierCoup++;
       info.ok = true;
@@ -71,10 +75,7 @@ function ecrireDans(corps) {
 }
 
 // Traduction d'un bloc de nombres : juste si elle donne la bonne valeur (« 11 », « 365 », « 1 000 »)
-const valeurNote = (n) => {
-  const t = n.trim().split(/\n/)[0].replace(/[\s\u00a0\u202f.,']/g, "");
-  return /^-?\d+$/.test(t) ? Number(t) : null;
-};
+const valeurNote = (n) => valeurNombre(n);
 
 // Fiche d'un nombre : sa traduction entière à deviner, puis ses petits blocs, chacun avec sa fiche
 export function ficheNombre(bloc, ids, rus) {
@@ -108,7 +109,7 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   const info = infoMot(id);
   if (!info.vu) info.vu = 1;
   const corps = el("div.fiche");
-  const lecture = el("button.lecture", { "aria-label": "よみ (lecture)", title: "よみ", onclick: () => lecture.classList.toggle("visible") }, el("span.cache", {}, "よみ"), el("span.lu", {}, m.r));
+  const lecture = el("button.lecture", { "aria-label": "よみ (lecture)", title: "よみ", onclick: () => lecture.classList.toggle("visible") }, el("span.cache", {}, "よみ"), el("span.lu", {}, m.lu || m.r));
   corps.append(
     el("header.fiche-tete", {},
       el("div.fiche-mot", { lang: "ja" }, rubyMot(id)),
