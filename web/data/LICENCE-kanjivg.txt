@@ -1,0 +1,4 @@
+Ordre des traits : KanjiVG, Copyright (C) 2009-2023 Ulrich Apel, https://kanjivg.tagaini.net
+Distribué sous licence Creative Commons Attribution-Share Alike 3.0 (CC BY-SA 3.0) :
+https://creativecommons.org/licenses/by-sa/3.0/
+Le fichier traits.json reprend les tracés de KanjiVG pour les kanji du jeu, sans modification ; il est sous la même licence.

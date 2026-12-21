@@ -40,7 +40,7 @@ export function ecranReglages(app) {
 
   ecran.append(el("h2", {}, jp("見た目", "apparence")));
   ecran.append(rangee("様式", "style", el("div.choix-styles.compact", {}, STYLES.map(([s, k, mot, fr]) =>
-    el(`button.carte-style${r.style === s ? ".choisie" : ""}`, { "data-style": s, onclick: () => { r.style = s; r.palette = PALETTES[s][0][0]; musiqueDemarrer(true); redessiner(); } },
+    el(`button.carte-style${r.style === s ? ".choisie" : ""}`, { "data-style": s, onclick: () => { r.style = s; r.palette = PALETTES[s].some(([p]) => p === "jikoku") ? "jikoku" : PALETTES[s][0][0]; musiqueDemarrer(true); redessiner(); } },
       el("span.carte-style-kanji", { lang: "ja" }, k), jp(mot, fr))))));
   ecran.append(rangee("色", "palette", boutons(PALETTES[r.style], r.palette, (v) => { r.palette = v; redessiner(); })));
   ecran.append(rangee("文字", "police", boutons(POLICES, r.police, (v) => { r.police = v; redessiner(); })));
@@ -93,7 +93,8 @@ export function ecranReglages(app) {
 
   ecran.append(el("details.credits", {}, el("summary", {}, jp("クレジット", "crédits")),
     el("p", {}, "声 — HTS Voice « Mei » (MMDAgent, Nagoya Institute of Technology, CC BY 3.0), Open JTalk / pyopenjtalk."),
-    el("p", {}, "文字 — Shippori Mincho, Yuji Syuku, Klee One, Zen Maru Gothic, Zen Kaku Gothic New, DotGothic16 (SIL Open Font License)."),
+    el("p", {}, "文字 — Shippori Mincho, Yuji Syuku, Klee One, Zen Maru Gothic, Zen Kaku Gothic New, DotGothic16, Kaisei Decol, Kiwi Maru (SIL Open Font License), Kosugi Maru (Apache License 2.0)."),
+    el("p", {}, "書き順 — ordre des traits : KanjiVG, Ulrich Apel (CC BY-SA 3.0), kanjivg.tagaini.net."),
     el("p", {}, "俳句 — 松尾芭蕉, 与謝蕪村, 小林一茶 ; いろは ; さくらさくら (日本古謡)."),
     el("p", {}, "絵 — estampes de l'époque d'Edo, domaine public : The Metropolitan Museum of Art, Open Access (CC0)."),
     el("ul.credits-estampes", {}, Object.entries(ESTAMPES).map(([, e]) => el("li", {}, e.fr))),

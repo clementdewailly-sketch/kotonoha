@@ -21,8 +21,8 @@ la structure des kanji… jusqu'aux haïkus de Bashō, Buson et Issa. Chaque que
 | あそび | 6 mini-jeux générés à l'infini (calcul, unités de temps, jours, directions, heure, kana), avec record |
 | 辞書 | dictionnaire japonais-japonais offert par Hana au chapitre 3, comme l'« alien-alien dictionary » |
 | Interface | entièrement en japonais ; sous chaque libellé, ta propre note sur le mot (même fausse), sinon le français ; clic droit ou appui long sur n'importe quel mot de l'interface pour l'annoter aussi |
-| Direction artistique | 古 **ancien** : washi, encre sumi, sceaux, lettres verticales ; 桜 **sakura** : cerisiers en fleurs, pétales, écriture manuscrite, un arbre qui fleurit avec la progression ; 今 **moderne** : métro de Tokyo, tableau des départs à LED, messages en bulles. Trois palettes chacun, six polices japonaises, décor animé selon la saison ; une estampe d'Edo par chapitre (Hiroshige, Hokusai, Utamaro… domaine public, Met Open Access) |
-| Musique | trois morceaux générés par le jeu (koto en miyako-bushi, « さくらさくら » au koto, piano lo-fi), choisis selon le style ou à la main |
+| Direction artistique | 古 **ancien** : washi, encre sumi, sceaux, lettres verticales ; 桜 **sakura** : cerisiers en fleurs, pétales, écriture manuscrite, un arbre qui fleurit avec la progression ; 今 **moderne** : métro de Tokyo, tableau des départs à LED, messages en bulles ; 書 **calligraphie** (kanji tracés dans l'ordre des traits) ; 祭 **fête d'été** (lanternes, feux d'artifice) ; 喫 **café rétro** (néon, tourne-disque, tickets). Palettes de jour et de nuit (et « selon l'heure » pour les trois derniers), neuf polices japonaises, décor animé selon la saison ; une estampe d'Edo par chapitre (Hiroshige, Hokusai, Utamaro… domaine public, Met Open Access) |
+| Musique | six morceaux générés par le jeu (koto en miyako-bushi, « さくらさくら » au koto, piano lo-fi, shakuhachi zen, fanfare de fête, jazz de café), choisis selon le style ou à la main |
 | Parties | trois emplacements (セーブ) : nouvelle partie, changer de partie, recommencer, effacer |
 | Progrès | 26 accomplissements (実績), statistiques, série de jours |
 
@@ -47,6 +47,7 @@ contenu/            le contenu pédagogique, en Python (c'est ici qu'on ajoute d
   kanji.py, kana.py sens des kanji, romanisations acceptées des kana
 outils/construire.py  produit web/data/contenu.json, l'audio (OpenJTalk) et les polices allégées
 outils/progression.py vérifie les règles de progression ; écrit outils/progression.txt (mots nouveaux par lettre)
+outils/traits.py      ordre des traits des kanji du jeu depuis un clone de KanjiVG → web/data/traits.json
 web/                le jeu (HTML/CSS/JS sans dépendance)
   audio/            la voix, en 16 paquets JSON chargés à la demande
   js/               main (navigation), lettre, enigmes, fiche, carnet, revision, jeux, images (toutes les

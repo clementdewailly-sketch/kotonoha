@@ -33,7 +33,27 @@ export function legende(id) {
   return e ? `${e.artiste}「${e.titre.replace(/\u3000/g, " ")}」` : "";
 }
 
-// derrière le titre : le Fuji rouge (style ancien) ou les cerisiers de Yoshino (style sakura)
+// derrière le titre : le Fuji rouge (古), les cerisiers de Yoshino (桜), un cercle zen à l'encre (書),
+// des feux d'artifice (祭), l'enseigne au néon et le tourne-disque d'un café (喫)
 export function paysageTitre(style) {
+  if (style === "shodo") return ENSO;
+  if (style === "matsuri") return FEUX;
+  if (style === "kissa") return ENSEIGNE;
   return vignette(style === "sakura" ? "sakura" : "titre");
 }
+
+const ENSO = `<svg class="enso" viewBox="0 0 200 200" aria-hidden="true">
+  <path pathLength="100" d="M104 22 C152 22 182 60 178 104 C174 150 134 180 94 178 C48 176 18 138 22 94 C26 58 52 30 84 24"
+    fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>
+  <path pathLength="100" d="M102 30 C146 32 172 64 170 102" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+const gerbe = (x, y, r, coul, retard) => `<g transform="translate(${x} ${y})" style="--retard:${retard}s">${Array.from({ length: 14 }, (_, i) =>
+  `<line class="rayon" x1="0" y1="${-r * 0.35}" x2="0" y2="${-r}" stroke="${coul}" transform="rotate(${i * (360 / 14)})"/>`).join("")}</g>`;
+// les gerbes éclatent sur les côtés : le titre reste lisible au milieu
+const FEUX = `<svg class="feux" viewBox="0 0 400 220" aria-hidden="true">${gerbe(52, 70, 42, "#ffd36e", 0)}${gerbe(348, 96, 48, "#ff7a90", 1.3)}${gerbe(330, 30, 24, "#8fe3ff", 2.4)}${gerbe(70, 170, 22, "#c6f28a", 3.1)}</svg>`;
+
+const ENSEIGNE = `<div class="enseigne" aria-hidden="true"><span class="neon" lang="ja">喫茶 言の葉</span></div>
+  <svg class="disque" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#141010"/>
+  <circle cx="50" cy="50" r="40" fill="none" stroke="#2a2422"/><circle cx="50" cy="50" r="32" fill="none" stroke="#2a2422"/>
+  <path d="M20 30 A36 36 0 0 1 44 15" fill="none" stroke="#5a5250" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="16" fill="#e8a93a"/><text x="50" y="56" text-anchor="middle" font-size="15" fill="#5a3220">言</text><circle cx="50" cy="50" r="1.8" fill="#141010"/></svg>`;

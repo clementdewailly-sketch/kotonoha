@@ -1,5 +1,20 @@
 # Nouveautés
 
+## Nouveautés de la version 2.1.0
+
+- **Trois nouveaux styles**, dans せってい → 様式 :
+  - **書 calligraphie** : papier blanc, encre et sceau vermillon ; un cercle zen se trace sur l'écran titre ;
+    dans les fiches, **chaque kanji s'écrit trait par trait, dans l'ordre** (touche-le pour le retracer) ;
+    musique de shakuhachi et de bol chantant.
+  - **祭 fête d'été** : guirlande de lanternes, **un feu d'artifice à chaque bonne réponse**, lucioles les
+    soirs de fête ; flûte, taiko et clochette.
+  - **喫 café rétro** : enseigne au néon, tourne-disque, lettres sur des tickets de café et tampon de caisse ;
+    jazz de café avec les craquements du disque.
+- **Jour et nuit** : chacun de ces styles a une palette 昼 (jour), une palette 夜 (nuit) et **時刻**, qui suit
+  l'heure de l'ordinateur et change d'elle-même le soir venu (de 19 h à 7 h).
+- Dans ces trois styles, tout s'écrit à l'horizontale (titre, lettres, tampons, sceau des mots).
+- Ordre des traits : KanjiVG (Ulrich Apel, CC BY-SA 3.0). Nouvelles polices : Kaisei Decol, Kiwi Maru, Kosugi Maru.
+
 ## Nouveautés de la version 2.0.0
 
 - **Toutes les lettres de Hana ont été réécrites, pas à pas**, sur le modèle de *Message From Aliens* :

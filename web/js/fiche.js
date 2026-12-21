@@ -135,6 +135,10 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   majRevele(false);
 
   const kanjis = [...new Set([...m.s].filter((c) => KANJI_RE.test(c)))];
+  // 書 : l'ordre des traits de chaque kanji du mot
+  if (E.reglages.style === "shodo" && kanjis.length) {
+    corps.append(el("section.kakijun", {}, el("h3", {}, libelle("かきじゅん", "ordre des traits")), traceKanji(kanjis.slice(0, 6))));
+  }
   if (aUneRecette(m)) {
     // le mot naît du mélange de ses caractères (avec tes notes sur chaque kanji)
     const zone = el("div.zone-recette", {}, recetteEl(id, {
@@ -171,11 +175,47 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   jouerMot(id);
 }
 
+// ------------------------------------------------------------------ ordre des traits (style 書) : KanjiVG, chargé à la demande
+let traits = null;
+function chargerTraits() {
+  traits ||= fetch("data/traits.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return traits;
+}
+
+// les kanji se tracent trait par trait, l'un après l'autre ; toucher un dessin le retrace.
+// La classe « trace » n'est posée qu'une fois les tracés chargés (le fichier arrive après l'ouverture de la fiche).
+function traceKanji(ks, grand = false) {
+  const zone = el(`div.traces${grand ? ".grand" : ""}`);
+  const boites = ks.map((k) => {
+    const b = el("button.trace-kanji", { lang: "ja", "aria-label": `${k} : retracer` }, el("span.trace-repli", {}, k));
+    zone.append(b);
+    return b;
+  });
+  const lancer = (svg) => { svg.classList.remove("trace"); void svg.getBoundingClientRect(); svg.classList.add("trace"); };
+  chargerTraits().then((t) => {
+    let depart = 0.15;
+    ks.forEach((k, j) => {
+      const chemins = t[k];
+      if (!chemins) return;
+      const n = chemins.length;
+      boites[j].innerHTML = `<svg viewBox="0 0 109 109" aria-hidden="true" style="--depart:${depart}s"><path class="trace-guide" d="M54.5 2V107M2 54.5H107"/>${chemins.map((d, i) =>
+        `<path class="trace-trait" pathLength="1" d="${d}" style="--i:${i}"/>`).join("")}</svg>`;
+      boites[j].title = `${n} traits`;
+      depart += n * 0.55 + 0.3;
+      const svg = boites[j].firstChild;
+      boites[j].addEventListener("click", () => { svg.style.setProperty("--depart", "0s"); lancer(svg); });
+      requestAnimationFrame(() => lancer(svg));
+    });
+  });
+  return zone;
+}
+
 export function ficheKanji(k) {
   const info = infoKanji(k);
   const d = D.kanji[k];
   const corps = el("div.fiche");
-  corps.append(el("header.fiche-tete", {}, el("div.fiche-mot.kanji-grand", { lang: "ja" }, k)));
+  const grand = E.reglages.style === "shodo" ? traceKanji([k], true) : el("div.fiche-mot.kanji-grand", { lang: "ja" }, k);
+  corps.append(el("header.fiche-tete", {}, grand));
   corps.append(blocNote(info, d ? d.h : [], { surSaisie: () => { surChangement(k); rafraichirRecettes(); } }));
   const mots = Object.keys(D.mots).filter((id) => D.mots[id].s.includes(k) && motVu(id));
   if (mots.length) corps.append(el("section", {}, el("h3", {}, libelle("ことば", "mots")), el("div.puces", {}, mots.map((id) => el("span.puce", {}, motEl(id))))));

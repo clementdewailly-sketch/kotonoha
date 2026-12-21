@@ -1,18 +1,32 @@
-// Thème (style, palette, police, taille) et décor animé : pétales, feuilles d'érable, neige, lucioles, pluie.
+// Thème (style, palette, police, taille) et décor animé : pétales, feuilles d'érable, neige, lucioles, pluie ;
+// et les décors propres à un style (branches de cerisier, lanternes de fête, feux d'artifice, enseigne au néon).
 import { E } from "./etat.js";
 import { reduitMouvement } from "./ui.js";
 
-export const STYLES = [["ancien", "古", "ふるい", "ancien"], ["sakura", "桜", "花", "sakura"], ["moderne", "今", "あたらしい", "moderne"]];
+export const STYLES = [["ancien", "古", "ふるい", "ancien"], ["sakura", "桜", "花", "sakura"], ["moderne", "今", "あたらしい", "moderne"],
+  ["shodo", "書", "しょどう", "calligraphie"], ["matsuri", "祭", "まつり", "fête d'été"], ["kissa", "喫", "きっさ", "café rétro"]];
+
+// la « famille » d'un style choisit sa mise en page : papier et sceaux (trad) ou signalétique (moderne)
+export const famille = (style) => (style === "moderne" ? "moderne" : "trad");
+
+// palettes de jour et de nuit ; « 時刻 » suit l'heure de l'ordinateur (jour de 7 h à 19 h)
+const JOUR_NUIT = { shodo: ["hakushi", "sumi"], matsuri: ["hiru", "yomatsuri"], kissa: ["asa", "neon"] };
+const AUTO = "jikoku";
+export const estNuit = (h = new Date().getHours()) => h < 7 || h >= 19;
 
 export const PALETTES = {
   ancien: [["washi", "和紙", "papier"], ["ai", "藍", "indigo"], ["sakura", "桜", "cerisier"]],
   sakura: [["haru", "春", "printemps"], ["yozakura", "夜桜", "nuit"], ["hanaikada", "花筏", "pétales sur l'eau"]],
   moderne: [["eki", "駅", "gare"], ["yoru", "夜", "nuit"], ["matcha", "抹茶", "matcha"]],
+  shodo: [["hakushi", "昼", "jour"], ["sumi", "夜", "nuit"], [AUTO, "時刻", "selon l'heure"]],
+  matsuri: [["hiru", "昼", "jour"], ["yomatsuri", "夜", "nuit"], [AUTO, "時刻", "selon l'heure"]],
+  kissa: [["asa", "昼", "jour"], ["neon", "夜", "nuit"], [AUTO, "時刻", "selon l'heure"]],
 };
 
 export const POLICES = [
   ["auto", "自動", "selon le style"], ["mincho", "明朝", "mincho (imprimé)"], ["manuscrit", "教科書", "manuel scolaire"],
   ["pinceau", "筆", "pinceau"], ["rond", "丸", "rond"], ["gothique", "ゴシック", "bâton"],
+  ["decor", "祭", "festival"], ["kiwi", "喫茶", "café"],
 ];
 
 const FAMILLES = {
@@ -21,15 +35,27 @@ const FAMILLES = {
   pinceau: '"K Pinceau", "K Mincho", serif',
   rond: '"K Rond", "K Gothique", sans-serif',
   gothique: '"K Gothique", "Hiragino Sans", "Yu Gothic", sans-serif',
+  decor: '"K Decor", "K Rond", sans-serif',
+  kiwi: '"K Kiwi", "K Rond", sans-serif',
 };
+const POLICE_AUTO = { ancien: "mincho", sakura: "manuscrit", moderne: "gothique", shodo: "mincho", matsuri: "rond", kissa: "kiwi" };
+
+let minuteurHeure = null;
 
 export function appliquerTheme() {
   const r = E.reglages;
   const b = document.body;
+  if (!PALETTES[r.style]) r.style = "ancien";
   b.dataset.style = r.style;
+  b.dataset.famille = famille(r.style);
   if (!PALETTES[r.style].some(([p]) => p === r.palette)) r.palette = PALETTES[r.style][0][0];
-  b.dataset.palette = r.palette;
-  const police = r.police === "auto" ? ({ ancien: "mincho", sakura: "manuscrit", moderne: "gothique" }[r.style] || "mincho") : r.police;
+  const auto = r.palette === AUTO;
+  b.dataset.palette = auto ? JOUR_NUIT[r.style][estNuit() ? 1 : 0] : r.palette;
+  b.dataset.nuit = JOUR_NUIT[r.style] ? String(JOUR_NUIT[r.style].indexOf(b.dataset.palette) === 1) : "";
+  clearInterval(minuteurHeure);
+  // l'heure tourne : la palette « 時刻 » passe d'elle-même au jour ou à la nuit
+  if (auto) minuteurHeure = setInterval(() => { if (b.dataset.palette !== JOUR_NUIT[r.style][estNuit() ? 1 : 0]) appliquerTheme(); }, 60000);
+  const police = r.police === "auto" ? POLICE_AUTO[r.style] || "mincho" : r.police;
   b.style.setProperty("--police-texte", FAMILLES[police]);
   b.style.setProperty("--echelle", r.taille);
   b.classList.toggle("sans-notes", !r.notesSous);
@@ -37,7 +63,69 @@ export function appliquerTheme() {
   const st = getComputedStyle(b);
   teintes = { rose: st.getPropertyValue("--c-rose").trim() || "#f2b8c6", pluie: st.getPropertyValue("--encre-douce").trim() || "#789" };
   dessinerBranches(r.style === "sakura");
+  dessinerLanternes(r.style === "matsuri");
   demarrerParticules();
+}
+
+// ------------------------------------------------------------------ style 祭 : une guirlande de lanternes en haut de l'écran
+const KANJI_LANTERNES = ["祭", "言", "葉", "夏", "花", "火", "灯", "夜"];
+function dessinerLanternes(actif) {
+  let g = document.getElementById("lanternes");
+  if (!actif) { g?.remove(); return; }
+  if (g) return;
+  g = document.createElement("div");
+  g.id = "lanternes";
+  g.setAttribute("aria-hidden", "true");
+  g.innerHTML = `<div class="corde"></div>` + KANJI_LANTERNES.map((k, i) =>
+    `<div class="lanterne${i % 2 ? " blanche" : ""}" style="--i:${i}"><span>${k}</span></div>`).join("");
+  document.body.prepend(g);
+}
+
+// ------------------------------------------------------------------ style 祭 : un feu d'artifice à chaque bonne réponse
+// (enigmes.js annonce la réussite par un évènement ; on tire depuis le tampon 正解)
+window.addEventListener("kotonoha:reussite", (e) => {
+  if (E.reglages.style !== "matsuri" || reduitMouvement()) return;
+  const { x, y } = e.detail || {};
+  feuArtifice(x ?? innerWidth / 2, y ?? innerHeight / 3);
+});
+
+const COULEURS_FEU = ["#ffd36e", "#ff7a90", "#8fe3ff", "#c6f28a", "#ffb347"];
+function feuArtifice(x, y) {
+  const c = document.createElement("canvas");
+  c.className = "feu-artifice";
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  document.body.append(c);
+  const g = c.getContext("2d");
+  g.scale(dpr, dpr);
+  const gerbes = [[x, y, 0], [x - 120 + Math.random() * 60, y - 60, 260], [x + 80 + Math.random() * 60, y - 90, 480]];
+  const etincelles = [];
+  for (const [gx, gy, retard] of gerbes) {
+    const coul = COULEURS_FEU[Math.floor(Math.random() * COULEURS_FEU.length)];
+    for (let k = 0; k < 34; k++) {
+      const a = (k / 34) * Math.PI * 2, v = 2.2 + Math.random() * 1.6;
+      etincelles.push({ x: gx, y: gy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: -retard / 16.7, coul });
+    }
+  }
+  let n = 0;
+  const pas = () => {
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    let vivantes = 0;
+    for (const p of etincelles) {
+      p.t++;
+      if (p.t < 0) { vivantes++; continue; }
+      const vie = 1 - p.t / 70;
+      if (vie <= 0) continue;
+      vivantes++;
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.035;
+      g.globalAlpha = vie;
+      g.fillStyle = p.coul;
+      g.shadowColor = p.coul; g.shadowBlur = 8;
+      g.beginPath(); g.arc(p.x, p.y, 1.8 + vie, 0, Math.PI * 2); g.fill();
+    }
+    if (vivantes && ++n < 200) requestAnimationFrame(pas); else c.remove();
+  };
+  requestAnimationFrame(pas);
 }
 
 // ------------------------------------------------------------------ style 桜 : petites branches de cerisier dans les coins
@@ -123,6 +211,16 @@ let elements = [];
 let type = null;
 let teintes = { rose: "#f2b8c6", pluie: "#789" };
 
+// décor « selon la saison », sauf pour les styles qui ont le leur : pétales (桜), lucioles les soirs de fête (祭),
+// rien autour de la calligraphie ni au café, où le décor est déjà dessiné
+function typeDuStyle() {
+  const st = E.reglages.style;
+  if (st === "sakura") return "sakura";
+  if (st === "matsuri") return document.body.dataset.nuit === "true" ? "hotaru" : null;
+  if (st === "shodo" || st === "kissa") return null;
+  return typeAuto();
+}
+
 function typeAuto() {
   const mois = new Date().getMonth() + 1;
   if (mois >= 3 && mois <= 5) return "sakura";
@@ -133,7 +231,7 @@ function typeAuto() {
 
 export function demarrerParticules() {
   const choix = E.reglages.particules;
-  const t = reduitMouvement() || choix === "aucun" ? null : choix === "auto" ? (E.reglages.style === "sakura" ? "sakura" : typeAuto()) : choix;
+  const t = reduitMouvement() || choix === "aucun" ? null : choix === "auto" ? typeDuStyle() : choix;
   if (t === type && anim) return;
   type = t;
   cancelAnimationFrame(anim);
