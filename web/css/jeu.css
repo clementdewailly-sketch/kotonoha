@@ -1203,7 +1203,6 @@ body[data-palette="asa"] .paysage-kissa .enseigne { background: #2b1a12; }
 @media (max-width: 760px) { .paysage-kissa .disque { display: none; } }
 @keyframes tourne-disque { to { transform: rotate(360deg); } }
 body[data-style="kissa"] .ecran-titre .grand-titre { margin-top: 5.5rem; }
-body[data-style="kissa"] .sceau-titre { top: 62%; }
 
 /* cartes de style (introduction, réglages) */
 .carte-style[data-style="shodo"] { background: #f7f5f0; color: #1b1a18; font-family: "K Mincho", serif; border-top: 6px solid #1b1a18; }
@@ -1219,13 +1218,23 @@ body[data-style="kissa"] .sceau-titre { top: 62%; }
   body[data-style="shodo"] .tampon-reussite, body[data-style="shodo"] .tampon-reussite::before { animation: none; }
 }
 
-/* 書 : le kanji de la fiche se trace dans l'ordre des traits (KanjiVG) */
-.trace-kanji { width: 8.5rem; height: 8.5rem; padding: .3rem; border: 1px solid var(--ligne); background: var(--papier-2); display: grid; place-items: center; cursor: pointer; }
+/* 書 : les kanji se tracent dans l'ordre des traits (KanjiVG) */
+.traces { display: flex; flex-wrap: wrap; gap: .6rem; }
+.trace-kanji { width: 5.6rem; height: 5.6rem; padding: .25rem; border: 1px solid var(--ligne); background: var(--papier-2); display: grid; place-items: center; cursor: pointer; color: var(--encre); }
+.traces.grand .trace-kanji { width: 8.5rem; height: 8.5rem; }
 .trace-kanji svg { width: 100%; height: 100%; }
-.trace-repli { font-family: var(--police-titre); font-size: 5rem; line-height: 1; }
+.trace-repli { font-family: var(--police-titre); font-size: 3.4rem; line-height: 1; }
+.traces.grand .trace-repli { font-size: 5rem; }
 .trace-guide { fill: none; stroke: var(--ligne); stroke-width: .6; stroke-dasharray: 2 2; }
 .trace-trait { fill: none; stroke: var(--encre); stroke-width: 5.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.trace .trace-trait { animation: trace-trait .5s cubic-bezier(.5, 0, .4, 1) both; animation-delay: calc(var(--i) * .55s); }
+.trace .trace-trait { animation: trace-trait .5s cubic-bezier(.5, 0, .4, 1) both; animation-delay: calc(var(--depart, 0s) + var(--i) * .55s); }
 /* avant son tour, un trait est invisible (sinon son bout arrondi laisse un point) */
 @keyframes trace-trait { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .trace .trace-trait { animation: none; } }
+
+/* 書 祭 喫 : toutes les écritures à l'horizontale (titre, tampons, sceau du mot) */
+body:is([data-style="shodo"], [data-style="matsuri"], [data-style="kissa"]) .ecran-titre .grand-titre { writing-mode: horizontal-tb; font-size: clamp(3.6rem, 13vw, 7rem); letter-spacing: .04em; align-items: baseline; }
+body:is([data-style="shodo"], [data-style="matsuri"], [data-style="kissa"]) .ecran-titre .grand-titre .t2 { font-size: .55em; margin: 0 .08em; }
+body:is([data-style="shodo"], [data-style="matsuri"], [data-style="kissa"]) .sceau-titre { position: static; margin-top: .8rem; }
+body:is([data-style="shodo"], [data-style="matsuri"], [data-style="kissa"]) .tampon-reussite span { writing-mode: horizontal-tb; font-size: 1.2rem; }
+body:is([data-style="shodo"], [data-style="matsuri"], [data-style="kissa"]) .r-sceau-jp { writing-mode: horizontal-tb; font-size: 1.45em; }

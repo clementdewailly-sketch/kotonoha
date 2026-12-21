@@ -16,7 +16,7 @@ export function vertical() {
   const t = E.reglages.tategaki;
   if (t === "oui") return true;
   if (t === "non") return false;
-  return ["ancien", "shodo"].includes(E.reglages.style) && window.innerWidth >= 760;
+  return E.reglages.style === "ancien" && window.innerWidth >= 760;
 }
 
 function ligneEl(l, i) {
