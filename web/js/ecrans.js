@@ -25,7 +25,7 @@ export function ecranTitre(app) {
   const titre = el("h1.grand-titre", { lang: "ja" }, el("span.t1", {}, "言"), el("span.t2", {}, "の"), el("span.t3", {}, "葉"));
   const principal = el("button.bouton.principal.grand", { onclick: () => (courant ? aller("lettre", courant) : aller("carte")) },
     commence ? libelle("つづける", "continuer") : libelle("はじめる", "commencer"));
-  const paysage = E.reglages.style !== "moderne" ? el("div.paysage-titre-cadre", { html: paysageTitre(E.reglages.style) }) : null;
+  const paysage = E.reglages.style !== "moderne" ? el(`div.paysage-titre-cadre.paysage-${E.reglages.style}`, { html: paysageTitre(E.reglages.style) }) : null;
   app.append(el("section.ecran.ecran-titre", {},
     el("div.titre-composition", {},
       titre,
@@ -143,7 +143,10 @@ export function ecranIntro(app) {
     el("div.choix-styles", {},
       carte("ancien", "washi", "古", "Ancien", "Papier washi, encre et sceaux, lettres verticales"),
       carte("sakura", "haru", "桜", "Sakura", "Cerisiers en fleurs, pétales, écriture au pinceau"),
-      carte("moderne", "eki", "今", "Moderne", "Tokyo d'aujourd'hui, plan de métro, messages")),
+      carte("moderne", "eki", "今", "Moderne", "Tokyo d'aujourd'hui, plan de métro, messages"),
+      carte("shodo", "jikoku", "書", "Calligraphie", "Encre et papier blanc, kanji tracés trait par trait"),
+      carte("matsuri", "jikoku", "祭", "Fête d'été", "Lanternes, feux d'artifice, flûte et tambours"),
+      carte("kissa", "jikoku", "喫", "Café rétro", "Néons, tourne-disque, tickets de café des années 60")),
     immersion,
     el("p.astuce", {}, "Astuce : clic droit (ou appui long) sur n'importe quel mot japonais de l'interface pour l'annoter aussi."),
     el("button.bouton.principal.grand", { onclick: () => { E.introVue = true; sauverMaintenant(); aller("titre"); } }, "Commencer")));

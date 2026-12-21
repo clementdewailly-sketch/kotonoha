@@ -625,6 +625,9 @@ POLICES = {
     "gothique": ("ofl/zenkakugothicnew/ZenKakuGothicNew-Regular.ttf",
                  "ofl/zenkakugothicnew/ZenKakuGothicNew-Bold.ttf"),
     "pixel": ("ofl/dotgothic16/DotGothic16-Regular.ttf", None),
+    "decor": ("ofl/kaiseidecol/KaiseiDecol-Regular.ttf", "ofl/kaiseidecol/KaiseiDecol-Bold.ttf"),
+    "kiwi": ("ofl/kiwimaru/KiwiMaru-Regular.ttf", "ofl/kiwimaru/KiwiMaru-Medium.ttf"),
+    "neon": ("apache/kosugimaru/KosugiMaru-Regular.ttf", None),
 }
 
 
@@ -650,6 +653,8 @@ def polices(caracteres, source):
             subset.save_font(police, str(sortie), opts)
             print(f"  police {sortie.name} : {sortie.stat().st_size // 1024} Ko")
         lic = Path(source) / Path(fichiers[0]).parent / "OFL.txt"
+        if not lic.exists():
+            lic = Path(source) / Path(fichiers[0]).parent / "LICENSE.txt"
         if lic.exists():
             (dossier / f"LICENCE-{nom}.txt").write_text(lic.read_text(encoding="utf-8"), encoding="utf-8")
 

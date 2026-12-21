@@ -171,11 +171,41 @@ export function ficheMot(id, { nombre, ids, ru } = {}) {
   jouerMot(id);
 }
 
+// ------------------------------------------------------------------ ordre des traits (style 書) : KanjiVG, chargé à la demande
+let traits = null;
+function chargerTraits() {
+  traits ||= fetch("data/traits.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return traits;
+}
+
+// le kanji se trace trait par trait ; toucher le dessin le retrace
+function traceKanji(k) {
+  const boite = el("button.trace-kanji", { lang: "ja", "aria-label": `${k} : retracer` }, el("span.trace-repli", {}, k));
+  chargerTraits().then((t) => {
+    const chemins = t[k];
+    if (!chemins) return;
+    const n = chemins.length;
+    boite.innerHTML = `<svg viewBox="0 0 109 109" aria-hidden="true"><path class="trace-guide" d="M54.5 2V107M2 54.5H107"/>${chemins.map((d, i) =>
+      `<path class="trace-trait" pathLength="1" d="${d}" style="--i:${i};--n:${n}"/>`).join("")}</svg>`;
+    boite.title = `${n} traits`;
+  });
+  boite.addEventListener("click", () => {
+    const svg = boite.querySelector("svg");
+    if (!svg) return;
+    svg.classList.remove("trace");
+    void svg.getBoundingClientRect();
+    svg.classList.add("trace");
+  });
+  requestAnimationFrame(() => setTimeout(() => boite.querySelector("svg")?.classList.add("trace"), 120));
+  return boite;
+}
+
 export function ficheKanji(k) {
   const info = infoKanji(k);
   const d = D.kanji[k];
   const corps = el("div.fiche");
-  corps.append(el("header.fiche-tete", {}, el("div.fiche-mot.kanji-grand", { lang: "ja" }, k)));
+  const grand = E.reglages.style === "shodo" ? traceKanji(k) : el("div.fiche-mot.kanji-grand", { lang: "ja" }, k);
+  corps.append(el("header.fiche-tete", {}, grand));
   corps.append(blocNote(info, d ? d.h : [], { surSaisie: () => { surChangement(k); rafraichirRecettes(); } }));
   const mots = Object.keys(D.mots).filter((id) => D.mots[id].s.includes(k) && motVu(id));
   if (mots.length) corps.append(el("section", {}, el("h3", {}, libelle("ことば", "mots")), el("div.puces", {}, mots.map((id) => el("span.puce", {}, motEl(id))))));

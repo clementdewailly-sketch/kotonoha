@@ -152,8 +152,23 @@ export function son(nom) {
   if (!c) return;
   sortieSons.gain.value = vol;
   const t = c.currentTime + 0.01;
-  const ancien = reglages().style !== "moderne";
-  if (nom === "bon") {
+  const style = reglages().style;
+  const ancien = style !== "moderne";
+  if (nom === "bon" && style === "matsuri") {
+    // kane (cloche de fête) puis petit pétillement d'artifice
+    kane(c, sortieSons, t, 1.2);
+    kane(c, sortieSons, t + 0.16, 0.9);
+    for (let k = 0; k < 7; k++) note(c, 2400 + Math.random() * 2600, t + 0.35 + k * 0.035, 0.05, 0.03, "square");
+  } else if (nom === "bon" && style === "kissa") {
+    // caisse enregistreuse : « chin ! »
+    [1, 2.4, 3.9].forEach((r, i) => note(c, 1568 * r, t + 0.05, 1.4 - i * 0.3, 0.12 / (i + 1)));
+    const s = bruit(c, 0.05), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = "bandpass"; f.frequency.value = 2500; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    s.connect(f).connect(g).connect(sortieSons); s.start(t);
+  } else if (nom === "bon" && style === "shodo") {
+    // rin seul, grave et long
+    rin(c, sortieSons, 523.3, t, 1.1);
+  } else if (nom === "bon") {
     // rin (bol chantant) ou carillon de quai
     const base = ancien ? 660 : 784;
     [1, 2.76, 5.4].forEach((r, i) => note(c, base * r, t, ancien ? 2.2 - i * 0.6 : 0.9, 0.18 / (i + 1)));
@@ -203,8 +218,12 @@ export function son(nom) {
 //   古 koto : koto et shakuhachi en gamme miyako-bushi, taiko discret ;
 //   桜 sakura : « さくらさくら » (chanson traditionnelle de l'époque d'Edo, domaine public), puis variations ;
 //   今 ville : accords doux de piano électrique, basse et rythme léger, mélodie en gamme pentatonique.
-export const MORCEAUX = [["koto", "古", "koto"], ["sakura", "桜", "sakura"], ["ville", "今", "ville"]];
-const PAR_STYLE = { ancien: "koto", sakura: "sakura", moderne: "ville" };
+//   書 zen : shakuhachi et silences, koto rare, bol chantant ;
+//   祭 matsuri : flûte shinobue, taiko et cloche kane, comme une fanfare de fête (matsuri-bayashi) ;
+//   喫 kissa : jazz de café — piano électrique, vibraphone, contrebasse qui marche, balais, craquements du disque.
+export const MORCEAUX = [["koto", "古", "koto"], ["sakura", "桜", "sakura"], ["ville", "今", "ville"],
+  ["zen", "書", "zen"], ["matsuri", "祭", "fête"], ["kissa", "喫", "café"]];
+const PAR_STYLE = { ancien: "koto", sakura: "sakura", moderne: "ville", shodo: "zen", matsuri: "matsuri", kissa: "kissa" };
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
 let musique = null;
@@ -294,7 +313,78 @@ function jouerEvenement(c, sortie, ev, t, beat) {
     case "kick": return kick(c, sortie, t, v);
     case "hat": return hat(c, sortie, t, v);
     case "pad": return pad(c, sortie, midi(ev.n), t, d, v);
+    case "rin": return rin(c, sortie, midi(ev.n), t, v);
+    case "kane": return kane(c, sortie, t, v);
+    case "shime": return shime(c, sortie, t, v);
+    case "vibra": return vibra(c, sortie, midi(ev.n), t, d, v);
+    case "contrebasse": return contrebasse(c, sortie, midi(ev.n), t, d, v);
+    case "balai": return balai(c, sortie, t, d, v);
+    case "craque": return craque(c, sortie, t, v);
   }
+}
+
+// bol chantant (rin) : partiels inharmoniques, très longue résonance
+function rin(c, sortie, f, t, v) {
+  [[1, 0.09], [2.71, 0.045], [5.15, 0.02]].forEach(([r, a], i) => {
+    const o = c.createOscillator(), g = enveloppe(c, t, 0.004, 4.5 - i, a * v);
+    o.type = "sine"; o.frequency.value = f * r;
+    o.connect(g).connect(sortie); o.start(t); o.stop(t + 4.6);
+  });
+}
+
+// kane : petite cloche de fête en métal, frappée
+function kane(c, sortie, t, v) {
+  [2093, 2960, 4186].forEach((f, i) => {
+    const o = c.createOscillator(), filtre = c.createBiquadFilter(), g = enveloppe(c, t, 0.002, 0.35 - i * 0.08, 0.05 * v);
+    o.type = "square"; o.frequency.value = f; filtre.type = "bandpass"; filtre.frequency.value = f; filtre.Q.value = 8;
+    o.connect(filtre).connect(g).connect(sortie); o.start(t); o.stop(t + 0.4);
+  });
+}
+
+// shime-daiko : petit tambour aigu et sec
+function shime(c, sortie, t, v) {
+  const o = c.createOscillator();
+  o.frequency.setValueAtTime(330, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.08);
+  const g = enveloppe(c, t, 0.002, 0.12, 0.16 * v);
+  o.connect(g).connect(sortie); o.start(t); o.stop(t + 0.14);
+  const b = bruit(c, 0.04), f = c.createBiquadFilter(), gb = enveloppe(c, t, 0.001, 0.04, 0.08 * v);
+  f.type = "bandpass"; f.frequency.value = 1800; b.connect(f).connect(gb).connect(sortie); b.start(t);
+}
+
+// vibraphone : sinus et partiel, trémolo du moteur
+function vibra(c, sortie, f, t, d, v) {
+  const o = c.createOscillator(), o2 = c.createOscillator(), trem = c.createOscillator(), tg = c.createGain(), g = enveloppe(c, t, 0.004, Math.max(1.2, d * 1.8), 0.07 * v);
+  o.frequency.value = f; o2.frequency.value = f * 4; trem.frequency.value = 5.5; tg.gain.value = 0.35;
+  const m = c.createGain(); m.gain.value = 0.65;
+  trem.connect(tg).connect(m.gain);
+  const g2 = c.createGain(); g2.gain.value = 0.15;
+  o.connect(m); o2.connect(g2).connect(m); m.connect(g).connect(sortie);
+  [o, o2, trem].forEach((x) => { x.start(t); x.stop(t + Math.max(1.3, d * 1.9)); });
+}
+
+// contrebasse pincée
+function contrebasse(c, sortie, f, t, d, v) {
+  const o = c.createOscillator(), filtre = c.createBiquadFilter();
+  o.type = "triangle"; o.frequency.setValueAtTime(f * 1.01, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+  filtre.type = "lowpass"; filtre.frequency.setValueAtTime(900, t); filtre.frequency.exponentialRampToValueAtTime(300, t + 0.3);
+  const g = enveloppe(c, t, 0.006, Math.max(0.3, d * 0.95), 0.2 * v);
+  o.connect(filtre).connect(g).connect(sortie); o.start(t); o.stop(t + d + 0.05);
+}
+
+// balais sur la caisse claire : un souffle de bruit filtré
+function balai(c, sortie, t, d, v) {
+  const b = bruit(c, d + 0.05), f = c.createBiquadFilter();
+  f.type = "bandpass"; f.frequency.value = 4200; f.Q.value = 0.7;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.035 * v, t + d * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  b.connect(f).connect(g).connect(sortie); b.start(t);
+}
+
+// craquement du disque
+function craque(c, sortie, t, v) {
+  const b = bruit(c, 0.01), f = c.createBiquadFilter(), g = enveloppe(c, t, 0.0005, 0.008, 0.06 * v);
+  f.type = "highpass"; f.frequency.value = 2500;
+  b.connect(f).connect(g).connect(sortie); b.start(t);
 }
 
 function enveloppe(c, t, attaque, duree, vol) {
@@ -485,6 +575,72 @@ const MUSIQUES = {
       }
       return evs;
     },
+  },
+};
+
+// 書 zen : gamme in (insen) sur mi ; beaucoup de silence, une phrase de shakuhachi toutes les deux mesures
+const INSEN = [52, 53, 57, 59, 62, 64, 65, 69, 71, 74, 76];
+MUSIQUES.zen = {
+  tempo: 54,
+  mesureNotes(m) {
+    const evs = [];
+    const r = aleaMesure(4000 + (m % 16));
+    if (m % 4 === 0) evs.push({ i: "rin", n: 64 + (m % 8 === 0 ? 0 : -5), t: 0, v: 0.8 });
+    if (m % 2 === 1) {
+      // phrase de flûte : trois notes, la dernière longue, glissant vers le bas
+      let p = 5 + Math.floor(r() * 4);
+      [[0, 1.2], [1.25, 0.7], [2, 2]].forEach(([t, d]) => {
+        evs.push({ i: "flute", n: INSEN[p], t, d, v: 1.1 });
+        p = Math.max(2, p - 1 - Math.floor(r() * 2));
+      });
+    }
+    if (m % 4 === 2) evs.push({ i: "koto", n: 40, t: 0, v: 0.55 }, { i: "koto", n: INSEN[3 + Math.floor(r() * 3)], t: 1.5, v: 0.4 });
+    return evs;
+  },
+};
+
+// 祭 matsuri : gamme yo (ré mi sol la si), shinobue en motifs rapides, taiko don-don-doko, shime et kane
+const YO = [62, 64, 67, 69, 71, 74, 76, 79, 81, 83, 86];
+MUSIQUES.matsuri = {
+  tempo: 112,
+  phrases: [[4, 5, 6, 5, 4, 2], [6, 7, 6, 5, 4, 5], [4, 4, 6, 7, 8, 7], [6, 5, 4, 2, 3, 4]],
+  mesureNotes(m) {
+    const evs = [];
+    // taiko : don . don . | doko don
+    evs.push({ i: "taiko", t: 0, v: 0.9 }, { i: "taiko", t: 2, v: 0.75 }, { i: "taiko", t: 3, v: 0.5 }, { i: "taiko", t: 3.5, v: 0.6 });
+    for (let k = 0; k < 8; k++) if (k % 2 === 1 || k === 4) evs.push({ i: "shime", t: k * 0.5, v: k === 4 ? 0.9 : 0.6 });
+    evs.push({ i: "kane", t: 1, v: 0.7 }, { i: "kane", t: 3, v: 0.55 });
+    if (m % 8 === 7) evs.push({ i: "kane", t: 3.5, v: 0.6 }, { i: "kane", t: 3.75, v: 0.6 });
+    if (m >= 2) {
+      const ph = this.phrases[(Math.floor(m / 2) + Math.floor(m / 8)) % 4];
+      const rythme = m % 2 ? [0, 0.5, 1, 2, 2.5, 3] : [0, 1, 1.5, 2, 3, 3.5];
+      ph.forEach((p, i) => evs.push({ i: "flute", n: YO[p], t: rythme[i], d: i === 5 ? 0.9 : 0.42, v: 1.1 }));
+    }
+    evs.push({ i: "koto", n: 38, t: 0, v: 0.5 });
+    // la fête est dense : un peu moins fort que les autres morceaux pour rester au même niveau
+    return evs.map((e) => ({ ...e, v: (e.v ?? 1) * 0.62 }));
+  },
+};
+
+// 喫 kissa : grille ii-V-I-VI en si bémol, croches swing, vibraphone sur une gamme pentatonique
+MUSIQUES.kissa = {
+  tempo: 86,
+  accords: [[48, 51, 55, 58], [53, 57, 60, 63], [46, 50, 53, 57], [55, 58, 62, 65]], // Cm7 F7 Bbmaj7 Gm7
+  marche: [[48, 50, 51, 52], [53, 55, 57, 45], [46, 48, 50, 53], [55, 53, 51, 50]],
+  mesureNotes(m) {
+    const evs = [];
+    const a = this.accords[m % 4];
+    a.forEach((n) => evs.push({ i: "piano", n: n + 12, t: 0, d: 1.2, v: 0.6 }, { i: "piano", n: n + 12, t: 2.66, d: 0.9, v: 0.4 }));
+    this.marche[m % 4].forEach((n, k) => evs.push({ i: "contrebasse", n: n - 12, t: k, d: 0.9, v: 1 }));
+    for (let k = 0; k < 4; k++) evs.push({ i: "balai", t: k, d: 0.6, v: k % 2 ? 1 : 0.6 }, { i: "hat", t: k + 0.66, v: 0.35 });
+    const r = aleaMesure(7000 + m * 3);
+    for (let k = 0; k < 3; k++) evs.push({ i: "craque", t: r() * 4, v: 0.6 + r() * 0.6 });
+    if (m >= 4) {
+      const PENTA = [70, 72, 75, 77, 79, 82, 84];
+      const rv = aleaMesure(900 + (m % 8) + (Math.floor(m / 16) % 2) * 40);
+      [0, 0.66, 1.33, 2, 3].forEach((t) => rv() < 0.65 && evs.push({ i: "vibra", n: PENTA[Math.floor(rv() * PENTA.length)], t, d: 0.9, v: 0.9 }));
+    }
+    return evs;
   },
 };
 

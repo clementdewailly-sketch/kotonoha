@@ -41,6 +41,11 @@ function reussir(ctx, rep) {
   son("bon");
   const tampon = el("div.tampon-reussite", { "aria-label": "せいかい" }, el("span", {}, "正解"));
   ctx.boite.append(tampon);
+  // les décors de style s'en servent (feu d'artifice du style 祭)
+  requestAnimationFrame(() => {
+    const b = tampon.getBoundingClientRect();
+    window.dispatchEvent(new CustomEvent("kotonoha:reussite", { detail: { x: b.left + b.width / 2, y: b.top + b.height / 2 } }));
+  });
   vider(ctx.retour).append(libelle("せいかい", "correct"));
   sauver();
   // le parcours automatique (tests/test_parcours.py) n'attend pas le tampon
